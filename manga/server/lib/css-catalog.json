@@ -1279,6 +1279,7 @@
   "is-started",
   "is-teaser",
   "is-toc-target",
+  "is-single",
   "is-touched",
   "is-two",
   "is-veiled",
