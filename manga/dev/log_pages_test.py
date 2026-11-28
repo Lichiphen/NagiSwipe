@@ -273,6 +273,55 @@ def run(site, other_site, c, csrf, other, ot):
     post({'do': 'log_page_delete', 'page_id': terms, 'revision': '2'})
     check('固定ページを削除すると404', pub.get('/?pg=terms').status == 404)
 
+    # --- Fixed page embeds, single full-width vs gallery images, and draft separation ---
+    img_a = json.loads(upload(h.png(1200, 800, 11), 'wide-a.png', 'image/png').text)['media']
+    img_b = json.loads(upload(h.png(800, 800, 12), 'sq-b.png', 'image/png').text)['media']
+    img_c = json.loads(upload(h.png(800, 800, 13), 'sq-c.png', 'image/png').text)['media']
+    embed_body = (
+        '## 埋め込みと画像\n'
+        'https://x.com/example/status/1234567890123456789\n\n'
+        'https://youtu.be/dQw4w9WgXcQ\n\n'
+        f'[Image:{img_a["id"]}]\n\n'
+        f'[Image:{img_b["id"]}]\n[Image:{img_c["id"]}]\n'
+    )
+    r = page_save(title='テスト固定ページ', slug='embed-media', body=embed_body, layout='wide', status='published')
+    ep_id = re.search(r'id=(pg[a-f0-9]{12})', json.loads(r.text)['redirect']).group(1)
+    ep = pub.get('/?pg=embed-media').text
+    check('固定ページでX(Twitter)とYouTubeが埋め込まれる', 'class="twitter-tweet"' in ep and 'youtube-nocookie.com/embed/dQw4w9WgXcQ' in ep)
+    check('固定ページの1枚画像はフルサイズ(thumbなし)かつis-singleで幅MAX表示', re.search(r'<figure class="log-figure is-single"[^>]*--log-img-w:1200px[^>]*>.*?<img src="\./\?media=' + img_a['id'] + r'&amp;v=\d+&amp;format=image\.', ep) is not None)
+    check('固定ページの2枚連続画像はギャラリー(log-gallery is-two)でサムネイル表示', '<div class="log-gallery is-two">' in ep and ('media=' + img_b['id'] + '&amp;thumb=1') in ep and ('media=' + img_c['id'] + '&amp;thumb=1') in ep)
+
+    # 投稿でも1枚はフルサイズis-single、2枚はギャラリーサムネイル
+    p_single_id = json.loads(post(base.payload(body=f'1枚投稿\n[Image:{img_a["id"]}]')).text)['id']
+    p_multi_id = json.loads(post(base.payload(body=f'2枚投稿\n[Image:{img_b["id"]}]\n[Image:{img_c["id"]}]')).text)['id']
+    ps_html = pub.get('/?id=' + p_single_id).text
+    pm_html = pub.get('/?id=' + p_multi_id).text
+    check('投稿の1枚画像はフルサイズ(thumbなし)かつis-single', re.search(r'<figure class="log-figure is-single"[^>]*--log-img-w:1200px[^>]*>.*?<img src="\./\?media=' + img_a['id'] + r'&amp;v=\d+&amp;format=image\.', ps_html) is not None)
+    check('投稿の2枚連続画像はギャラリー(log-gallery is-two)でサムネイル表示', '<div class="log-gallery is-two">' in pm_html and ('media=' + img_b['id'] + '&amp;thumb=1') in pm_html)
+
+    # 公開済み固定ページの下書き分離と上書き統合
+    r = page_save(page_id=ep_id, revision='1', title='下書きタイトル', slug='embed-media', body='下書き本文です', layout='wide', status='draft')
+    check('公開済み固定ページで下書き保存が成功', r.status == 200)
+    live_after_draft = pub.get('/?pg=embed-media').text
+    check('公開中のページはそのまま維持され、下書き内容は出ない', '<h1>テスト固定ページ</h1>' in live_after_draft and '下書き本文です' not in live_after_draft)
+    edit_with_draft = c.get('/admin/index.php?p=log_page&id=' + ep_id).text
+    check('編集画面では下書き内容と案内バナーが表示される', '下書きタイトル' in edit_with_draft and '下書き本文です' in edit_with_draft and 'log-page-draft-notice' in edit_with_draft)
+    list_with_draft = c.get('/admin/index.php?p=log_pages').text
+    check('一覧に「下書きあり」バッジが表示される', '下書きあり' in list_with_draft)
+    r = page_save(page_id=ep_id, revision='2', title='統合後タイトル', slug='embed-media', body='統合後本文です', layout='wide', status='published')
+    live_after_merge = pub.get('/?pg=embed-media').text
+    check('公開して保存すると公開版へ上書き統合される', r.status == 200 and '<h1>統合後タイトル</h1>' in live_after_merge and '統合後本文です' in live_after_merge)
+    edit_after_merge = c.get('/admin/index.php?p=log_page&id=' + ep_id).text
+    check('統合後は下書き案内バナーが消える', 'log-page-draft-notice' not in edit_after_merge)
+    # 下書き破棄
+    page_save(page_id=ep_id, revision='3', title='破棄予定', slug='embed-media', body='破棄予定本文', layout='wide', status='draft')
+    post({'do': 'log_page_discard_draft', 'page_id': ep_id, 'revision': '4'})
+    edit_after_discard = c.get('/admin/index.php?p=log_page&id=' + ep_id).text
+    check('下書き破棄で公開中の内容に戻る', '統合後タイトル' in edit_after_discard and 'log-page-draft-notice' not in edit_after_discard)
+    # 非公開にする
+    post({'do': 'log_page_unpublish', 'page_id': ep_id, 'revision': '5'})
+    check('非公開にすると読者からは404になる', pub.get('/?pg=embed-media').status == 404 and c.get('/?pg=embed-media').status == 200)
+
 
 def main():
     for port in (args.port, args.other_port):

@@ -43,16 +43,21 @@ function nl_find_page(string $slug): ?array
     return null;
 }
 function nl_fixed_url(array $p): string { return './' . nl_page_path($p); }
-/** LOG pictures a page shows (written as ./?media=<id>… in its Markdown). */
+/** LOG pictures and media a page shows (written as ./?media=<id>… or [Image:<id>] in its Markdown). */
 function nl_page_media_refs(string $body): array
 {
-    preg_match_all('/[?&]media=([a-f0-9]{16})/', $body, $m);
+    preg_match_all('/(?:[?&]media=|\[Image:)([a-f0-9]{16})/', $body, $m);
     return array_values(array_unique($m[1]));
 }
 function nl_pages_media_ids(bool $public = false): array
 {
     $ids = [];
-    foreach (nl_pages($public) as $p) foreach ($p['media'] ?? [] as $id) $ids[$id] = true;
+    foreach (nl_pages($public) as $p) {
+        foreach ($p['media'] ?? [] as $id) $ids[$id] = true;
+        if (!$public && is_array($p['draft'] ?? null)) {
+            foreach (nl_page_media_refs((string)($p['draft']['body'] ?? '')) as $id) $ids[$id] = true;
+        }
+    }
     return array_keys($ids);
 }
 /** Checked page fields from the editor (nothing written). */
@@ -82,15 +87,69 @@ function nl_page_save(string $id, int $revision, array $fields, ?array $lock = n
         if (!$old && count(nl_pages()) >= NL_PAGE_MAX) throw new UnexpectedValueException(nm_t('固定ページは{n}件までです', ['n' => NL_PAGE_MAX]));
         foreach (nl_pages() as $p) if ($p['slug'] === $fields['slug'] && $p['id'] !== $id) throw new UnexpectedValueException(nm_t('URL名「{slug}」はほかの固定ページで使っています', ['slug' => $fields['slug']]));
         $now = time();
-        $page = $fields + ['id' => $old['id'] ?? 'pg' . bin2hex(random_bytes(6)), 'media' => nl_page_media_refs($fields['body']), 'created' => $old['created'] ?? $now, 'updated' => $now, 'revision' => ($old['revision'] ?? 0) + 1, 'comments' => $comments ?? nl_comments_default($old)];
         // A new URL name may not be a folder of the LOG or look like a post (older pages keep theirs).
         if ($fields['slug'] === nl_blog_slug()) throw new UnexpectedValueException(nm_t('URL名「{slug}」はブログ（投稿の一覧）のURLで使っています', ['slug' => $fields['slug']]));
         if ((!$old || $old['slug'] !== $fields['slug']) && !nl_slug_free($fields['slug'])) throw new UnexpectedValueException(nm_t('URL名「{slug}」はLOGのフォルダー名や記事の番号と重なるため使えません', ['slug' => $fields['slug']]));
+        // Saving a published page as a draft keeps the live version untouched and stores the edit in $page['draft'].
+        if ($old && $old['status'] === 'published' && $fields['status'] === 'draft') {
+            $page = $old;
+            $page['draft'] = [
+                'title' => $fields['title'],
+                'slug' => $fields['slug'],
+                'body' => $fields['body'],
+                'layout' => $fields['layout'],
+                'updated' => $now,
+            ];
+            $page['revision'] = ($old['revision'] ?? 0) + 1;
+            nl_write_record(nl_page_file($page['id']), $page);
+            nm_log('log_page_draft_saved', $page['id']);
+            return $page;
+        }
+        $page = $fields + ['id' => $old['id'] ?? 'pg' . bin2hex(random_bytes(6)), 'media' => nl_page_media_refs($fields['body']), 'created' => $old['created'] ?? $now, 'updated' => $now, 'revision' => ($old['revision'] ?? 0) + 1, 'comments' => $comments ?? nl_comments_default($old)];
         $locked = $lock !== null ? nl_lock_input($lock[0], $lock[1], $old) : ($old['lock'] ?? null);
         if ($locked !== null) $page['lock'] = $locked;
         nl_write_record(nl_page_file($page['id']), $page);
         nm_log('log_page_saved', $page['id']);
         return $page;
+    });
+}
+/** Discard the unpublished draft of a published page so editing starts from the live version again. */
+function nl_page_discard_draft(string $id, int $revision): array
+{
+    return nm_with_lock('personal-log', static function () use ($id, $revision) {
+        $p = nl_load_page($id);
+        if (!$p) throw new UnexpectedValueException(nm_t('固定ページが見つかりません'));
+        if ($p['revision'] !== $revision) throw new UnexpectedValueException(nm_t('別の画面で更新されています。開き直してください'));
+        unset($p['draft']);
+        $p['revision'] = ($p['revision'] ?? 0) + 1;
+        nl_write_record(nl_page_file($id), $p);
+        nm_log('log_page_draft_discarded', $id);
+        return $p;
+    });
+}
+/** Take a published fixed page offline (status becomes draft; any separate draft copy is kept as the draft body). */
+function nl_page_unpublish(string $id, int $revision): array
+{
+    return nm_with_lock('personal-log', static function () use ($id, $revision) {
+        $p = nl_load_page($id);
+        if (!$p) throw new UnexpectedValueException(nm_t('固定ページが見つかりません'));
+        if ($p['revision'] !== $revision) throw new UnexpectedValueException(nm_t('別の画面で更新されています。開き直してください'));
+        if (is_array($p['draft'] ?? null)) {
+            $d = $p['draft'];
+            $p['title'] = (string)($d['title'] ?? $p['title']);
+            $p['slug'] = (string)($d['slug'] ?? $p['slug']);
+            $p['body'] = (string)($d['body'] ?? $p['body']);
+            $p['layout'] = (string)($d['layout'] ?? $p['layout']);
+            $p['media'] = nl_page_media_refs($p['body']);
+            unset($p['draft']);
+        }
+        $p['status'] = 'draft';
+        $p['updated'] = time();
+        $p['revision'] = ($p['revision'] ?? 0) + 1;
+        nl_write_record(nl_page_file($id), $p);
+        nm_touch_content();
+        nm_log('log_page_unpublished', $id);
+        return $p;
     });
 }
 function nl_page_delete(string $id, int $revision): void
@@ -125,10 +184,32 @@ function nl_markdown(string $md, bool $admin = false, bool $post = false, ?array
 const NL_MD_ITEM = '/\A( *)([-*+]|[0-9]{1,9}[.)])(?: +(.*))?\z/u';
 function nl_md_blocks(array $lines, bool $admin, int $depth, array &$ids, bool $post = false): string
 {
-    $out = ''; $para = []; $n = count($lines);
+    $out = ''; $para = []; $mediaRun = []; $n = count($lines);
+    $dark = !$post && str_starts_with(nl_settings()['theme'], 'dark');
     // A post keeps its blank lines as line breaks; next to a heading, list or other block they would only add space.
     $after = false;
-    $flush = static function (bool $block = true) use (&$para, &$out, &$after, $admin, $post): void {
+    $flushMedia = static function () use (&$mediaRun, &$out, $admin): void {
+        if (!$mediaRun) return;
+        $single = count($mediaRun) === 1;
+        $items = [];
+        foreach ($mediaRun as $item) {
+            if ($item['kind'] === 'local') {
+                $m = $item['media'];
+                $full = nl_media_url($m, false, $admin);
+                $src = nl_media_url($m, !$single, $admin);
+                $style = $single && (int)$m['w'] > 0 ? ' style="--log-img-w:' . (int)$m['w'] . 'px"' : '';
+                $alt = $item['alt'] !== '' ? $item['alt'] : (string)$m['alt'];
+                $items[] = '<figure class="log-figure' . ($single ? ' is-single' : '') . '"' . $style . '><a class="imagelink log-md-image" href="' . h($full) . '" data-ns-width="' . (int)$m['w'] . '" data-ns-height="' . (int)$m['h'] . '"><img src="' . h($src) . '" width="' . (int)$m['w'] . '" height="' . (int)$m['h'] . '" alt="' . h($alt) . '" loading="lazy"></a></figure>';
+            } else {
+                $items[] = '<figure class="log-figure' . ($single ? ' is-single' : '') . '"><img class="log-md-image" src="' . h($item['src']) . '" alt="' . h($item['alt']) . '" loading="lazy" referrerpolicy="no-referrer"></figure>';
+            }
+        }
+        if (count($items) > 1) $out .= '<div class="log-gallery' . (in_array(count($items), [2, 4], true) ? ' is-two' : '') . '">' . implode('', $items) . '</div>';
+        else $out .= implode('', $items);
+        $mediaRun = [];
+    };
+    $flush = static function (bool $block = true) use (&$para, &$out, &$after, $admin, $post, $flushMedia): void {
+        $flushMedia();
         if ($post) {
             if ($block) while ($para && trim(end($para)) === '') array_pop($para);
             if ($para) $out .= implode('<br>', array_map(static fn($l) => nl_md_inline(rtrim($l), $admin, true, true), $para));
@@ -180,16 +261,49 @@ function nl_md_blocks(array $lines, bool $admin, int $depth, array &$ids, bool $
             continue;
         }
         if (($frame = nl_frame_parse($line)) !== null) { $flush(); $out .= nl_frame_html($frame, $admin); continue; }
+        if (!$post && ($mediaLine = nl_md_media_line($line, $admin)) !== null) {
+            if ($para) { $out .= '<p>' . implode('<br>', array_map(static fn($l) => nl_md_inline(trim($l), $admin), $para)) . '</p>'; $para = []; }
+            if ($mediaLine['kind'] === 'av') { $flushMedia(); $out .= nl_av_html($mediaLine['media'], $admin); }
+            elseif ($mediaLine['kind'] === 'missing') { $flushMedia(); $out .= '<p><span class="note">' . nm_t('画像が見つかりません') . '</span></p>'; }
+            elseif ($mediaLine['kind'] !== 'hidden') $mediaRun[] = $mediaLine;
+            continue;
+        }
+        if (!$post && preg_match('/\A[ \t]*(https?:\/\/[^\s<>"\[\]]+)[ \t]*\z/i', $line, $um)) {
+            $embed = nl_embed_html($um[1], $dark, $admin) ?? nl_card_html($um[1], $admin);
+            if ($embed !== null) { $flush(); $out .= $embed; continue; }
+        }
         if (preg_match(NL_MD_ITEM, $line, $item) && ($item[3] ?? '') !== '' || preg_match('/\A *[-*+]\z/', $line)) {
             $flush();
             [$html, $i] = nl_md_list($lines, $i, $admin, $depth, $ids, $post);
             $out .= $html;
             continue;
         }
+        $flushMedia();
         $para[] = $line;
     }
     $flush(false);
     return $out;
+}
+/** A line that is solely a LOG media tag ([Image:<id>]) or Markdown image (![alt](url)), or null. */
+function nl_md_media_line(string $line, bool $admin): ?array
+{
+    $trimmed = trim($line);
+    if (preg_match('/\A\[Image:([a-f0-9]{16})\]\z/', $trimmed, $m)) {
+        $media = nl_load_media($m[1]);
+        if (!$media) return ['kind' => 'missing'];
+        if (!$admin && !(defined('NL_OWNER') && NL_OWNER) && !nl_media_public($media['id'])) return ['kind' => 'hidden'];
+        return nl_is_av($media) ? ['kind' => 'av', 'media' => $media] : ['kind' => 'local', 'media' => $media, 'alt' => ''];
+    }
+    if (preg_match('/\A!\[([^\]\n]*)\]\(\s*<?([^\s)>]+)>?(?:\s+"[^"]*")?\s*\)\z/u', $trimmed, $m)) {
+        $alt = mb_substr($m[1], 0, 300);
+        if ($media = nl_md_media($m[2])) {
+            if (!$admin && !(defined('NL_OWNER') && NL_OWNER) && !nl_media_public($media['id'])) return ['kind' => 'hidden'];
+            return nl_is_av($media) ? ['kind' => 'av', 'media' => $media] : ['kind' => 'local', 'media' => $media, 'alt' => $alt];
+        }
+        $src = nl_sidebar_url($m[2], true);
+        return $src !== '' ? ['kind' => 'ext', 'src' => $src, 'alt' => $alt] : null;
+    }
+    return null;
 }
 /** GitHub's alert kinds: the Japanese title and the icon (the same drawings as the documentation site's boxes). */
 const NL_MD_ALERTS = [
@@ -487,7 +601,7 @@ function nl_md_image_origins(string $html): string
 /** Plain text of a page for its description: Markdown marks and URLs removed. */
 function nl_page_excerpt(array $p, int $length = 120): string
 {
-    $text = (string)preg_replace([NL_MD_ALERT_MARK, NL_FRAME_MARK, '/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1/ms', '/!\[[^\]]*\]\([^)]*\)/u', NL_MD_BUTTON_PLAIN, '/\[([^\]]*)\]\([^)]*\)/u', '~https?://\S+~u', '/^ {0,3}(?:#{1,6}|>|[-*+]|[0-9]+[.)])[ \t]+/mu', '/^[\s|:-]+$/mu', '/[*_~`|]/u'], ['', '', '', '', '$1', '$1', '', '', '', ''], nl_ruby_plain($p['body']));
+    $text = (string)preg_replace([NL_MD_ALERT_MARK, NL_FRAME_MARK, '/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1/ms', '/\[Image:[a-f0-9]{16}\]/', '/!\[[^\]]*\]\([^)]*\)/u', NL_MD_BUTTON_PLAIN, '/\[([^\]]*)\]\([^)]*\)/u', '~https?://\S+~u', '/^ {0,3}(?:#{1,6}|>|[-*+]|[0-9]+[.)])[ \t]+/mu', '/^[\s|:-]+$/mu', '/[*_~`|]/u'], ['', '', '', '', '', '$1', '$1', '', '', '', ''], nl_ruby_plain($p['body']));
     $text = trim((string)preg_replace('/\s+/u', ' ', $text));
     return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length - 1)) . '…' : $text;
 }
@@ -507,7 +621,8 @@ function nl_view_pages(): void
     $rows = '';
     foreach (nl_pages() as $p) {
         $published = $p['status'] === 'published';
-        $rows .= '<li class="log-page-row"><a class="log-page-row-title" href="index.php?p=log_page&amp;id=' . h($p['id']) . '">' . nl_ui_icon('page') . '<span>' . h($p['title']) . '</span>' . ($published ? '' : '<small class="badge">' . nm_t('下書き') . '</small>') . (nl_is_locked($p) ? nl_lock_badge() : '') . nl_comments_badge($p['id']) . '</a>'
+        $hasDraft = $published && is_array($p['draft'] ?? null);
+        $rows .= '<li class="log-page-row"><a class="log-page-row-title" href="index.php?p=log_page&amp;id=' . h($p['id']) . '">' . nl_ui_icon('page') . '<span>' . h($p['title']) . '</span>' . ($published ? ($hasDraft ? '<small class="badge">' . nm_t('下書きあり') . '</small>' : '') : '<small class="badge">' . nm_t('下書き') . '</small>') . (nl_is_locked($p) ? nl_lock_badge() : '') . nl_comments_badge($p['id']) . '</a>'
             . '<code class="log-page-row-url">' . h(nl_fixed_path($p['slug'])) . '</code><span class="log-page-row-layout">' . h(nm_t(NL_PAGE_LAYOUTS[$p['layout']] ?? '')) . '</span><span class="log-page-row-time">' . nl_ui_icon('time') . '<time datetime="' . h(nl_date($p['updated'], 'c')) . '">' . h(nl_date($p['updated'])) . '</time></span>'
             . ($published ? '<a class="btn log-list-view" href="../' . h(nl_fixed_url($p)) . '">' . nl_ui_icon('view') . '<span>' . nm_t('ページを見る') . '</span></a>' : '<span class="log-list-view note">' . nm_t('非公開') . '</span>')
             . '<a class="btn log-list-edit" href="index.php?p=log_page&amp;id=' . h($p['id']) . '">' . nl_ui_icon() . '<span>' . nm_t('編集') . '</span></a></li>';
@@ -528,7 +643,8 @@ function nl_page_help(): string
         [nm_t('- 項目 / 1. 項目'), nm_t('箇条書きと番号付きリスト。行頭に空白2つで入れ子')],
         [nm_t('[文字](https://example.com/)'), nm_t('リンク。./privacy や ./?pg=privacy のようなサイト内のURLも使えます')],
         [nm_t('[[ダウンロード]](https://…') . ' "download green")', nm_t('ボタン。URLの後ろの引用符の中に、色（blue・green・orange・red・purple・pink・gray）、アイコン（download・link・arrow・play・book・mail・cart・heart・star・home）、塗り（solid）を空白で区切って書けます。どれも省けます')],
-        [nm_t('![説明](./?media=…)'), nm_t('画像。「画像を追加」かドロップで入ります')],
+        [nm_t('![説明](./?media=…)'), nm_t('画像・動画・音声。「メディアを追加」かドロップ・貼り付けで入ります。1枚なら幅いっぱいに、2枚以上並べるとサムネイル型で表示します')],
+        ['https://…', nm_t('URLだけを1行に書くと、X（Twitter）やYouTubeなどは埋め込み、ほかのページはOGPのブログカードで表示します')],
         ['> ' . nm_t('引用'), nm_t('引用')],
         ['> [!NOTE]<br>> ' . nm_t('本文'), nm_t('注意書きの箱（GitHubと同じ書き方）。NOTE・TIP・IMPORTANT・WARNING・CAUTION の5種類')],
         [nm_t('| 項目 | 内容 |<br>|---|---|<br>| a | b |'), nm_t('表（2行目は区切り）')],
@@ -546,60 +662,77 @@ function nl_view_page_edit(string $id): void
     $p = $id !== '' ? nl_load_page($id) : null;
     if ($id !== '' && !$p) nm_not_found();
     $p ??= ['id' => '', 'title' => '', 'slug' => '', 'body' => '', 'layout' => 'narrow', 'status' => 'draft', 'revision' => 0];
+    $public = $p['id'] !== '' && $p['status'] === 'published';
+    $hasDraft = $public && is_array($p['draft'] ?? null);
+    $edit = $hasDraft ? array_merge($p, $p['draft']) : $p;
     $locked = nl_is_locked($p);
     $plain = $locked ? nl_lock_plain($p) : null;
     $layouts = '';
     $notes = ['sidebar' => nm_t('投稿のページと同じ、右にサイドバーのある形です。'), 'wide' => nm_t('サイドバーを出さず、本文を全幅で表示します。表の多いページに。'), 'narrow' => nm_t('サイドバーを出さず、本文の列だけを中央に寄せます。規約やポリシーの読みやすい幅です。')];
-    foreach (NL_PAGE_LAYOUTS as $key => $label) $layouts .= '<label class="log-page-layout-choice"><input type="radio" name="layout" value="' . $key . '"' . ($p['layout'] === $key ? ' checked' : '') . '><span class="log-page-layout-figure is-' . $key . '" aria-hidden="true"><i></i><i></i></span><span><b>' . h(nm_t($label)) . '</b><small>' . h($notes[$key]) . '</small></span></label>';
+    foreach (NL_PAGE_LAYOUTS as $key => $label) $layouts .= '<label class="log-page-layout-choice"><input type="radio" name="layout" value="' . $key . '"' . ($edit['layout'] === $key ? ' checked' : '') . '><span class="log-page-layout-figure is-' . $key . '" aria-hidden="true"><i></i><i></i></span><span><b>' . h(nm_t($label)) . '</b><small>' . h($notes[$key]) . '</small></span></label>';
     // The same row of icon tools as the post editor (lib/log-admin.php nl_editor); log-pages.js moves it above the text on a PC.
     $tool = static fn(string $name, string $label, string $attrs) => '<button type="button" class="log-tool" ' . $attrs . ' aria-label="' . h($label) . '" title="' . h($label) . '">' . nl_compose_icon($name) . '</button>';
-    $public = $p['id'] !== '' && $p['status'] === 'published';
+    $media = [];
+    foreach (nl_page_media_refs($edit['body']) as $mid) if ($m = nl_load_media($mid)) $media[$m['id']] = ['thumb' => nl_admin_media_data($m)['thumb'], 'alt' => $m['alt'], 'kind' => $m['kind'] ?? 'image'];
+    $draftBanner = $hasDraft ? nl_draft_notice_html('page', $p['id'], (int)$p['revision'], (int)($p['draft']['updated'] ?? $p['updated'])) : '';
     nm_layout($p['id'] !== '' ? nm_t('固定ページを編集') : nm_t('新しい固定ページ'), '<p class="crumb crumb-back">' . nm_t('<a href="index.php?p=log_pages">固定ページの一覧へ戻る</a>') . '</p>'
         . '<section class="card log-page-editor"><div class="log-page-editor-head"><h1>' . ($p['id'] !== '' ? nm_t('固定ページを編集') : nm_t('新しい固定ページ')) . '</h1>'
-        // A PC or sideways: back to the text from the preview, the picture list or a scrolled page.
-        . '<button type="button" class="log-to-body" data-to-body hidden>' . nm_icon('ui-pen', 'log-tool-icon') . '<span>' . nm_t('本文へ') . '</span></button></div>'
-        // The dock on a PC or sideways (log-pages.js moves the strip of the page's pictures into its first tab).
-        . '<aside class="log-media-dock" data-media-dock aria-label="' . nm_t('画像') . '"><div class="log-dock-tabs" role="tablist">'
+        // A PC or sideways: back to the text from the preview, the media list or a scrolled page.
+        . '<button type="button" class="log-to-body" data-to-body hidden>' . nm_icon('ui-pen', 'log-tool-icon') . '<span>' . nm_t('本文へ') . '</span></button>'
+        . '<a class="btn log-page-close" href="index.php?p=log_pages">' . nm_t('閉じる') . '</a></div>'
+        . $draftBanner
+        // The dock on a PC or sideways (log-pages.js moves the page's media into its first tab, like the post editor).
+        . '<aside class="log-media-dock" data-media-dock aria-label="' . nm_t('メディア') . '"><div class="log-dock-tabs" role="tablist">'
         . '<button type="button" role="tab" id="log-page-dock-tab-page" aria-selected="true" aria-controls="log-page-dock-page" data-dock-tab="page">' . nl_compose_icon('upload') . '<span>' . nm_t('このページ') . '</span><b class="log-dock-count" data-dock-count>0</b></button>'
-        . '<button type="button" role="tab" id="log-page-dock-tab-library" aria-selected="false" aria-controls="log-page-dock-library" tabindex="-1" data-dock-tab="library">' . nl_compose_icon('media') . '<span>' . nm_t('画像一覧') . '</span></button></div>'
-        . '<div class="log-dock-pane" id="log-page-dock-page" role="tabpanel" aria-labelledby="log-page-dock-tab-page" data-dock-pane="page"><div class="log-dock-empty" data-dock-empty hidden><p>' . nm_t('このページの画像はまだありません。') . '</p>'
+        . '<button type="button" role="tab" id="log-page-dock-tab-library" aria-selected="false" aria-controls="log-page-dock-library" tabindex="-1" data-dock-tab="library">' . nl_compose_icon('media') . '<span>' . nm_t('メディア一覧') . '</span></button></div>'
+        . '<div class="log-dock-pane" id="log-page-dock-page" role="tabpanel" aria-labelledby="log-page-dock-tab-page" data-dock-pane="page"><div class="log-dock-empty" data-dock-empty hidden><p>' . nm_t('このページのメディアはまだありません。') . '</p>'
         . '<p class="note">' . nm_t('ファイルをここへドロップするか、追加してください。') . '</p><div class="log-dock-empty-actions"><button type="button" class="btn" data-dock-upload>' . nl_compose_icon('upload') . nm_t('追加') . '</button><button type="button" class="btn" data-dock-tab="library">' . nl_compose_icon('media') . nm_t('一覧から選ぶ') . '</button></div></div></div>'
         . '<div class="log-dock-pane" id="log-page-dock-library" role="tabpanel" aria-labelledby="log-page-dock-tab-library" data-dock-pane="library" hidden>'
-        . '<label class="sr-only" for="log-page-dock-search">' . nm_t('画像を検索') . '</label><input type="search" id="log-page-dock-search" data-pick-search placeholder="' . nm_t('画像の説明で探す') . '" autocomplete="off">'
+        . '<label class="sr-only" for="log-page-dock-search">' . nm_t('メディアを検索') . '</label><input type="search" id="log-page-dock-search" data-pick-search placeholder="' . nm_t('説明文で探す') . '" autocomplete="off">'
         . '<p class="note" data-pick-status role="status" aria-live="polite"></p><div class="log-dock-grid" data-pick-grid></div><button type="button" class="btn" data-pick-more hidden>' . nm_t('さらに表示') . '</button></div></aside>'
         . '<form method="post" action="index.php" class="form" data-page-editor>' . nl_csrf_field() . '<input type="hidden" name="do" value="log_page_save"><input type="hidden" name="page_id" value="' . h($p['id']) . '"><input type="hidden" name="revision" value="' . (int)$p['revision'] . '">'
-        . '<label>' . nm_t('タイトル') . '<input name="title" maxlength="' . NL_PAGE_TITLE_MAX . '" required value="' . h($p['title']) . '" placeholder="' . nm_t('例：プライバシーポリシー') . '"></label>'
-        . '<label>' . nm_t('URL名（半角英小文字・数字・ハイフン）') . '<span class="log-page-slug"><span aria-hidden="true">' . (nl_pretty() ? './' : './?pg=') . '</span><input name="slug" maxlength="40" pattern="[a-z0-9](?:[a-z0-9\-]{0,38}[a-z0-9])?" value="' . h($p['slug']) . '" placeholder="privacy" autocapitalize="off" spellcheck="false"></span></label>'
+        . '<label class="log-page-title-field"><span class="log-page-title-label">' . nm_t('タイトル') . '</span><input name="title" maxlength="' . NL_PAGE_TITLE_MAX . '" required value="' . h($edit['title']) . '" placeholder="' . nm_t('タイトル（例：プライバシーポリシー）') . '"></label>'
+        . '<button type="button" class="log-page-summary" data-page-summary aria-controls="log-page-settings" title="' . nm_t('ページ設定を開く') . '">'
+        . nl_ui_icon('settings') . '<span data-summary-slug>' . h(($edit['slug'] !== '' ? (nl_pretty() ? './' : './?pg=') . $edit['slug'] : nm_t('URL名：自動'))) . '</span>'
+        . '<span aria-hidden="true">·</span><span data-summary-layout>' . h(nm_t(NL_PAGE_LAYOUTS[$edit['layout']] ?? '')) . '</span>'
+        . '<span class="log-page-summary-lock" data-summary-lock' . ($locked ? '' : ' hidden') . '>' . nl_ui_icon('lock') . nm_t('パスワードあり') . '</span>'
+        . '<span class="log-page-summary-edit">' . nm_t('設定を変える') . '</span></button>'
+        . nl_editor_tabs('log-page', 'log-page-body', 'log-page-preview', 'log-page-settings')
+        . '<div class="log-compose-toolzone" data-toolzone><div class="log-compose-bar" role="toolbar" aria-label="' . nm_t('Markdownの入力') . '"><div class="log-compose-scroll" data-tools-scroll>'
+        . '<button type="button" class="log-tools-hint is-start" data-tools-step="-1" tabindex="-1" aria-hidden="true">' . nm_icon('prev') . '</button><div class="log-compose-tools">'
+        . $tool('upload', nm_t('画像・動画・音声を追加'), 'data-md-upload') . $tool('media', nm_t('メディア一覧から選ぶ'), 'data-md-pick aria-haspopup="dialog"')
+        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('bold', nm_t('太字'), 'data-md="bold"') . $tool('italic', nm_t('斜体'), 'data-md="italic"') . $tool('link', nm_t('リンク'), 'data-md="link"')
+        . $tool('format', nm_t('装飾（見出し・箇条書き・引用など）'), 'data-md-menu aria-haspopup="dialog"')
+        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('help', nm_t('Markdownの書き方'), 'data-md-help aria-expanded="false" aria-controls="log-page-help"')
+        . '</div><button type="button" class="log-tools-hint is-end" data-tools-step="1" tabindex="-1" aria-hidden="true">' . nm_icon('next') . '</button></div>' . $tool('preview', nm_t('プレビュー'), 'data-md-preview aria-pressed="false"') . '</div></div>'
+        . '<label class="sr-only" for="log-page-body">' . nm_t('本文（Markdown）') . '</label>'
+        . '<textarea id="log-page-body" name="body" rows="22" maxlength="' . NL_PAGE_BODY_MAX . '" spellcheck="false" data-md-body placeholder="' . nm_t('## はじめに&#10;このサイトでは…') . '">' . h($edit['body']) . '</textarea>'
+        . '<div class="log-page-preview" id="log-page-preview" role="tabpanel" aria-labelledby="log-page-tab-preview" data-md-preview-body hidden></div>'
+        . '<div class="log-page-settings" id="log-page-settings" role="tabpanel" aria-labelledby="log-page-tab-settings" data-page-settings hidden>'
+        . '<label>' . nm_t('URL名（半角英小文字・数字・ハイフン）') . '<span class="log-page-slug"><span aria-hidden="true">' . (nl_pretty() ? './' : './?pg=') . '</span><input name="slug" maxlength="40" pattern="[a-z0-9](?:[a-z0-9\-]{0,38}[a-z0-9])?" value="' . h($edit['slug']) . '" placeholder="privacy" autocapitalize="off" spellcheck="false"></span></label>'
         . '<p class="note">' . nm_t('空欄なら自動で付けます。変えると以前のURLは404になるので、公開後はなるべく変えないでください。') . '</p>'
+        . '<fieldset class="log-page-layouts"><legend>' . nm_t('ページの幅（PC）') . '</legend>' . $layouts . '<p class="note">' . nm_t('スマホでは、どの形でもサイドバーを「MENU」の中に出します。') . '</p></fieldset>'
         . '<fieldset class="log-page-lock"><legend>' . nl_ui_icon('lock') . '<span>' . nm_t('パスワード（鍵）') . '</span></legend><input type="hidden" name="lock_form" value="1">'
         . '<label class="check"><input type="checkbox" name="lock" value="1"' . ($locked ? ' checked' : '') . '>' . nm_t('このページにパスワードをかける') . '</label>'
         . '<label>' . nm_t('パスワード（{min}〜{max}文字）', ['min' => NL_LOCK_MIN, 'max' => NL_LOCK_MAX]) . '<input type="text" name="lock_password" maxlength="' . NL_LOCK_MAX . '" value="' . h($plain ?? '') . '"' . ($locked && $plain === null ? ' placeholder="' . nm_t('設定済み（変えるときだけ入力）') . '"' : '') . ' autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></label>'
         . '<p class="note">' . nm_t('読者にはタイトルとパスワードの入力欄だけを見せ、正しいパスワードを入れた人にだけ本文を表示します。開いた人のブラウザーには、パスワードではなく、このページを読める印をクッキーで{days}日間残します。', ['days' => NL_LOCK_DAYS]) . '</p></fieldset>'
         . nl_comments_switch($p['id'] !== '' ? $p : null, true)
-        . '<fieldset class="log-page-layouts"><legend>' . nm_t('ページの幅（PC）') . '</legend>' . $layouts . '<p class="note">' . nm_t('スマホでは、どの形でもサイドバーを「MENU」の中に出します。') . '</p></fieldset>'
-        // Phones held upright: the row right under the text, scrolling sideways with a fade and an arrow where it has more.
-        // A PC or sideways (log-pages.js): the row above the text and 書く / プレビュー tabs, the preview in the text's place.
-        . '<label class="log-page-body-label" for="log-page-body">' . nm_t('本文（Markdown）') . '</label>'
-        . '<div class="log-compose-tabs" role="tablist" aria-label="' . nm_t('本文の表示') . '" data-compose-tabs><button type="button" role="tab" id="log-page-tab-write" aria-selected="true" aria-controls="log-page-body" data-compose-tab="write">' . nm_icon('ui-pen', 'log-tool-icon') . nm_t('書く') . '</button>'
-        . '<button type="button" role="tab" id="log-page-tab-preview" aria-selected="false" aria-controls="log-page-preview" tabindex="-1" data-compose-tab="preview">' . nl_compose_icon('preview') . nm_t('プレビュー') . '</button></div>'
-        . '<textarea id="log-page-body" name="body" rows="22" maxlength="' . NL_PAGE_BODY_MAX . '" spellcheck="false" data-md-body placeholder="' . nm_t('## はじめに&#10;このサイトでは…') . '">' . h($p['body']) . '</textarea>'
-        . '<div class="log-page-preview" id="log-page-preview" data-md-preview-body hidden></div>'
-        . '<div class="log-compose-toolzone" data-toolzone><div class="log-compose-bar" role="toolbar" aria-label="' . nm_t('Markdownの入力') . '"><div class="log-compose-scroll" data-tools-scroll>'
-        . '<button type="button" class="log-tools-hint is-start" data-tools-step="-1" tabindex="-1" aria-hidden="true">' . nm_icon('prev') . '</button><div class="log-compose-tools">'
-        . $tool('upload', nm_t('画像を追加'), 'data-md-upload') . $tool('media', nm_t('画像一覧から選ぶ'), 'data-md-pick aria-haspopup="dialog"')
-        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('bold', nm_t('太字'), 'data-md="bold"') . $tool('italic', nm_t('斜体'), 'data-md="italic"') . $tool('link', nm_t('リンク'), 'data-md="link"')
-        . $tool('format', nm_t('装飾（見出し・箇条書き・引用など）'), 'data-md-menu aria-haspopup="dialog"')
-        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('help', nm_t('Markdownの書き方'), 'data-md-help aria-expanded="false" aria-controls="log-page-help"')
-        . '</div><button type="button" class="log-tools-hint is-end" data-tools-step="1" tabindex="-1" aria-hidden="true">' . nm_icon('next') . '</button></div>' . $tool('preview', nm_t('プレビュー'), 'data-md-preview aria-pressed="false"') . '</div></div>'
-        . '<input type="file" data-md-upload-input accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,image/svg+xml,.svg" multiple hidden>'
-        . '<div class="log-page-images" data-md-images aria-label="' . nm_t('本文の画像') . '"></div>'
-        . '<p class="note" role="status" aria-live="polite" data-md-status>' . nm_t('画像はこの枠のどこへドロップしても、本文へ貼り付けても追加できます。カーソルの位置に入ります。') . '</p>'
+        . ($p['id'] !== '' ? '<div class="log-page-settings-actions">'
+            . ($public ? '<a class="btn" href="../' . h(nl_fixed_url($p)) . '" target="_blank" rel="noopener">' . nl_ui_icon('view') . '<span>' . nm_t('公開ページで見る') . '</span></a>' : '')
+            . ($public ? '<button type="submit" class="btn" form="log-page-unpublish-form">' . nm_t('非公開にする') . '</button>' : '')
+            . '<button type="submit" class="btn danger" form="log-page-delete-form">' . nm_t('固定ページを削除') . '</button></div>' : '')
+        . '</div>'
+        . '<div class="log-attachments" id="log-page-media-pane" data-attachments data-md-images data-media="' . h(json_encode((object)$media, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '" aria-label="' . nm_t('本文のメディア') . '"></div>'
+        . nl_editor_media_empty('log-page-media-empty', 'data-media-tab-upload', 'data-media-tab-pick')
+        . '<input type="file" data-md-upload-input accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,image/svg+xml,.svg,video/mp4,video/quicktime,video/webm,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/flac,audio/webm,.mp4,.m4v,.mov,.webm,.mp3,.m4a,.ogg,.oga,.opus,.wav,.flac" multiple hidden>'
+        . '<p class="note" role="status" aria-live="polite" data-md-status data-default="1">' . nm_t('画像・動画・音声はこの枠のどこへドロップしても、本文へ貼り付けても追加できます。サムネイルや本文の帯をドラッグすると場所を変えられます。') . '</p>'
         . nl_page_help()
         . '<div class="log-submit"><button class="btn" name="status" value="draft">' . nm_t('下書き保存') . '</button><button class="btn primary" name="status" value="published">' . nm_t('公開して保存') . '</button></div></form>'
-        . '<dialog class="log-page-picker" aria-labelledby="log-page-picker-title" data-md-picker><div class="log-page-picker-head"><h2 id="log-page-picker-title">' . nm_t('画像一覧から選ぶ') . '</h2><button type="button" class="btn" data-pick-close>' . nm_t('閉じる') . '</button></div>'
-        . '<label class="log-page-picker-search"><span class="sr-only">' . nm_t('画像を検索') . '</span><input type="search" data-pick-search placeholder="' . nm_t('画像の説明で探す') . '" autocomplete="off"></label><p class="note" data-pick-status role="status" aria-live="polite"></p>'
+        . '<dialog class="log-page-picker" aria-labelledby="log-page-picker-title" data-md-picker><div class="log-page-picker-head"><h2 id="log-page-picker-title">' . nm_t('メディア一覧から選ぶ') . '</h2><button type="button" class="btn" data-pick-close>' . nm_t('閉じる') . '</button></div>'
+        . '<label class="log-page-picker-search"><span class="sr-only">' . nm_t('メディアを検索') . '</span><input type="search" data-pick-search placeholder="' . nm_t('説明文で探す') . '" autocomplete="off"></label><p class="note" data-pick-status role="status" aria-live="polite"></p>'
         . '<div class="log-page-picker-grid" data-pick-grid></div><button type="button" class="btn" data-pick-more hidden>' . nm_t('さらに表示') . '</button></dialog>'
-        . ($public ? '<p><a class="btn" href="../' . h(nl_fixed_url($p)) . '" target="_blank" rel="noopener">' . nl_ui_icon('view') . '<span>' . nm_t('公開ページで見る') . '</span></a></p>' : '')
+        . ($public ? '<p class="log-page-public-link"><a class="btn" href="../' . h(nl_fixed_url($p)) . '" target="_blank" rel="noopener">' . nl_ui_icon('view') . '<span>' . nm_t('公開ページで見る') . '</span></a></p>' : '')
         . '</section>'
-        . ($p['id'] !== '' ? '<section class="card"><h2>' . nm_t('この固定ページを削除') . '</h2><p class="note">' . nm_t('トップメニューやサイドバーに書いたリンクは残るので、あわせて外してください。本文の画像は画像一覧に残ります。') . '</p><form method="post" action="index.php" class="js-confirm" data-confirm="' . nm_t('この固定ページを削除しますか？元に戻せません。') . '">' . nl_csrf_field() . '<input type="hidden" name="do" value="log_page_delete"><input type="hidden" name="page_id" value="' . h($p['id']) . '"><input type="hidden" name="revision" value="' . (int)$p['revision'] . '"><button class="btn danger">' . nm_t('固定ページを削除') . '</button></form></section>' : ''));
+        . ($public ? '<section class="card"><h2>' . nm_t('この固定ページを非公開にする') . '</h2><p class="note">' . nm_t('公開を取り下げて下書きに戻します。読者からは見えなくなります（ログイン中だけ確認できます）。') . '</p><form id="log-page-unpublish-form" method="post" action="index.php" class="js-confirm" data-confirm="' . nm_t('この固定ページを非公開（下書き）にしますか？') . '">' . nl_csrf_field() . '<input type="hidden" name="do" value="log_page_unpublish"><input type="hidden" name="page_id" value="' . h($p['id']) . '"><input type="hidden" name="revision" value="' . (int)$p['revision'] . '"><button class="btn">' . nm_t('非公開にする') . '</button></form></section>' : '')
+        . ($p['id'] !== '' ? '<section class="card"><h2>' . nm_t('この固定ページを削除') . '</h2><p class="note">' . nm_t('トップメニューやサイドバーに書いたリンクは残るので、あわせて外してください。本文の画像は画像一覧に残ります。') . '</p><form id="log-page-delete-form" method="post" action="index.php" class="js-confirm" data-confirm="' . nm_t('この固定ページを削除しますか？元に戻せません。') . '">' . nl_csrf_field() . '<input type="hidden" name="do" value="log_page_delete"><input type="hidden" name="page_id" value="' . h($p['id']) . '"><input type="hidden" name="revision" value="' . (int)$p['revision'] . '"><button class="btn danger">' . nm_t('固定ページを削除') . '</button></form></section>' : ''));
 }

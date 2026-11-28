@@ -112,12 +112,13 @@ function nl_veil_label(string $rating, string $warning, string $action): string
  * A picture under a センシティブ veil. <details> opens without script; the full-size link waits in
  * data-veil-href until it is open, so the image viewer never pages to a picture that is still veiled.
  */
-function nl_veil_figure(array $im, string $rating, string $warning, bool $admin): string
+function nl_veil_figure(array $im, string $rating, string $warning, bool $admin, bool $single = false): string
 {
     $size = ' width="' . (int)$im['w'] . '" height="' . (int)$im['h'] . '"';
+    $style = $single && (int)$im['w'] > 0 ? ' style="--log-img-w:' . (int)$im['w'] . 'px"' : '';
     return '<details class="log-veil log-veil-image" data-veil="' . h($rating) . '"><summary class="log-veil-cover"><img class="log-veil-shade" src="' . h(nl_media_url($im, true, $admin)) . '"' . $size . ' alt="" loading="lazy" decoding="async">'
         . nl_veil_label($rating, $warning, nm_t('押して表示')) . '</summary>'
-        . '<figure class="log-figure"><a class="imagelink" data-veil-href="' . h(nl_media_url($im, false, $admin)) . '" data-ns-width="' . (int)$im['w'] . '" data-ns-height="' . (int)$im['h'] . '"><img src="' . h(nl_media_url($im, true, $admin)) . '"' . $size . ' alt="' . h($im['alt']) . '" loading="lazy"></a></figure></details>';
+        . '<figure class="log-figure' . ($single ? ' is-single' : '') . '"' . $style . '><a class="imagelink" data-veil-href="' . h(nl_media_url($im, false, $admin)) . '" data-ns-width="' . (int)$im['w'] . '" data-ns-height="' . (int)$im['h'] . '"><img src="' . h(nl_media_url($im, !$single, $admin)) . '"' . $size . ' alt="' . h($im['alt']) . '" loading="lazy"></a></figure></details>';
 }
 /** R-18 / R-18G: the whole body folds under one cover. Its image links wait like nl_veil_figure's. */
 function nl_veil_post(string $rating, string $warning, string $body): string

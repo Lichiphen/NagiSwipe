@@ -276,7 +276,7 @@ def run(c, csrf, key, site, raw_port, other, other_csrf):
     first_media_body = '1行目に画像を添える。 ' + media['tag'] + ' ' + manga['tag'] + '\n2行目の本文'
     first_media_id = json.loads(post(payload(body=first_media_body, manga=json.dumps({manga['tag']: manga['id']}))).text)['id']
     first_media_html = re.search(r'<div class="log-body">(.*?)</div>', public.get('/?id=' + first_media_id).text, re.S).group(1)
-    check("タイトル行の画像・漫画タグを本文に残す", '1行目に画像を添える。' not in first_media_html and 'class="log-figure"' in first_media_html and 'class="log-manga"' in first_media_html and '2行目の本文' in first_media_html)
+    check("タイトル行の画像・漫画タグを本文に残す", '1行目に画像を添える。' not in first_media_html and 'class="log-figure' in first_media_html and 'class="log-manga"' in first_media_html and '2行目の本文' in first_media_html)
     check("編集欄はタイトルを含む入力原文を維持", first_media_body in c.get('/admin/index.php?p=log_edit&id=' + first_media_id).text)
     post({'do': 'log_delete', 'post_id': first_media_id, 'revision': 1})
 
@@ -425,7 +425,17 @@ def run(c, csrf, key, site, raw_port, other, other_csrf):
     check("一覧情報がなくても投稿原本から読める", '編集した本文' in recovered_pages and public.get('/?id=' + pid).status == 200)
     image_edit = c.get("/admin/index.php?p=log_edit&id=" + image_pid)
     image_revision = re.search(r'name="revision" value="([0-9]+)"', image_edit.text).group(1)
-    post(payload(body="公開した画像\n" + media["tag"], status="draft", post_id=image_pid, revision=image_revision))
+    post(payload(body="下書き版タイトル\n下書き版本文\n" + media["tag"], status="draft", post_id=image_pid, revision=image_revision))
+    live_post = public.get("/?id=" + image_pid)
+    check("公開済み記事を下書き保存しても公開版は維持される", live_post.status == 200 and "公開した画像" in live_post.text and "下書き版本文" not in live_post.text)
+    edit_draft = c.get("/admin/index.php?p=log_edit&id=" + image_pid).text
+    check("編集画面では下書き版の内容と案内バナーが表示される", "下書き版本文" in edit_draft and "log-page-draft-notice" in edit_draft)
+    next_rev = re.search(r'name="revision" value="([0-9]+)"', edit_draft).group(1)
+    post(payload(body="統合後タイトル\n統合後本文\n" + media["tag"], status="published", post_id=image_pid, revision=next_rev))
+    merged_post = public.get("/?id=" + image_pid)
+    check("公開して保存すると公開版へ上書き統合される", merged_post.status == 200 and "統合後本文" in merged_post.text)
+    unpub_rev = re.search(r'name="revision" value="([0-9]+)"', c.get("/admin/index.php?p=log_edit&id=" + image_pid).text).group(1)
+    post({"do": "log_post_unpublish", "post_id": image_pid, "revision": unpub_rev})
     check("公開を取り消すと投稿も画像も404", public.get("/?id=" + image_pid).status == 404 and public.get(public_media_url).status == 404)
     check("非公開化した画像をキャッシュで公開しない", public.get(public_media_url, headers={"If-None-Match": '"old"'}).status == 404 and public.get(public_media_url, headers={"If-None-Match": media_etag}).status == 404)
     check("保存時に一覧情報を作り直す", index_file.is_file())

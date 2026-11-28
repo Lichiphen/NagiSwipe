@@ -75,7 +75,15 @@ function nl_handle_post(string $do): never
                 // Blog cards are fetched here, outside the save lock, so a slow site never blocks saving.
                 if (is_string($input['body'] ?? null) && strlen($input['body']) <= 100000) nl_cards_prepare($input['body']);
                 $p = nl_save_post($input);
-                nm_json(['ok' => true, 'id' => $p['id'], 'url' => nl_post_url($p['id'], '../'), 'redirect' => 'index.php?p=log&saved=' . rawurlencode($p['id'])]);
+                nm_json(['ok' => true, 'id' => $p['id'], 'draft_only' => $p['status'] === 'published' && is_array($p['draft'] ?? null), 'url' => nl_post_url($p['id'], '../'), 'redirect' => 'index.php?p=log&saved=' . rawurlencode($p['id'])]);
+            case 'log_post_discard_draft':
+                $p = nl_discard_post_draft(nm_str($_POST, 'post_id', 24), nl_revision_input());
+                nm_flash('ok', nm_t('下書きを破棄して、公開中の内容に戻しました'));
+                nm_redirect('p=log_edit&id=' . rawurlencode($p['id']));
+            case 'log_post_unpublish':
+                $p = nl_unpublish_post(nm_str($_POST, 'post_id', 24), nl_revision_input());
+                nm_flash('ok', nm_t('記事を非公開（下書き）にしました'));
+                nm_redirect('p=log_edit&id=' . rawurlencode($p['id']));
             case 'log_preview':
                 $p = nl_input_post();
                 nl_validate_body($p['body']);
@@ -156,7 +164,11 @@ function nl_handle_post(string $do): never
                     if (nl_settings()['logo'] === $id) throw new UnexpectedValueException(nm_t('タイトルロゴで使っている画像は削除できません'));
                     if (in_array($id, nl_pages_media_ids(), true)) throw new UnexpectedValueException(nm_t('固定ページで使っている画像は削除できません'));
                     if (in_array($id, nl_sidebar_media_ids(), true)) throw new UnexpectedValueException(nm_t('サイドバーで使っている画像は削除できません'));
-                    foreach (nl_post_summaries(false) as $p) if (in_array($id, $p['media'], true)) throw new UnexpectedValueException(nm_t('投稿や下書きで使っている画像は削除できません'));
+                    foreach (nl_post_summaries(false) as $summary) {
+                        if (in_array($id, $summary['media'], true)) throw new UnexpectedValueException(nm_t('投稿や下書きで使っている画像は削除できません'));
+                        $full = nl_load_post($summary['id']);
+                        if ($full && is_array($full['draft'] ?? null) && in_array($id, $full['draft']['media'] ?? [], true)) throw new UnexpectedValueException(nm_t('投稿や下書きで使っている画像は削除できません'));
+                    }
                     nm_rmdir_recursive(nl_media_dir($id));
                     nm_touch_content();
                 });
@@ -205,18 +217,26 @@ function nl_handle_post(string $do): never
                 nl_settings_update([nl_footer_input()]);
                 nm_flash('ok', nm_t('フッターを保存しました')); nm_redirect('p=settings&section=log#log-footer');
             case 'log_page_save':
-                // Page embeds show the page's title on their cover: fetched here, outside the save lock, as for posts.
-                if (is_string($_POST['body'] ?? null) && strlen($_POST['body']) <= NL_PAGE_BODY_MAX && mb_check_encoding($_POST['body'], 'UTF-8')) nl_cards_prepare($_POST['body'], true);
+                // Embeds and blog cards (plus page embeds' covers) are fetched here, outside the save lock, as for posts.
+                if (is_string($_POST['body'] ?? null) && strlen($_POST['body']) <= NL_PAGE_BODY_MAX && mb_check_encoding($_POST['body'], 'UTF-8')) nl_cards_prepare($_POST['body']);
                 $page = nl_page_save(nm_str($_POST, 'page_id', 14), nl_revision_input(), nl_page_input(['title' => nm_str($_POST, 'title', 1000), 'slug' => nm_str($_POST, 'slug', 200), 'body' => is_string($_POST['body'] ?? null) ? $_POST['body'] : '', 'layout' => nm_str($_POST, 'layout', 10), 'status' => nm_str($_POST, 'status', 10)]),
                     isset($_POST['lock_form']) ? [nm_str($_POST, 'lock', 1) === '1', nm_str($_POST, 'lock_password', NL_LOCK_MAX * 4)] : null, nl_comments_input());
-                nm_flash('ok', $page['status'] === 'published' ? nm_t('固定ページを公開しました') : nm_t('固定ページを下書きとして保存しました'));
+                nm_flash('ok', $page['status'] === 'published' ? (is_array($page['draft'] ?? null) ? nm_t('公開中のページはそのままに、下書きを保存しました') : nm_t('固定ページを公開しました')) : nm_t('固定ページを下書きとして保存しました'));
                 // The editor sends with fetch so a refused save keeps the text on screen.
                 if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) nm_json(['ok' => true, 'redirect' => 'index.php?p=log_page&id=' . $page['id']]);
+                nm_redirect('p=log_page&id=' . $page['id']);
+            case 'log_page_discard_draft':
+                $page = nl_page_discard_draft(nm_str($_POST, 'page_id', 14), nl_revision_input());
+                nm_flash('ok', nm_t('下書きを破棄して、公開中の内容に戻しました'));
+                nm_redirect('p=log_page&id=' . $page['id']);
+            case 'log_page_unpublish':
+                $page = nl_page_unpublish(nm_str($_POST, 'page_id', 14), nl_revision_input());
+                nm_flash('ok', nm_t('固定ページを非公開（下書き）にしました'));
                 nm_redirect('p=log_page&id=' . $page['id']);
             case 'log_page_preview':
                 $body = is_string($_POST['body'] ?? null) ? $_POST['body'] : '';
                 if (strlen($body) > NL_PAGE_BODY_MAX || !mb_check_encoding($body, 'UTF-8')) throw new UnexpectedValueException(nm_t('本文は200KB以内にしてください'));
-                nl_cards_prepare($body, true);
+                nl_cards_prepare($body);
                 nm_json(['html' => '<h1>' . h(trim(nm_str($_POST, 'title', 1000)) ?: nm_t('（タイトル）')) . '</h1>' . nl_toc(nl_markdown($body, true))]);
             case 'log_page_delete':
                 nl_page_delete(nm_str($_POST, 'page_id', 14), nl_revision_input());
@@ -262,7 +282,7 @@ function nl_handle_post(string $do): never
         if (in_array($do, ['log_save', 'log_preview', 'log_upload', 'log_taxonomy_order', 'log_pin_order', 'log_sidebar_settings', 'log_page_preview', 'log_media_play'], true) || str_starts_with($do, 'log_restore_') || str_starts_with($do, 'log_av_')
             || ($do === 'log_page_save' && str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json'))) nm_json(['error' => nm_t($message)], 422);
         nm_flash('err', $message);
-        nm_redirect(match ($do) { 'log_settings', 'log_preferences', 'log_footer_settings', 'log_display_settings' => 'p=settings&section=log', 'log_seo_settings' => 'p=settings&section=seo', 'log_like_set' => 'p=log_edit&id=' . rawurlencode(nm_str($_POST, 'post_id', 24)) . '#log-likes', 'log_guard_settings' => 'p=settings&section=common#log-guard', 'log_taxonomy_rename' => 'p=log&view=taxonomy', 'log_pin' => nm_str($_POST, 'back', 10) === 'edit' ? 'p=log_edit&id=' . rawurlencode(nm_str($_POST, 'post_id', 24)) : 'p=log', 'log_page_save' => 'p=log_page' . (preg_match(NL_PAGE_ID_PATTERN, nm_str($_POST, 'page_id', 14)) ? '&id=' . nm_str($_POST, 'page_id', 14) : ''), 'log_page_delete' => 'p=log_pages', 'log_comments_moderate', 'log_comments_reply' => 'p=log_comments', default => str_starts_with($do, 'log_media_') ? nl_media_back() : 'p=log' });
+        nm_redirect(match ($do) { 'log_settings', 'log_preferences', 'log_footer_settings', 'log_display_settings' => 'p=settings&section=log', 'log_seo_settings' => 'p=settings&section=seo', 'log_like_set' => 'p=log_edit&id=' . rawurlencode(nm_str($_POST, 'post_id', 24)) . '#log-likes', 'log_post_discard_draft', 'log_post_unpublish' => 'p=log_edit&id=' . rawurlencode(nm_str($_POST, 'post_id', 24)), 'log_guard_settings' => 'p=settings&section=common#log-guard', 'log_taxonomy_rename' => 'p=log&view=taxonomy', 'log_pin' => nm_str($_POST, 'back', 10) === 'edit' ? 'p=log_edit&id=' . rawurlencode(nm_str($_POST, 'post_id', 24)) : 'p=log', 'log_page_save', 'log_page_discard_draft', 'log_page_unpublish' => 'p=log_page' . (preg_match(NL_PAGE_ID_PATTERN, nm_str($_POST, 'page_id', 14)) ? '&id=' . nm_str($_POST, 'page_id', 14) : ''), 'log_page_delete' => 'p=log_pages', 'log_comments_moderate', 'log_comments_reply' => 'p=log_comments', default => str_starts_with($do, 'log_media_') ? nl_media_back() : 'p=log' });
     }
 }
 /*
@@ -433,18 +453,56 @@ function nl_compose_icon(string $name): string
  * On a PC or a device turned sideways (log-editor.js), the row and its panels move above the text, the preview
  * becomes a tab in the text's place, and the media library stays open in a window on the left (the dock).
  */
+/** Shared editor tabs (書く / プレビュー / メディア[スマホ] / ページ設定[固定ページ]) used by both post and fixed-page editors. */
+function nl_editor_tabs(string $prefix, string $bodyId, string $previewId, ?string $settingsId = null): string
+{
+    return '<div class="log-compose-tabs" role="tablist" aria-label="' . nm_t('編集の切り替え') . '" data-compose-tabs>'
+        . '<button type="button" role="tab" id="' . $prefix . '-tab-write" aria-selected="true" aria-controls="' . $bodyId . '" data-compose-tab="write" aria-label="' . nm_t('書く') . '" title="' . nm_t('書く') . '">' . nm_icon('ui-pen', 'log-tool-icon') . '<span>' . nm_t('書く') . '</span></button>'
+        . '<button type="button" role="tab" id="' . $prefix . '-tab-preview" aria-selected="false" aria-controls="' . $previewId . '" tabindex="-1" data-compose-tab="preview" aria-label="' . nm_t('プレビュー') . '" title="' . nm_t('プレビュー') . '">' . nl_compose_icon('preview') . '<span>' . nm_t('プレビュー') . '</span></button>'
+        . '<button type="button" role="tab" id="' . $prefix . '-tab-media" aria-selected="false" aria-controls="' . $prefix . '-media-pane" tabindex="-1" data-compose-tab="media" aria-label="' . nm_t('メディア') . '" title="' . nm_t('メディア') . '">' . nl_compose_icon('media') . '<span>' . nm_t('メディア') . '</span><b class="log-tab-count" data-tab-media-count hidden>0</b></button>'
+        . ($settingsId !== null ? '<button type="button" role="tab" id="' . $prefix . '-tab-settings" aria-selected="false" aria-controls="' . $settingsId . '" tabindex="-1" data-compose-tab="settings" aria-label="' . nm_t('ページ設定') . '" title="' . nm_t('ページ設定') . '">' . nl_ui_icon('settings') . '<span>' . nm_t('設定') . '</span></button>' : '')
+        . '</div>';
+}
+/** Shared empty-state card inside the mobile メディア tab. */
+function nl_editor_media_empty(string $id, string $uploadAttr, string $pickAttr): string
+{
+    return '<div class="log-media-tab-empty" id="' . $id . '" data-media-tab-empty hidden><p>' . nm_t('まだメディアはありません。') . '</p>'
+        . '<p class="note">' . nm_t('画像・動画・音声を追加するか、メディア一覧から選べます。') . '</p>'
+        . '<div class="log-dock-empty-actions"><button type="button" class="btn" ' . $uploadAttr . '>' . nl_compose_icon('upload') . nm_t('追加') . '</button>'
+        . '<button type="button" class="btn" ' . $pickAttr . '>' . nl_compose_icon('media') . nm_t('一覧から選ぶ') . '</button></div></div>';
+}
+/** Compact 1-line foldable draft notice shared by both post and fixed-page editors. */
+function nl_draft_notice_html(string $kind, string $id, int $revision, int $updated): string
+{
+    $isPage = $kind === 'page';
+    $action = $isPage ? 'log_page_discard_draft' : 'log_post_discard_draft';
+    $field = $isPage ? 'page_id' : 'post_id';
+    $desc = $isPage
+        ? nm_t('最終保存：{time}。公開中のページにはまだ反映されていません。「公開して保存」を押すと公開中のページに上書き反映されます。', ['time' => nl_date($updated)])
+        : nm_t('最終保存：{time}。公開中の記事にはまだ反映されていません。「公開して保存」を押すと公開中の記事に上書き反映されます。', ['time' => nl_date($updated)]);
+    return '<details class="log-page-draft-notice" role="status"><summary>'
+        . '<span class="log-draft-pill">' . nm_t('下書き編集中') . '</span>'
+        . '<span class="log-draft-time">' . h(nl_date($updated, 'm/d H:i')) . '</span>'
+        . '<span class="log-draft-more">' . nm_t('詳細') . '</span></summary>'
+        . '<div class="log-draft-body"><p>' . $desc . '</p>'
+        . '<form method="post" action="index.php" class="js-confirm" data-confirm="' . nm_t('編集中の下書きを破棄して、公開中の内容に戻しますか？') . '">'
+        . nl_csrf_field() . '<input type="hidden" name="do" value="' . $action . '"><input type="hidden" name="' . $field . '" value="' . h($id) . '"><input type="hidden" name="revision" value="' . $revision . '">'
+        . '<button class="btn">' . nm_t('下書きを破棄して公開中に戻す') . '</button></form></div></details>';
+}
 function nl_editor(?array $p = null, bool $public = false): string
 {
     $edit = $p !== null;
+    $hasDraft = $edit && ($p['status'] ?? '') === 'published' && is_array($p['draft'] ?? null);
+    $src = $hasDraft ? array_merge($p, $p['draft']) : $p;
     $nonce = bin2hex(random_bytes(16));
     $categories = '';
-    foreach (nl_taxonomy()['categories'] as $id => $label) $categories .= '<label class="log-category-choice"><input type="checkbox" name="categories[]" value="' . h((string)$id) . '"' . (in_array((string)$id, $p['categories'] ?? [], true) ? ' checked' : '') . '><span>' . h($label) . '</span></label>';
+    foreach (nl_taxonomy()['categories'] as $id => $label) $categories .= '<label class="log-category-choice"><input type="checkbox" name="categories[]" value="' . h((string)$id) . '"' . (in_array((string)$id, $src['categories'] ?? [], true) ? ' checked' : '') . '><span>' . h($label) . '</span></label>';
     $recent = '';
     foreach (nl_recent_hashtags() as $name) $recent .= '<button type="button" class="log-tag-chip" data-hashtag="' . h($name) . '">#' . h($name) . '</button>';
     // The pictures already in the post, so their thumbnails and ratings show before anything is added.
     $media = [];
-    foreach ($p['media'] ?? [] as $mid) if ($m = nl_load_media((string)$mid)) $media[$m['id']] = ['thumb' => nl_admin_media_data($m)['thumb'], 'alt' => $m['alt'], 'rating' => nl_rating($m['rating'] ?? ''), 'kind' => $m['kind'] ?? 'image'];
-    $rating = nl_rating($p['rating'] ?? '');
+    foreach ($src['media'] ?? [] as $mid) if ($m = nl_load_media((string)$mid)) $media[$m['id']] = ['thumb' => nl_admin_media_data($m)['thumb'], 'alt' => $m['alt'], 'rating' => nl_rating($m['rating'] ?? ''), 'kind' => $m['kind'] ?? 'image'];
+    $rating = nl_rating($src['rating'] ?? '');
     $order = ['', 'sensitive', 'r18', 'r18g'];
     $ratings = '';
     foreach ($order as $value) $ratings .= '<label class="log-rating-choice" data-veil="' . h($value) . '"><input type="radio" name="rating" value="' . h($value) . '"' . ($value === $rating ? ' checked' : '') . '><span><b>' . h(nm_t(NL_RATINGS[$value])) . '</b><small>' . h(nm_t(NL_RATING_NOTES[$value])) . '</small></span></label>';
@@ -455,7 +513,8 @@ function nl_editor(?array $p = null, bool $public = false): string
     $locked = $p !== null && nl_is_locked($p);
     $plain = $locked ? nl_lock_plain($p) : null;
     $panel = static fn(string $name, string $label) => $tool($name, $label, 'data-panel="' . $name . '" aria-expanded="false" aria-controls="log-panel-' . $name . '"');
-    return '<section class="log-compose' . ($edit ? ' log-edit active' : '') . '" id="log-compose" aria-labelledby="log-compose-title"' . ($edit ? ' data-edit="1"' : '') . '>'
+    $draftBanner = $hasDraft ? nl_draft_notice_html('post', $p['id'], (int)$p['revision'], (int)($p['draft']['updated'] ?? $p['updated'])) : '';
+    return ($draftBanner !== '' ? $draftBanner : '') . '<section class="log-compose' . ($edit ? ' log-edit active' : '') . '" id="log-compose" aria-labelledby="log-compose-title"' . ($edit ? ' data-edit="1"' : '') . '>'
         . '<div class="log-compose-head"><div class="log-compose-title"><h2 id="log-compose-title">' . ($edit ? nm_t('投稿を編集') : nm_t('いま、何を残す？')) . '</h2>'
         // A PC or sideways: back to the text from the preview, a panel, the media list or a scrolled page.
         . '<button type="button" class="log-to-body" data-to-body hidden>' . nm_icon('ui-pen', 'log-tool-icon') . '<span>' . nm_t('本文へ') . '</span></button></div><button type="button" class="btn log-close">' . nm_t('閉じる') . '</button></div>'
@@ -471,11 +530,11 @@ function nl_editor(?array $p = null, bool $public = false): string
         . '<form method="post" action="' . ($public ? 'admin/index.php' : 'index.php') . '" data-log-editor' . ($public ? ' data-public="1"' : '') . '>' . nl_csrf_field()
         . '<input type="hidden" name="do" value="log_save"><input type="hidden" name="post_id" value="' . h($p['id'] ?? '') . '">'
         . '<input type="hidden" name="revision" value="' . (int)($p['revision'] ?? 0) . '"><input type="hidden" name="nonce" value="' . $nonce . '">'
-        . '<input type="hidden" name="manga" value="' . h(json_encode($p['manga'] ?? (object)[], JSON_UNESCAPED_UNICODE)) . '"><input type="hidden" name="media_ratings" value="{}">'
-        . '<div class="log-compose-tabs" role="tablist" aria-label="' . nm_t('本文の表示') . '" data-compose-tabs><button type="button" role="tab" id="log-tab-write" aria-selected="true" aria-controls="log-body" data-compose-tab="write">' . nm_icon('ui-pen', 'log-tool-icon') . nm_t('書く') . '</button>'
-        . '<button type="button" role="tab" id="log-tab-preview" aria-selected="false" aria-controls="log-preview" tabindex="-1" data-compose-tab="preview">' . nl_compose_icon('preview') . nm_t('プレビュー') . '</button></div>'
-        . '<label class="sr-only" for="log-body">' . nm_t('投稿本文') . '</label><textarea id="log-body" name="body" rows="5" maxlength="100000" placeholder="' . nm_t('1行目がタイトルになります。&#10;今日のこと、描いた絵、ふと思ったこと。') . '" required>' . h($p['body'] ?? '') . '</textarea>'
-        . '<div class="log-attachments" data-attachments data-media="' . h(json_encode((object)$media, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '"></div>'
+        . '<input type="hidden" name="manga" value="' . h(json_encode($src['manga'] ?? (object)[], JSON_UNESCAPED_UNICODE)) . '"><input type="hidden" name="media_ratings" value="{}">'
+        . nl_editor_tabs('log', 'log-body', 'log-preview')
+        . '<label class="sr-only" for="log-body">' . nm_t('投稿本文') . '</label><textarea id="log-body" name="body" rows="5" maxlength="100000" placeholder="' . nm_t('1行目がタイトルになります。&#10;今日のこと、描いた絵、ふと思ったこと。') . '" required>' . h($src['body'] ?? '') . '</textarea>'
+        . '<div class="log-attachments" id="log-media-pane" data-attachments data-media="' . h(json_encode((object)$media, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) . '"></div>'
+        . nl_editor_media_empty('log-media-empty', 'data-media-tab-upload', 'data-media-tab-pick')
         . '<div class="log-att-menu" data-att-menu role="menu" aria-label="' . nm_t('この画像の閲覧注意') . '" hidden><p class="log-att-menu-title" aria-hidden="true">' . nm_t('この画像の閲覧注意') . '</p>' . $menu . '</div>'
         . '<div class="log-compose-chips" data-chips></div>'
         . '<div class="log-compose-toolzone" data-toolzone><div class="log-compose-bar" role="toolbar" aria-label="' . nm_t('投稿の道具') . '"><div class="log-compose-scroll" data-tools-scroll>'
@@ -490,7 +549,7 @@ function nl_editor(?array $p = null, bool $public = false): string
         . '<div class="log-compose-panel" id="log-panel-tags" data-panel-body="tags" hidden><p class="log-panel-title">' . nm_t('最近使ったハッシュタグ') . '</p><div class="log-chip-list">' . ($recent ?: '<span class="note">' . nm_t('本文に #らくがき のように書くと、ここに並びます。') . '</span>') . '</div></div>'
         . '<div class="log-compose-panel" id="log-panel-categories" data-panel-body="categories" hidden><p class="log-panel-title">' . nm_t('カテゴリ') . '</p><div class="log-chip-list">' . ($categories ?: '<p class="note">' . nm_t('下の欄から作れます。') . '</p>') . '</div><label class="log-panel-field">' . nm_t('新しいカテゴリ') . '<input name="new_categories" maxlength="800" placeholder="' . nm_t('例：日記、制作メモ（「、」で区切って複数）') . '"></label></div>'
         . '<div class="log-compose-panel" id="log-panel-rating" data-panel-body="rating" hidden><fieldset class="log-rating"><legend class="log-panel-title">' . nm_t('閲覧注意') . '</legend><div class="log-rating-choices">' . $ratings . '</div></fieldset>'
-        . '<label class="log-panel-field">' . nm_t('注意書き（任意）') . '<input name="warning" maxlength="' . NL_WARNING_MAX . '" value="' . h(nl_warning_text($p['warning'] ?? '')) . '" placeholder="' . nm_t('例：流血表現があります') . '"></label>'
+        . '<label class="log-panel-field">' . nm_t('注意書き（任意）') . '<input name="warning" maxlength="' . NL_WARNING_MAX . '" value="' . h(nl_warning_text($src['warning'] ?? '')) . '" placeholder="' . nm_t('例：流血表現があります') . '"></label>'
         . '<div class="log-chip-list log-warning-presets" role="group" aria-label="' . nm_t('注意書きの定型文') . '">' . implode('', array_map(fn($t) => '<button type="button" class="log-tag-chip" data-warning-preset="' . h(nm_t($t)) . '">' . h(nm_t($t)) . '</button>', nl_settings()['warning_presets'])) . '</div>'
         . '<label class="log-panel-check"><input type="checkbox" data-rate-all checked>' . nm_t('選んだとき、本文のメディアにも同じ注意を付ける') . '</label><p class="note">' . nm_t('メディアごとの注意は、サムネイルの左下のボタンで変えられます。') . '</p></div>'
         . '<div class="log-compose-panel" id="log-panel-lock" data-panel-body="lock" hidden><input type="hidden" name="lock_form" value="1"><p class="log-panel-title">' . nm_t('パスワード（鍵）') . '</p>'
@@ -541,7 +600,7 @@ function nl_view_log(): void
         if ($thumb === '') foreach ($p['manga'] ?? [] as $wid) if (($w = nm_load_work($wid)) && !empty($w['pages'])) { $thumb = '<img src="' . h(nm_thumb_url($w)) . '" alt="" loading="lazy">'; break; }
         $pinned = isset($pins[$p['id']]);
         $cards .= '<li class="log-list-row' . ($pinned ? ' is-pinned' : '') . '"><span class="log-list-time">' . nl_ui_icon('time') . '<time datetime="' . h(nl_date($p['created'], 'c')) . '">' . h(nl_date($p['created'])) . '</time></span>'
-            . '<a class="log-list-title" href="index.php?p=log_edit&id=' . h($p['id']) . '" title="' . h(nl_post_title($p, 0)) . '">' . nl_ui_icon('title') . '<span>' . nl_search_mark(nl_post_title($p), $terms) . '</span>' . ($pinned ? nl_pin_badge('badge log-pin-badge') : '') . ($p['status'] === 'draft' ? '<small class="badge">' . nm_t('下書き') . '</small>' : '') . (nl_is_locked($p) ? nl_lock_badge() : '') . nl_veil_badge(nl_rating($summary['rating'] ?? '')) . (($likes = nl_like_count($p['id'])) > 0 ? '<small class="log-list-likes" aria-label="' . nm_t('いいね{n}', ['n' => $likes]) . '">' . nm_icon('heart') . number_format($likes) . '</small>' : '') . nl_comments_badge($p['id']) . '</a>'
+            . '<a class="log-list-title" href="index.php?p=log_edit&id=' . h($p['id']) . '" title="' . h(nl_post_title($p, 0)) . '">' . nl_ui_icon('title') . '<span>' . nl_search_mark(nl_post_title($p), $terms) . '</span>' . ($pinned ? nl_pin_badge('badge log-pin-badge') : '') . ($p['status'] === 'draft' ? '<small class="badge">' . nm_t('下書き') . '</small>' : (is_array($p['draft'] ?? null) ? '<small class="badge">' . nm_t('下書きあり') . '</small>' : '')) . (nl_is_locked($p) ? nl_lock_badge() : '') . nl_veil_badge(nl_rating($summary['rating'] ?? '')) . (($likes = nl_like_count($p['id'])) > 0 ? '<small class="log-list-likes" aria-label="' . nm_t('いいね{n}', ['n' => $likes]) . '">' . nm_icon('heart') . number_format($likes) . '</small>' : '') . nl_comments_badge($p['id']) . '</a>'
             . ($searching ? nl_admin_search_where($p, $terms, $publicIds, $publicPer) : '')
             . '<span class="log-list-thumb">' . $thumb . '</span>' . nl_pin_form($p['id'], $pinned) . ($p['status'] === 'published' ? '<a class="btn log-list-view" href="' . h(nl_post_url($p['id'], '../')) . '">' . nl_ui_icon('view') . '<span>' . nm_t('記事を見る') . '</span></a>' : '<span class="log-list-view note">' . nm_t('下書き') . '</span>') . '<a class="btn log-list-edit" href="index.php?p=log_edit&id=' . h($p['id']) . '">' . nl_ui_icon() . '<span>' . nm_t('編集') . '</span></a>'
             . '<form method="post" action="index.php" class="js-confirm log-list-delete" data-confirm="' . nm_t('この記事を削除しますか？この記事だけで使う画像も削除します。') . '">' . nl_csrf_field() . '<input type="hidden" name="do" value="log_delete"><input type="hidden" name="post_id" value="' . h($p['id']) . '"><input type="hidden" name="revision" value="' . $p['revision'] . '"><button class="btn danger">' . nl_ui_icon('delete') . '<span>' . nm_t('削除') . '</span></button></form><label class="log-bulk-choice" hidden><input type="checkbox" data-bulk-item value="' . h($p['id']) . '" data-revision="' . $p['revision'] . '" aria-label="' . nm_t('{title}を削除対象に選ぶ', ['title' => h(nl_post_title($p))]) . '"></label></li>';
@@ -622,6 +681,7 @@ function nl_view_edit(string $id): void
     nm_layout(nm_t('投稿を編集'), '<p class="crumb crumb-back"><a href="index.php?p=log">' . nm_t('投稿一覧に戻る') . '</a></p>' . nl_editor($p)
         . '<section class="card log-pin-panel"><h2>' . nl_pin_icon() . '<span>' . nm_t('ピン留め') . '</span></h2><p class="note">' . ($pinned ? nm_t('この記事はピン留め中です。トップページの最初に表示しています。順番は投稿一覧の上で変えられます。') : nm_t('ピン留めすると、日付にかかわらずトップページの最初に表示します。いくつでも（{n}件まで）留められ、順番は投稿一覧の上で変えられます。', ['n' => NL_PINS_MAX])) . '</p>' . nl_pin_form($p['id'], $pinned, 'edit') . '</section>'
         . nl_like_panel($p)
+        . ($p['status'] === 'published' ? '<section class="card"><h2>' . nm_t('この記事を非公開にする') . '</h2><p class="note">' . nm_t('公開を取り下げて下書きに戻します。読者からは見えなくなります。') . '</p><form method="post" action="index.php" class="js-confirm" data-confirm="' . nm_t('この記事を非公開（下書き）にしますか？') . '">' . nm_csrf_field() . '<input type="hidden" name="do" value="log_post_unpublish"><input type="hidden" name="post_id" value="' . h($id) . '"><input type="hidden" name="revision" value="' . $p['revision'] . '"><button class="btn">' . nm_t('非公開にする') . '</button></form></section>' : '')
         . '<form method="post" action="index.php" class="js-confirm" data-confirm="' . nm_t('この記事を削除しますか？この記事だけで使う画像も削除します。') . '">' . nm_csrf_field() . '<input type="hidden" name="do" value="log_delete"><input type="hidden" name="post_id" value="' . h($id) . '"><input type="hidden" name="revision" value="' . $p['revision'] . '"><button class="btn danger">' . nm_t('投稿を削除') . '</button></form>');
 }
 /** Likes of one post: see, change or delete the count. */

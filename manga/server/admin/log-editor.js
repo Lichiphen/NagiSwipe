@@ -245,6 +245,61 @@ window.NagiLogFormat = (() => {
     }
     return { apply, open };
 })();
+/* Shared editor tabs (書く / プレビュー / メディア[スマホ] / 設定[固定ページ]) for both post and fixed-page editors. */
+window.NagiLogTabs = (() => {
+    'use strict';
+    function create({ form, onTab, onUpload, onPick }) {
+        const tabs = [...form.querySelectorAll('[data-compose-tab]')];
+        const countEl = form.querySelector('[data-tab-media-count]');
+        const emptyEl = form.querySelector('[data-media-tab-empty]');
+        let current = 'write', count = 0;
+        const visibleTabs = () => tabs.filter(t => getComputedStyle(t).display !== 'none');
+        function syncEmpty() {
+            if (emptyEl) emptyEl.hidden = current !== 'media' || count > 0 || form.classList.contains('is-wide');
+        }
+        function select(name) {
+            current = name;
+            form.classList.toggle('is-media', name === 'media');
+            tabs.forEach(tab => {
+                const on = tab.dataset.composeTab === name;
+                tab.setAttribute('aria-selected', String(on));
+                tab.tabIndex = on ? 0 : -1;
+            });
+            syncEmpty();
+        }
+        function setCount(n) {
+            count = n;
+            if (countEl) { countEl.textContent = String(n); countEl.hidden = n <= 0; }
+            syncEmpty();
+        }
+        tabs.forEach(tab => {
+            tab.addEventListener('click', () => onTab(tab.dataset.composeTab));
+            tab.addEventListener('keydown', e => {
+                if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+                e.preventDefault();
+                const list = visibleTabs();
+                if (!list.length) return;
+                const step = e.key === 'ArrowRight' ? 1 : -1;
+                const next = list[(list.indexOf(tab) + step + list.length) % list.length];
+                next.focus(); next.click();
+            });
+        });
+        form.querySelector('[data-media-tab-upload]')?.addEventListener('click', () => onUpload?.());
+        form.querySelector('[data-media-tab-pick]')?.addEventListener('click', () => onPick?.());
+        return { select, setCount, syncEmpty, current: () => current };
+    }
+    function bindViewport(el) {
+        if (!el) return;
+        const update = () => {
+            const height = window.visualViewport?.height || window.innerHeight;
+            el.style.setProperty('--log-viewport-height', Math.round(height) + 'px');
+        };
+        window.visualViewport?.addEventListener('resize', update);
+        window.addEventListener('resize', update);
+        update();
+    }
+    return { create, bindViewport };
+})();
 (() => {
     'use strict';
     // Icons come from viewer/icons/ui.svg (its address is on <html data-icons>).
@@ -363,7 +418,7 @@ window.NagiLogFormat = (() => {
     const wide = window.matchMedia('(orientation: landscape) and (min-width: 640px)');
     const dock = $('[data-media-dock]', panel);
     const toolsScroll = $('[data-tools-scroll]', form), tools = $('.log-compose-tools', form);
-    let dockList = null, arranged = false;
+    let dockList = null, arranged = false, tabBar = null;
     const toBody = $('[data-to-body]', panel);
     let bodySeen = true;
     // Phones held upright: the preview opens over the whole screen at the size readers see, with 閉じる kept at the
@@ -1115,12 +1170,7 @@ window.NagiLogFormat = (() => {
             else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first?.focus(); }
         }
     });
-    function viewport() {
-        const height = window.visualViewport?.height || window.innerHeight;
-        panel.style.setProperty('--log-viewport-height', height + 'px');
-    }
-    window.visualViewport?.addEventListener('resize', viewport);
-    window.addEventListener('resize', viewport); viewport();
+    window.NagiLogTabs.bindViewport(panel);
     requestAnimationFrame(() => document.body.classList.add('log-ready'));
     let scrollTicking = false;
     function checkFab() {
@@ -1285,20 +1335,17 @@ window.NagiLogFormat = (() => {
             window.NagiLogEmbeds?.load(preview);
         } catch (e) { say(e.message, true); }
     }
-    $('[data-preview]', form).addEventListener('click', () => { if (form.classList.contains('is-previewing')) showPreview(false); else openPreview(); });
-    // 書く / プレビュー tabs (shown on a PC or sideways); the eye on the tool row switches them too.
-    const tabs = $$('[data-compose-tab]', form);
-    tabs.forEach(tab => {
-        tab.addEventListener('click', () => {
-            if (tab.dataset.composeTab === 'preview') { if (!form.classList.contains('is-previewing')) openPreview(); }
-            else { showPreview(false); body.focus(); }
-        });
-        tab.addEventListener('keydown', e => {
-            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
-            e.preventDefault();
-            const next = tabs[(tabs.indexOf(tab) + 1) % tabs.length];
-            next.focus(); next.click();
-        });
+    $('[data-preview]', form).addEventListener('click', () => { if (form.classList.contains('is-previewing')) showTab('write'); else openPreview(); });
+    // Shared tabs: 書く / プレビュー / メディア(スマホ).
+    tabBar = window.NagiLogTabs.create({
+        form,
+        onTab: name => {
+            if (name === 'preview') { if (!form.classList.contains('is-previewing')) openPreview(); }
+            else if (name === 'media') showTab('media');
+            else { showTab('write'); body.focus(); }
+        },
+        onUpload: () => uploadInput.click(),
+        onPick: () => $('[data-picker="media"]', form)?.click(),
     });
     // On a PC or sideways, the tool row and its panels sit above the text and the preview takes the text's place;
     // on a phone held upright they go back under the text, where they are in the page, and the post's media follow
@@ -1322,6 +1369,7 @@ window.NagiLogFormat = (() => {
         arranged = true;
         form.classList.toggle('is-wide', wide.matches);
         if (wide.matches && previewSheet.open) previewSheet.close();
+        if (wide.matches && tabBar.current() === 'media') showTab('write');
         if (wide.matches) { $('[data-compose-tabs]', form).before(toolzone); markLayer.after(previewBox); }
         else { toolzoneHome.after(toolzone); if (!previewSheet.open) previewHome.after(previewBox); }
         const mode = dockMode(), after = mode ? null : wide.matches ? attachmentsHome : mediaHome;
@@ -1334,7 +1382,7 @@ window.NagiLogFormat = (() => {
             dock.classList.remove('is-tucked');
         }
         awayCheck();
-        placeDock(); drawMark(); toolsHint(); dockCheck(); dockCount();
+        placeDock(); drawMark(); toolsHint(); dockCheck(); dockCount(); tabBar.syncEmpty();
     }
     wide.addEventListener('change', arrange);
     let resizeTicking = false;
@@ -1381,23 +1429,23 @@ window.NagiLogFormat = (() => {
     $('[data-dock-upload]', dock).addEventListener('click', () => uploadInput.click());
     arrange();
     // The preview opened from the eye or the tab. As a tab it keeps the text's height and scrolls inside.
-    function showPreview(on) {
+    function showTab(name) {
+        const on = name === 'preview';
         const preview = previewBox;
         if (on && !form.classList.contains('is-previewing')) preview.style.setProperty('--log-preview-height', Math.max(body.offsetHeight, 320) + 'px');
         preview.hidden = !on; form.classList.toggle('is-previewing', on);
         $('[data-preview]', form).setAttribute('aria-pressed', String(on));
-        $$('[data-compose-tab]', form).forEach(tab => {
-            const selected = (tab.dataset.composeTab === 'preview') === on;
-            tab.setAttribute('aria-selected', String(selected)); tab.tabIndex = selected ? 0 : -1;
-        });
+        tabBar?.select(name);
         if (on && !wide.matches && !previewSheet.open) {
             previewBox.classList.replace('log-preview', 'log-post'); $('.log-preview-sheet-body', previewSheet).append(previewBox);
             document.documentElement.classList.add('log-preview-open');
             previewSheet.show(); previewSheet.scrollTop = 0;
             $('[data-preview-close]', previewSheet).focus({ preventScroll: true });
         } else if (!on && previewSheet.open) previewSheet.close();
+        if (name === 'write') placeMarks();
         awayCheck();
     }
+    function showPreview(on) { showTab(on ? 'preview' : 'write'); }
     previewSheet.addEventListener('close', () => {
         previewBox.classList.replace('log-post', 'log-preview');
         document.documentElement.classList.remove('log-preview-open');
@@ -1444,13 +1492,14 @@ window.NagiLogFormat = (() => {
     function dockCheck() { if (dockList && !dockList.loaded && panel.dataset.dock && !$('[data-dock-pane="library"]', dock).hidden) dockList.load(true); }
     // The first tab's count, with a small bump when it changes, and its note while the post has no media.
     function dockCount() {
-        const count = $('[data-dock-count]', dock), n = String(allImages().length);
+        const count = $('[data-dock-count]', dock), total = allImages().length, n = String(total);
         if (count.textContent !== n) {
             const first = !dock.dataset.counted;
             count.textContent = n; dock.dataset.counted = '1';
             if (!first) { count.classList.remove('is-bump'); void count.offsetWidth; count.classList.add('is-bump'); }
         }
         $('[data-dock-empty]', dock).hidden = !attachments.hidden;
+        tabBar?.setCount(total);
     }
     // The tool row scrolls sideways when it does not fit: a fade and an arrow show at the end that has more.
     function toolsHint() {
@@ -1497,10 +1546,11 @@ window.NagiLogFormat = (() => {
         const link = (text, href, className) => { const a = el('a', className, text); a.href = href; return a; };
         saved = el('dialog', 'log-saved-dialog');
         saved.setAttribute('aria-labelledby', 'log-saved-title');
-        const heading = el('h2', '', published ? t('保存しました。記事を見ますか？') : t('下書きを保存しました')); heading.id = 'log-saved-title';
-        const lead = el('p', '', published ? t('公開ページで、編集した記事を確認できます。') : t('下書きは公開ページに出ないため、続けて編集するか一覧に戻ってください。'));
+        const draftOnly = !!result.draft_only;
+        const heading = el('h2', '', published ? t('保存しました。記事を見ますか？') : (draftOnly ? t('下書きを保存しました（公開中の記事はそのまま）') : t('下書きを保存しました'))); heading.id = 'log-saved-title';
+        const lead = el('p', '', published ? t('公開ページで、編集した記事を確認できます。') : (draftOnly ? t('公開中の記事にはまだ反映されていません。「公開して保存」を押すと公開中の記事に上書き反映されます。') : t('下書きは公開ページに出ないため、続けて編集するか一覧に戻ってください。')));
         const editUrl = adminUrl('index.php?p=log_edit&id=' + encodeURIComponent(result.id));
-        const view = published ? link(t('記事を見る'), new URL(result.url, endpoint).href, 'btn primary') : null;
+        const view = published || draftOnly ? link(draftOnly ? t('公開中の記事を見る') : t('記事を見る'), new URL(result.url, endpoint).href, published ? 'btn primary' : 'btn') : null;
         const actions = el('div', 'log-saved-dialog-actions');
         actions.append(link(t('続けて編集する'), editUrl, 'btn'), origin ? link(isPostPage(origin) ? t('記事ページに戻る') : t('公開ページに戻る'), origin, published ? 'btn' : 'btn primary') : link(t('一覧に戻る'), adminUrl(result.redirect), published ? 'btn' : 'btn primary'));
         if (view) actions.append(view);

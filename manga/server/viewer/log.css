@@ -60,12 +60,14 @@ html[data-log-theme="light-paper"] .log-site-title > a { font-family:"Yu Mincho"
 .log-body { line-height:1.9; overflow-wrap:anywhere; font-size:16px; }.log-body strong { font-weight:750; }
 /* A page embed whose target turned out to be a file download: shown greyed out, not loadable, with an outside link only. */
 .log-figure { margin:16px 0; }.log-figure a { display:block; }.log-figure img { display:block; max-width:100%; width:auto; height:auto; max-height:500px; border-radius:10px; }
+.log-figure.is-single img { width:100%; max-width:min(100%,var(--log-img-w,100%)); height:auto; max-height:none; }
+.log-figure.is-single.is-rated { width:min(100%,var(--log-img-w,100%)); }
 /* Pictures in a row (only line breaks between them): square thumbnails, two columns; three on PCs from three pictures (2 and 4 stay two by two). */
 .log-gallery { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:16px 0; }
 @media(min-width:901px) { .log-gallery:not(.is-two) { grid-template-columns:repeat(3,minmax(0,1fr)); } }
 /* Also the picture inside an opened veil, which otherwise keeps .log-figure's margin and sits lower than its row. */
 .log-gallery .log-figure,.log-gallery > .log-veil { min-width:0; margin:0; }.log-gallery .log-figure.is-rated { width:auto; }
-.log-gallery .log-figure img,.log-gallery .log-veil-shade { width:100%; height:auto; max-height:none; aspect-ratio:1; object-fit:cover; }
+.log-gallery .log-figure img,.log-gallery .log-veil-shade { width:100%; max-width:none; height:auto; max-height:none; aspect-ratio:1; object-fit:cover; }
 .log-manga { display:flex; width:100%; max-width:580px; gap:18px; padding:12px; border:1px solid var(--log-line); background:var(--log-bg); border-radius:12px; margin:16px 0; text-decoration:none; color:var(--log-text)!important; align-items:center; }
 .log-manga img { width:100px; height:130px; object-fit:cover; flex-shrink:0; border-radius:6px; }.log-manga strong { display:block; }.log-manga small { display:block; color:var(--log-cyan); margin-top:8px; }
 .log-empty { text-align:center; color:var(--log-muted); padding:48px 12px; }
@@ -295,6 +297,9 @@ a.log-post-nav-link.is-newer:hover .log-post-nav-tab svg { transform:translateX(
 .log-md-table .is-center { text-align:center; }.log-md-table .is-right { text-align:right; }
 .log-page-body img { max-width:100%; height:auto; border-radius:8px; vertical-align:middle; }
 .log-page-body a.log-md-image { display:inline-block; max-width:100%; }
+.log-page-body .log-figure a.log-md-image { display:block; }
+.log-page-body .log-figure.is-single img { width:100%; max-width:min(100%,var(--log-img-w,100%)); height:auto; max-height:none; border-radius:10px; }
+.log-page-body .log-gallery .log-figure img { width:100%; max-width:none; height:auto; max-height:none; aspect-ratio:1; object-fit:cover; border-radius:10px; }
 .log-page-body h2[id],.log-page-body h3[id],.log-page-body h4[id] { scroll-margin-top:16px; }
 /* Admin: fixed page list and editor. */
 [data-md-status].is-error { color:var(--danger); }

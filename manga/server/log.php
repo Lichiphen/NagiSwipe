@@ -135,10 +135,11 @@ $index = !$single && !$fixed && $filter['query'] === '' && $page === 1;
 if ($owner && !headers_sent()) {
     $embedDeadline = microtime(true) + 8; $embedResolved = 0;
     foreach ($posts as $embedPost) if (isset($embedPost['body']) && microtime(true) < $embedDeadline) $embedResolved += nl_embeds_prepare((string)$embedPost['body'], $embedDeadline);
+    if ($fixed && isset($fixed['body']) && microtime(true) < $embedDeadline) $embedResolved += nl_embeds_prepare((string)$fixed['body'], $embedDeadline);
     if ($embedResolved > 0) nm_lscache_purge();
 }
 $postsHtml = '';
-if ($fixed) $postsHtml = '<article class="log-post log-page">' . ($owner ? '<div class="log-post-meta">' . ($fixed['status'] !== 'published' ? '<span class="badge">' . nm_t('下書き（ログイン中だけ表示）') . '</span>' : '') . (nl_is_locked($fixed) ? nl_lock_badge() : '') . '<a class="log-edit-link" href="admin/index.php?p=log_page&amp;id=' . h($fixed['id']) . '">' . nl_ui_icon() . '<span>' . nm_t('編集') . '</span></a></div>' : '')
+if ($fixed) $postsHtml = '<article class="log-post log-page">' . ($owner ? '<div class="log-post-meta">' . ($fixed['status'] !== 'published' ? '<span class="badge">' . nm_t('下書き（ログイン中だけ表示）') . '</span>' : (is_array($fixed['draft'] ?? null) ? '<span class="badge">' . nm_t('未公開の下書きあり') . '</span>' : '')) . (nl_is_locked($fixed) ? nl_lock_badge() : '') . '<a class="log-edit-link" href="admin/index.php?p=log_page&amp;id=' . h($fixed['id']) . '">' . nl_ui_icon() . '<span>' . nm_t(is_array($fixed['draft'] ?? null) ? '下書きを編集' : '編集') . '</span></a></div>' : '')
     . '<h1>' . h($fixed['title']) . '</h1>' . ($closed ? nl_lock_form($fixed, true, $lockState) : '<div class="log-page-body">' . nl_toc(nl_markdown($fixed['body'])) . '</div>') . '</article>';
 elseif ($grid && !$single) $postsHtml = nl_tiles($posts, $s, $pins);
 else foreach ($posts as $p) {
@@ -146,8 +147,8 @@ else foreach ($posts as $p) {
     $open = nl_unlocked($p);
     $pinned = isset($pins[$p['id']]);
     $postsHtml .= '<article class="log-post' . ($pinned ? ' is-pinned' : '') . '">' . ($single ? '' : nl_new_badge($p, $s, 'log-post-new')) . '<div class="log-post-meta">' . nl_icon_html($s) . '<strong>' . h($s['name']) . '</strong><a href="' . h(nl_post_url($p['id'])) . '"><time datetime="' . h(nl_date($p['created'], 'c')) . '" title="' . h(nl_date($p['created'])) . '">' . h(nl_date($p['created'], 'Y/m/d')) . '</time></a>'
-        . ($pinned ? nl_pin_badge() : '') . ($owner && nl_is_locked($p) ? nl_lock_badge() : '')
-        . ($owner ? '<a class="log-edit-link" href="admin/index.php?p=log_edit&id=' . h($p['id']) . '">' . nl_ui_icon() . '<span>' . nm_t('編集') . '</span></a>'
+        . ($pinned ? nl_pin_badge() : '') . ($owner && is_array($p['draft'] ?? null) ? '<span class="badge">' . nm_t('未公開の下書きあり') . '</span>' : '') . ($owner && nl_is_locked($p) ? nl_lock_badge() : '')
+        . ($owner ? '<a class="log-edit-link" href="admin/index.php?p=log_edit&id=' . h($p['id']) . '">' . nl_ui_icon() . '<span>' . nm_t(is_array($p['draft'] ?? null) ? '下書きを編集' : '編集') . '</span></a>'
             . '<form class="log-delete-form" method="post" action="admin/index.php" data-log-delete><input type="hidden" name="csrf" value="' . h(nm_csrf_token()) . '"><input type="hidden" name="do" value="log_delete"><input type="hidden" name="post_id" value="' . h($p['id']) . '"><input type="hidden" name="revision" value="' . (int)$p['revision'] . '"><input type="hidden" name="back" value="public">'
             . '<button class="log-delete-link" type="submit" title="' . nm_t('この記事を削除') . '">' . nl_ui_icon('delete') . '<span>' . nm_t('削除') . '</span></button></form>' : '') . "</div>\n"
         . ($single ? '<h1>' . nl_post_title_html($p) . '</h1>' : '<h2><a href="' . h(nl_post_url($p['id'])) . '">' . nl_post_title_html($p) . '</a></h2>')

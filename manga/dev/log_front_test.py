@@ -161,7 +161,7 @@ def run(site, c, csrf):
 
     # --- A draft or locked top page -----------------------------------------------------------------------
     rev = re.search(r'name="revision" value="(\d+)"', c.get('/admin/index.php?p=log_page&id=' + about).text).group(1)
-    page_save(page_id=about, revision=rev, title='ようこそ', slug='about', body='## はじめに\nこのサイトの案内です。', status='draft')
+    post({'do': 'log_page_unpublish', 'page_id': about, 'revision': rev})
     r = pub.get('/')
     check('下書きのあいだ、読者はトップからブログへ', r.status == 301 and r.getheader('Location') == url + '/blog')
     check('ログイン中は下書きのトップを見られる', 'このサイトの案内です。' in c.get('/').text)

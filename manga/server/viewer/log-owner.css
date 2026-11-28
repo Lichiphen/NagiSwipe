@@ -158,17 +158,65 @@
 .log-compose-bar > .log-tool[data-preview] { margin-left:2px; }
 .log-compose-scroll.can-end + .log-tool[data-preview] { box-shadow:-1px 0 0 var(--log-line); border-radius:0 10px 10px 0; }
 @media(prefers-reduced-motion:reduce) { .log-tools-hint.is-end svg { animation:none; } }
-/* 書く / プレビュー tabs: only on a PC or a device turned sideways (form.is-wide, set by log-editor.js and log-pages.js). */
-.log-compose-tabs { display:none; }
+/* 書く / プレビュー / メディア(スマホ) / 設定(固定ページ) tabs: shared by both post and fixed-page editors. */
+.log-compose-tabs { display:flex; gap:2px; }
 :is(.log-compose,.log-page-editor) form.is-wide .log-compose-tabs { display:flex; gap:2px; }
-.log-compose-tabs button { display:inline-flex; align-items:center; gap:6px; margin-bottom:-1px; padding:7px 14px; border:1px solid transparent; border-bottom:0; border-radius:10px 10px 0 0; background:none; color:var(--log-muted); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+:is(.log-compose,.log-page-editor) form.is-wide .log-compose-tabs [data-compose-tab="media"] { display:none; }
+.log-compose-tabs button { display:inline-flex; align-items:center; justify-content:center; gap:5px; margin-bottom:-1px; padding:7px 14px; border:1px solid transparent; border-bottom:0; border-radius:10px 10px 0 0; background:none; color:var(--log-muted); font:inherit; font-size:13px; font-weight:700; white-space:nowrap; cursor:pointer; }
 .log-compose-tabs button:hover { color:var(--log-accent); }
 .log-compose-tabs button[aria-selected="true"] { position:relative; z-index:2; border-color:var(--log-field); background:var(--log-card); color:var(--log-accent); }
 .log-compose-tabs button:focus-visible { outline:2px solid var(--log-accent); outline-offset:-2px; }
-.log-compose-tabs .log-tool-icon { width:17px; height:17px; }
-:is(.log-compose,.log-page-editor) form.is-wide textarea[name="body"] { border-top-left-radius:0; }
+.log-compose-tabs .log-tool-icon,.log-compose-tabs .log-ui-icon { flex:none; width:16px; height:16px; }
+.log-tab-count { display:inline-grid; place-items:center; min-width:18px; height:18px; padding:0 5px; box-sizing:border-box; border-radius:999px; background:color-mix(in srgb,var(--log-accent) 16%,var(--log-bg)); color:var(--log-accent); font-size:11px; line-height:1; }
+.log-tab-count[hidden] { display:none; }
+:is(.log-compose,.log-page-editor) form textarea[name="body"] { border-top-left-radius:0; }
+:is(.log-compose,.log-page-editor) form:not(.is-wide) textarea[name="body"] { border-radius:0 0 12px 12px; }
 .log-compose form.is-wide .log-preview { height:var(--log-preview-height,320px); margin:0; padding:16px 20px; border:1px solid var(--log-field); border-radius:0 12px 12px; overflow:auto; overscroll-behavior:contain; }
 .log-compose form.is-wide.is-previewing textarea[name="body"],.log-compose form.is-wide.is-previewing .log-mark-layer,.log-compose form.is-wide.is-previewing .log-attachments { display:none; }
+/* Mobile メディア tab: attachments live inside the tab as clean cards, freeing vertical room under the writing box. */
+:is(.log-compose,.log-page-editor) form:not(.is-wide):not(.is-media) > .log-attachments,:is(.log-compose,.log-page-editor) form:not(.is-wide):not(.is-media) > .log-media-tab-empty { display:none; }
+:is(.log-compose,.log-page-editor) form.is-wide > .log-media-tab-empty { display:none; }
+:is(.log-compose,.log-page-editor) form.is-media textarea[name="body"],:is(.log-compose,.log-page-editor) form.is-media .log-mark-layer,:is(.log-compose,.log-page-editor) form.is-media .log-compose-toolzone,:is(.log-compose,.log-page-editor) form.is-media .log-preview,:is(.log-compose,.log-page-editor) form.is-media .log-page-preview,:is(.log-compose,.log-page-editor) form.is-media .log-page-help,:is(.log-compose,.log-page-editor) form.is-media .log-compose-chips { display:none; }
+:is(.log-compose,.log-page-editor) form.is-media > .log-attachments { margin-top:0; padding:14px; border:1px solid var(--log-field); border-radius:0 0 12px 12px; background:var(--log-card); gap:12px; }
+:is(.log-compose,.log-page-editor) form.is-media .log-att-group { gap:8px; padding:10px; border:1px solid var(--log-line); border-radius:10px; background:var(--log-bg); }
+:is(.log-compose,.log-page-editor) form.is-media .log-att-row { flex-wrap:wrap; overflow:visible; padding:2px 0; }
+:is(.log-compose,.log-page-editor) form.is-media .log-att-thumb,:is(.log-compose,.log-page-editor) form.is-media .log-att-add { background:var(--log-card); }
+:is(.log-compose,.log-page-editor) form.is-media .log-att-new { justify-self:stretch; justify-content:center; background:var(--log-bg); }
+.log-media-tab-empty { display:grid; justify-items:center; gap:6px; padding:28px 16px; border:1px solid var(--log-field); border-radius:0 0 12px 12px; background:var(--log-card); color:var(--log-muted); font-size:13px; text-align:center; }
+.log-media-tab-empty[hidden] { display:none; }
+.log-media-tab-empty p { margin:0; }
+.log-media-tab-empty .log-tool-icon { flex:none; width:16px; height:16px; }
+.log-page-close,.log-page-settings-actions { display:none; }
+@media(max-width:639px),(orientation:portrait) {
+    :is(.log-compose,.log-page-editor) form:not(.is-wide) .log-compose-tabs button { flex:1 1 0; min-width:0; padding:8px 4px; gap:4px; font-size:12px; }
+    :is(.log-compose,.log-page-editor) form:not(.is-wide) .log-compose-tabs .log-tool-icon,:is(.log-compose,.log-page-editor) form:not(.is-wide) .log-compose-tabs .log-ui-icon { width:15px; height:15px; }
+    .log-compose.active { display:flex; flex-direction:column; }
+    .log-compose.active > form:not(.is-wide) { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; }
+    .log-compose.active > form:not(.is-wide) textarea[name="body"] { flex:1 1 auto; min-height:160px; resize:none; }
+    .log-compose.active > form:not(.is-wide) .log-submit { margin-top:8px; padding-bottom:0; }
+    .log-page-editor:not([data-dock="grid"]) { position:fixed; inset:0; z-index:100; width:100%; height:100dvh; height:var(--log-viewport-height,100dvh); margin:0; border:0; border-radius:0; padding:calc(14px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)); box-sizing:border-box; overflow-y:auto; overscroll-behavior:contain; display:flex; flex-direction:column; background:var(--log-card); }
+    .log-page-editor:not([data-dock="grid"]) .log-page-editor-head { flex:none; justify-content:space-between; margin:0 0 10px; }
+    .log-page-editor:not([data-dock="grid"]) .log-page-editor-head h1 { font-size:1.08rem; }
+    .log-page-editor:not([data-dock="grid"]) .log-page-close { display:inline-flex; margin-left:auto; }
+    .log-page-editor:not([data-dock="grid"]) .log-page-summary,.log-page-editor:not([data-dock="grid"]) .log-page-public-link,.log-page-editor:not([data-dock="grid"]) .log-page-title-label { display:none; }
+    .log-page-editor:not([data-dock="grid"]) .log-page-draft-notice { flex:none; margin:0 0 8px; }
+    .log-page-editor form:not(.is-wide) { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; gap:8px; }
+    .log-page-editor form:not(.is-wide) .log-page-title-field { flex:none; margin:0; }
+    .log-page-editor form:not(.is-wide) .log-compose-tabs { flex:none; margin-bottom:-8px; }
+    .log-page-editor form:not(.is-wide) textarea[name="body"] { flex:1 1 auto; min-height:160px; resize:none; }
+    .log-page-editor form:not(.is-wide) .log-compose-toolzone { flex:none; }
+    .log-page-editor form:not(.is-wide) .log-page-settings { border-radius:0 0 12px 12px; }
+    .log-page-editor form:not(.is-wide) .log-page-settings-actions { display:flex; flex-wrap:wrap; gap:8px; padding-top:12px; border-top:1px solid var(--log-line); }
+    .log-page-editor form:not(.is-wide) .log-page-help:not([open]) { display:none; }
+    .log-page-editor form:not(.is-wide) [data-md-status] { flex:none; margin:0; font-size:12px; line-height:1.5; }
+    .log-page-editor form:not(.is-wide) [data-md-status][data-default] { display:none; }
+    .log-page-editor form:not(.is-wide) .log-submit { flex:none; margin-top:4px; padding-bottom:0; }
+}
+@media(max-width:639px) and (orientation:portrait) {
+    :is(.log-compose,.log-page-editor) form:not(.is-wide) .log-compose-tabs button { padding:9px 4px; gap:4px; }
+    :is(.log-compose,.log-page-editor) form:not(.is-wide) .log-compose-tabs button > span { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+    :is(.log-compose,.log-page-editor) form:not(.is-wide) .log-compose-tabs .log-tool-icon,:is(.log-compose,.log-page-editor) form:not(.is-wide) .log-compose-tabs .log-ui-icon { width:19px; height:19px; }
+}
 /* Above the text: the row first, then the panel it opens. */
 :is(.log-compose,.log-page-editor) form.is-wide .log-compose-toolzone .log-compose-bar { margin:0 0 10px; }
 .log-compose form.is-wide .log-compose-toolzone .log-compose-panel { margin:0 0 10px; }
@@ -233,7 +281,9 @@
 .log-media-dock :is([data-picker-more],[data-pick-more])[hidden] { display:none; }
 .log-media-dock.is-called { animation:log-placed-row 1.2s ease-out; }
 /* With the dock beside it, the editor gets a taller text box and keeps 下書き保存・投稿する in reach at the bottom. */
+.log-compose.log-edit textarea[name="body"] { min-height:max(320px,46dvh); }
 .log-compose[data-dock="grid"] form.is-wide textarea[name="body"] { min-height:max(240px,40vh); }
+.log-compose.log-edit[data-dock="grid"] form.is-wide textarea[name="body"] { min-height:max(440px,54vh); }
 .log-compose[data-dock="grid"] .log-submit { position:sticky; bottom:0; z-index:2; margin-top:12px; padding:12px 0; border-top:1px solid var(--log-line); background:var(--log-card); box-shadow:0 24px 0 var(--log-card); }
 /*
  * The editors' widths, shared by the full-screen editor on the public pages and the post / fixed page edit pages in the
@@ -609,17 +659,42 @@ a.log-list-where:hover { text-decoration:underline; }
  */
 .log-page-editor-head { display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; margin:0 0 12px; }
 .log-page-editor-head h1 { margin:0; }
+.log-page-draft-notice { margin:0 0 12px; border:1px solid color-mix(in srgb,var(--log-accent) 35%,var(--log-line)); border-radius:10px; background:color-mix(in srgb,var(--log-accent) 7%,var(--log-card)); font-size:12.5px; line-height:1.6; }
+.log-page-draft-notice > summary { display:flex; align-items:center; gap:8px; padding:6px 12px; list-style:none; cursor:pointer; user-select:none; }
+.log-page-draft-notice > summary::-webkit-details-marker { display:none; }
+.log-page-draft-notice > summary:focus-visible { outline:2px solid var(--log-accent); outline-offset:-2px; border-radius:9px; }
+.log-draft-pill { padding:1px 8px; border-radius:999px; background:var(--log-accent); color:var(--log-on-accent); font-size:11px; font-weight:700; white-space:nowrap; }
+.log-draft-time { color:var(--log-muted); font-size:12px; font-variant-numeric:tabular-nums; }
+.log-draft-more { margin-left:auto; color:var(--log-accent); font-size:12px; font-weight:700; white-space:nowrap; }
+.log-draft-more::after { content:" ▾"; }
+.log-page-draft-notice[open] .log-draft-more::after { content:" ▴"; }
+.log-draft-body { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 12px; padding:0 12px 10px; border-top:1px dashed color-mix(in srgb,var(--log-accent) 22%,var(--log-line)); padding-top:8px; }
+.log-draft-body p { margin:0; flex:1 1 220px; color:var(--log-muted); }
+.log-draft-body form { margin:0; }
 .form .log-page-body-label { display:block; margin-bottom:-4px; }
-.log-page-editor textarea[name="body"] { min-height:420px; padding:14px 16px; border-radius:12px; font:14.5px/1.75 ui-monospace,SFMono-Regular,Consolas,"Hiragino Sans",monospace; tab-size:4; }
+.log-page-editor textarea[name="body"] { min-height:max(460px,56dvh); padding:14px 16px; border-radius:12px; font:14.5px/1.75 ui-monospace,SFMono-Regular,Consolas,"Hiragino Sans",monospace; tab-size:4; }
+.log-page-editor form.is-wide textarea[name="body"] { min-height:max(540px,60vh); border-top-left-radius:0; border-top-right-radius:0; }
+.log-page-editor .log-compose-tabs { display:flex; gap:2px; margin-bottom:-12px; }
 .log-page-editor .log-compose-bar { margin-top:0; }
-.log-page-editor form:not(.is-wide) .log-compose-tabs + textarea { margin-top:0; }
-.log-page-editor form.is-wide .log-compose-tabs { margin-bottom:-12px; }
-.log-page-editor form.is-wide .log-compose-toolzone { margin-bottom:-12px; }
+.log-page-editor form.is-wide .log-compose-toolzone { margin:0 0 -4px; }
+.log-page-editor form.is-wide .log-compose-toolzone .log-compose-bar { margin:0; border-radius:0 12px 0 0; border-bottom:0; border-color:var(--log-field); }
+.log-page-summary { display:flex; flex-wrap:wrap; align-items:center; gap:4px 8px; width:100%; padding:7px 12px; border:1px solid var(--log-line); border-radius:10px; background:var(--log-bg); color:var(--log-muted); font:inherit; font-size:12.5px; text-align:left; cursor:pointer; transition:border-color .15s ease,color .15s ease; }
+.log-page-summary:hover { border-color:var(--log-accent); color:var(--log-text); }
+.log-page-summary:focus-visible { outline:2px solid var(--log-accent); outline-offset:2px; }
+.log-page-summary .log-ui-icon { width:15px; height:15px; color:var(--log-accent); }
+.log-page-summary-lock { display:inline-flex; align-items:center; gap:3px; padding:1px 8px; border-radius:999px; background:color-mix(in srgb,var(--log-accent) 14%,var(--log-card)); color:var(--log-accent); font-weight:700; }
+.log-page-summary-lock[hidden] { display:none; }
+.log-page-summary-edit { margin-left:auto; color:var(--log-accent); font-weight:700; }
+.log-page-settings { display:grid; gap:14px; padding:18px 20px; border:1px solid var(--log-field); border-radius:0 12px 12px; background:var(--log-card); }
+.log-page-settings[hidden] { display:none; }
+.log-page-settings > .note { margin:-6px 0 0; }
 .log-page-preview { padding:20px; border:1px dashed var(--log-line); border-radius:10px; background:var(--log-card); }
 .log-page-preview[hidden] { display:none; }
 .log-page-preview > h1 { margin:0 0 18px; font-size:1.5rem; }
+.log-page-editor form { position:relative; }
 .log-page-editor form.is-wide .log-page-preview { height:var(--log-preview-height,420px); box-sizing:border-box; margin:0; padding:18px 22px; border:1px solid var(--log-field); border-radius:0 12px 12px; overflow:auto; overscroll-behavior:contain; }
-.log-page-editor form.is-wide.is-previewing textarea[name="body"] { display:none; }
+.log-page-editor form.is-wide.is-previewing textarea[name="body"],.log-page-editor form.is-wide.is-previewing .log-mark-layer,.log-page-editor form.is-wide.is-previewing .log-compose-toolzone { display:none; }
+.log-page-editor form.is-settings textarea[name="body"],.log-page-editor form.is-settings .log-mark-layer,.log-page-editor form.is-settings .log-compose-toolzone,.log-page-editor form.is-settings .log-page-preview,.log-page-editor form.is-settings .log-page-help,.log-page-editor form.is-settings [data-md-status],.log-page-editor form.is-settings > .log-attachments { display:none; }
 .log-page-editor[data-dock="grid"] { display:grid; grid-template-columns:var(--log-dock) minmax(0,1fr); column-gap:24px; align-items:start; --log-dock:clamp(220px,24vw,300px); }
 .log-page-editor[data-dock="grid"] > :not(.log-media-dock) { grid-column:2; min-width:0; }
 .log-page-editor[data-dock="grid"] > .log-media-dock { grid-column:1; grid-row:1 / span 8; position:sticky; top:16px; max-height:calc(100dvh - 32px); }

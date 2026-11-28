@@ -220,12 +220,16 @@ function nl_delete_posts(mixed $items): array
             if ($p['revision'] !== $item['revision']) throw new UnexpectedValueException(nm_t('別の画面で更新された記事があります。一覧を開き直してください'));
             $selected[$p['id']] = $p;
             foreach (nl_media_refs($p['body']) as $id) $candidates[$id] = true;
+            if (is_array($p['draft'] ?? null)) foreach (nl_media_refs((string)($p['draft']['body'] ?? '')) as $id) $candidates[$id] = true;
         }
         // Originals protect shared images even when the derived index is stale.
         $used = [];
         foreach (glob(nl_root() . '/posts/*/*.php') ?: [] as $file) {
             $p = nl_load_post(basename($file, '.php'));
-            if ($p && !isset($selected[$p['id']])) foreach (nl_media_refs($p['body']) as $id) $used[$id] = true;
+            if ($p && !isset($selected[$p['id']])) {
+                foreach (nl_media_refs($p['body']) as $id) $used[$id] = true;
+                if (is_array($p['draft'] ?? null)) foreach (nl_media_refs((string)($p['draft']['body'] ?? '')) as $id) $used[$id] = true;
+            }
         }
         foreach (nl_settings_media(nl_settings()) as $id) $used[$id] = true;
         foreach (nl_sidebar_media_ids() as $id) $used[$id] = true;
@@ -420,11 +424,22 @@ function nl_save_post(array $input): array
         $lock = !empty($input['lock_form']) ? nl_lock_input(!empty($input['lock']), (string)($input['lock_password'] ?? ''), $old) : ($old['lock'] ?? null);
         // The comment switch: editors without it (older pages, scripts) keep it; a new post follows the site's switch.
         $comments = is_bool($input['comments'] ?? null) ? $input['comments'] : nl_comments_default($old);
-        $p = ['id' => $id, 'title' => $title, 'body' => $body, 'manga' => $refs, 'media' => $media,
-            'categories' => $categories, 'rating' => $rating, 'warning' => $warning,
-            'status' => $status, 'created' => $old && (!str_starts_with($old['id'], 'd') || $status === 'draft') ? $old['created'] : $now,
-            'updated' => $now, 'revision' => (int)($old['revision'] ?? 0) + 1, 'comments' => $comments];
-        if ($lock !== null) $p['lock'] = $lock;
+        // Saving a published post as a draft keeps the live post untouched and stores the edit in $p['draft'].
+        $draftOnly = $old && $old['status'] === 'published' && $status === 'draft';
+        if ($draftOnly) {
+            $p = $old;
+            $p['draft'] = [
+                'title' => $title, 'body' => $body, 'manga' => $refs, 'media' => $media,
+                'categories' => $categories, 'rating' => $rating, 'warning' => $warning, 'updated' => $now,
+            ];
+            $p['revision'] = (int)($old['revision'] ?? 0) + 1;
+        } else {
+            $p = ['id' => $id, 'title' => $title, 'body' => $body, 'manga' => $refs, 'media' => $media,
+                'categories' => $categories, 'rating' => $rating, 'warning' => $warning,
+                'status' => $status, 'created' => $old && (!str_starts_with($old['id'], 'd') || $status === 'draft') ? $old['created'] : $now,
+                'updated' => $now, 'revision' => (int)($old['revision'] ?? 0) + 1, 'comments' => $comments];
+            if ($lock !== null) $p['lock'] = $lock;
+        }
         $indexFile = nl_root() . '/index.php';
         $oldIndex = is_file($indexFile) ? file_get_contents($indexFile) : null;
         $taxFile = nl_root() . '/taxonomy.php';
@@ -434,7 +449,7 @@ function nl_save_post(array $input): array
             if ($taxonomy !== $oldTaxonomy) { $taxonomy['revision']++; $taxonomy['updated'] = $now; nl_write_record($taxFile, $taxonomy); }
             nl_write_record(nl_post_file($id), $p);
             $ratedMedia = nl_media_ratings_apply($mediaRatings);
-            nl_update_index($p, $old && $old['id'] !== $id ? $old['id'] : '');
+            if (!$draftOnly) nl_update_index($p, $old && $old['id'] !== $id ? $old['id'] : '');
             nl_write_record($receiptFile, ['id' => $id, 'created' => $now]);
         } catch (Throwable $e) {
             nl_media_ratings_apply($ratedMedia);
@@ -455,7 +470,49 @@ function nl_save_post(array $input): array
         if ($ratedMedia) { try { nl_rebuild_index(); } catch (Throwable) {} }
         // Retain receipts for one day; they only prevent duplicate form submissions.
         foreach (glob(nl_root() . '/receipts/*.php') ?: [] as $f) if (filemtime($f) < $now - 86400) @unlink($f);
-        nm_log('log_saved', $id);
+        nm_log($draftOnly ? 'log_draft_saved' : 'log_saved', $id);
+        return $p;
+    });
+}
+/** Discard the unpublished draft of a published post so editing starts from the live version again. */
+function nl_discard_post_draft(string $id, int $revision): array
+{
+    return nm_with_lock('personal-log', static function () use ($id, $revision) {
+        $p = nl_load_post($id);
+        if (!$p) throw new UnexpectedValueException(nm_t('投稿が見つかりません'));
+        if ((int)$p['revision'] !== $revision) throw new UnexpectedValueException(nm_t('別の画面で更新されています。開き直してください'));
+        unset($p['draft']);
+        $p['revision'] = (int)$p['revision'] + 1;
+        nl_write_record(nl_post_file($id), $p);
+        nm_log('log_draft_discarded', $id);
+        return $p;
+    });
+}
+/** Take a published post offline (status becomes draft; any separate draft copy becomes the draft body). */
+function nl_unpublish_post(string $id, int $revision): array
+{
+    return nm_with_lock('personal-log', static function () use ($id, $revision) {
+        $p = nl_load_post($id);
+        if (!$p) throw new UnexpectedValueException(nm_t('投稿が見つかりません'));
+        if ((int)$p['revision'] !== $revision) throw new UnexpectedValueException(nm_t('別の画面で更新されています。開き直してください'));
+        if (is_array($p['draft'] ?? null)) {
+            $d = $p['draft'];
+            $p['title'] = (string)($d['title'] ?? $p['title']);
+            $p['body'] = (string)($d['body'] ?? $p['body']);
+            $p['manga'] = is_array($d['manga'] ?? null) ? $d['manga'] : ($p['manga'] ?? []);
+            $p['media'] = nl_media_refs($p['body']);
+            $p['categories'] = is_array($d['categories'] ?? null) ? $d['categories'] : ($p['categories'] ?? []);
+            $p['rating'] = nl_rating($d['rating'] ?? ($p['rating'] ?? ''));
+            $p['warning'] = nl_warning_text($d['warning'] ?? ($p['warning'] ?? ''));
+            unset($p['draft']);
+        }
+        $p['status'] = 'draft';
+        $p['updated'] = time();
+        $p['revision'] = (int)$p['revision'] + 1;
+        nl_write_record(nl_post_file($id), $p);
+        nl_update_index($p);
+        nm_touch_content();
+        nm_log('log_unpublished', $id);
         return $p;
     });
 }
@@ -785,9 +842,19 @@ function nl_render_body(array $p, bool $admin = false, bool $toc = false): strin
         if ($md !== '') $out .= nl_markdown($md, $admin, true, $ids);
         $md = '';
     };
-    $flush = static function () use (&$run, &$gap, &$out, &$block, &$md): void {
-        if (count($run) > 1) $out .= '<div class="log-gallery' . (in_array(count($run), [2, 4], true) ? ' is-two' : '') . '">' . implode('', $run) . '</div>';
-        else $out .= implode('', $run);
+    $renderFigure = static function (array $item, bool $single) use ($admin, $fold, $warning): string {
+        $im = $item['im']; $rating = $item['rating']; $load = $item['load'];
+        if (!$admin && $fold === '' && $rating !== '') return nl_veil_figure($im, $rating, $warning, $admin, $single);
+        $style = $single && (int)$im['w'] > 0 ? ' style="--log-img-w:' . (int)$im['w'] . 'px"' : '';
+        $src = nl_media_url($im, !$single, $admin);
+        if ($admin && $rating !== '') return '<figure class="log-figure is-rated' . ($single ? ' is-single' : '') . '"' . $style . '>' . nl_veil_badge($rating, 'log-veil-badge log-figure-badge') . '<a class="imagelink" href="' . h(nl_media_url($im, false, true)) . '" data-ns-width="' . (int)$im['w'] . '" data-ns-height="' . (int)$im['h'] . '"><img src="' . h($src) . '" width="' . (int)$im['w'] . '" height="' . (int)$im['h'] . '" alt="' . h($im['alt']) . '" loading="lazy"></a></figure>';
+        return '<figure class="log-figure' . ($single ? ' is-single' : '') . '"' . $style . '><a class="imagelink" href="' . h(nl_media_url($im, false, $admin)) . '" data-ns-width="' . (int)$im['w'] . '" data-ns-height="' . (int)$im['h'] . '"><img src="' . h($src) . '" width="' . (int)$im['w'] . '" height="' . (int)$im['h'] . '" alt="' . h($im['alt']) . '" ' . $load . '></a></figure>';
+    };
+    $flush = static function () use (&$run, &$gap, &$out, &$block, &$md, $renderFigure): void {
+        $single = count($run) === 1;
+        $items = array_map(static fn($item) => $renderFigure($item, $single), $run);
+        if (count($items) > 1) $out .= '<div class="log-gallery' . (in_array(count($items), [2, 4], true) ? ' is-two' : '') . '">' . implode('', $items) . '</div>';
+        else $out .= implode('', $items);
         if ($run) $block = true;
         $md .= $gap;
         $run = []; $gap = '';
@@ -809,11 +876,9 @@ function nl_render_body(array $p, bool $admin = false, bool $toc = false): strin
             if (!$run) $text();
             $gap = '';
             $rating = nl_rating_max($postRating, nl_media_rating($p, $im));
-            if (!$admin && $fold === '' && $rating !== '') { $run[] = nl_veil_figure($im, $rating, $warning, $admin); continue; }
-            if ($admin && $rating !== '') { $run[] = '<figure class="log-figure is-rated">' . nl_veil_badge($rating, 'log-veil-badge log-figure-badge') . '<a class="imagelink" href="' . h(nl_media_url($im, false, true)) . '" data-ns-width="' . (int)$im['w'] . '" data-ns-height="' . (int)$im['h'] . '"><img src="' . h(nl_media_url($im, true, true)) . '" width="' . (int)$im['w'] . '" height="' . (int)$im['h'] . '" alt="' . h($im['alt']) . '" loading="lazy"></a></figure>'; continue; }
-            $load = !$admin && $firstImage && $fold === '' ? 'fetchpriority="high"' : 'loading="lazy"';
-            if (!$admin) $firstImage = false;
-            $run[] = '<figure class="log-figure"><a class="imagelink" href="' . h(nl_media_url($im, false, $admin)) . '" data-ns-width="' . (int)$im['w'] . '" data-ns-height="' . (int)$im['h'] . '"><img src="' . h(nl_media_url($im, true, $admin)) . '" width="' . (int)$im['w'] . '" height="' . (int)$im['h'] . '" alt="' . h($im['alt']) . '" ' . $load . '></a></figure>';
+            $load = !$admin && $firstImage && $fold === '' && $rating === '' ? 'fetchpriority="high"' : 'loading="lazy"';
+            if (!$admin && $rating === '') $firstImage = false;
+            $run[] = ['im' => $im, 'rating' => $rating, 'load' => $load];
             continue;
         }
         $flush();
