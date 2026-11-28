@@ -206,7 +206,11 @@
     // Overlay layer drawing 〔メディアN〕 bands over the textarea, draggable to another line.
     const markLayer = document.createElement('div');
     markLayer.className = 'log-mark-layer'; markLayer.setAttribute('aria-hidden', 'true'); markLayer.hidden = true;
+    const markInner = document.createElement('div');
+    markInner.style.cssText = 'position:relative;box-sizing:border-box;width:100%;will-change:transform;';
+    markLayer.append(markInner);
     body.after(markLayer);
+    const syncMarkScroll = () => { markInner.style.transform = 'translate3d(0,' + (-body.scrollTop) + 'px,0)'; };
     const COPIED = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'wordSpacing', 'textIndent', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'];
     const grip = icon('grip');
     function drawMark() {
@@ -214,7 +218,7 @@
         markLayer.hidden = !at.size;
         if (!at.size) return;
         const cs = getComputedStyle(body);
-        COPIED.forEach(name => { markLayer.style[name] = cs[name]; });
+        COPIED.forEach(name => { markInner.style[name] = cs[name]; });
         placeMarks();
         const text = body.value, nodes = [];
         let from = 0;
@@ -239,15 +243,15 @@
             from = m.index + m[0].length;
         }
         nodes.push(text.slice(from), '\u200b');
-        markLayer.replaceChildren(...nodes);
-        markLayer.scrollTop = body.scrollTop;
+        markInner.replaceChildren(...nodes);
+        syncMarkScroll();
     }
     function placeMarks() {
         if (markLayer.hidden) return;
         markLayer.style.left = (body.offsetLeft + body.clientLeft) + 'px'; markLayer.style.top = (body.offsetTop + body.clientTop) + 'px';
         markLayer.style.width = body.clientWidth + 'px'; markLayer.style.height = body.clientHeight + 'px';
     }
-    body.addEventListener('scroll', () => { markLayer.scrollTop = body.scrollTop; });
+    body.addEventListener('scroll', syncMarkScroll, { passive: true });
     if ('ResizeObserver' in window) {
         new ResizeObserver(() => drawMark()).observe(body);
         const moved = new ResizeObserver(placeMarks);
@@ -261,7 +265,7 @@
     const nodeLength = node => node.nodeType === 3 ? node.length : +(node.dataset?.len || 0);
     function offsetIn(node, offset) {
         let at = 0;
-        for (const child of markLayer.childNodes) {
+        for (const child of markInner.childNodes) {
             if (child === node) return at + offset;
             if (child.contains(node)) return at + (node === child.firstChild ? offset : 0);
             at += nodeLength(child);
@@ -270,17 +274,17 @@
     }
     function pointIn(offset) {
         let at = 0;
-        for (const child of markLayer.childNodes) {
+        for (const child of markInner.childNodes) {
             const length = nodeLength(child);
-            if (offset < at + length || child === markLayer.lastChild) return child.nodeType === 3 ? [child, Math.min(offset - at, child.length)] : [child.firstChild, 0];
+            if (offset < at + length || child === markInner.lastChild) return child.nodeType === 3 ? [child, Math.min(offset - at, child.length)] : [child.firstChild, 0];
             at += length;
         }
         return null;
     }
     function lineAt(y) {
-        const box = markLayer.getBoundingClientRect(), x = box.left + parseFloat(markLayer.style.paddingLeft || '0') + 1;
+        const box = markLayer.getBoundingClientRect(), x = box.left + parseFloat(markInner.style.paddingLeft || '0') + 1;
         const text = body.value, last = document.createRange();
-        last.selectNodeContents(markLayer.lastChild);
+        last.selectNodeContents(markInner.lastChild);
         if (y > last.getBoundingClientRect().bottom) return text.length;
         markLayer.classList.add('is-probing');
         const hit = caretAt(x, Math.max(box.top + 1, Math.min(box.bottom - 1, y)));
@@ -330,7 +334,7 @@
         }
         const box = body.getBoundingClientRect();
         if (e.clientY < box.top + 24) body.scrollTop -= 12; else if (e.clientY > box.bottom - 24) body.scrollTop += 12;
-        markLayer.scrollTop = body.scrollTop;
+        syncMarkScroll();
         bandDrag.band.style.transform = 'translateY(calc(-50% + ' + (e.clientY - bandDrag.y) + 'px))';
         bandDrag.start = lineAt(e.clientY);
         showDrop(bandDrag.start);
@@ -562,7 +566,7 @@
             [band, row].forEach(el => { if (!el) return; el.classList.remove('is-placed'); void el.offsetWidth; el.classList.add('is-placed'); setTimeout(() => el.classList.remove('is-placed'), 3300); });
             if (band) {
                 const top = band.parentElement.offsetTop;
-                if (top < body.scrollTop || top > body.scrollTop + body.clientHeight - 24) { body.scrollTop = Math.max(0, top - body.clientHeight / 2); markLayer.scrollTop = body.scrollTop; }
+                if (top < body.scrollTop || top > body.scrollTop + body.clientHeight - 24) { body.scrollTop = Math.max(0, top - body.clientHeight / 2); syncMarkScroll(); }
             } else row?.scrollIntoView({ block: 'nearest' });
         });
     }
@@ -900,6 +904,29 @@
     changed(false);
     arrange();
     // Save
+    let saved = null;
+    function savedDialog(result, published) {
+        const el = (tag, className, text) => { const n = document.createElement(tag); if (className) n.className = className; if (text) n.textContent = text; return n; };
+        const link = (text, href, className) => { const a = el('a', className, text); a.href = href; return a; };
+        saved = el('dialog', 'log-saved-dialog');
+        saved.setAttribute('aria-labelledby', 'log-saved-title');
+        const draftOnly = !!result.draft_only;
+        const heading = el('h2', '', published ? t('保存しました。ページを見ますか？') : (draftOnly ? t('下書きを保存しました（公開中のページはそのまま）') : t('下書きを保存しました'))); heading.id = 'log-saved-title';
+        const lead = el('p', '', published ? t('公開ページで、編集した固定ページを確認できます。') : (draftOnly ? t('公開中のページにはまだ反映されていません。「公開して保存」を押すと公開中のページに上書き反映されます。') : t('下書きは公開ページに出ないため、続けて編集するか一覧に戻ってください。')));
+        const editUrl = adminUrl(result.redirect || ('index.php?p=log_page&id=' + encodeURIComponent(result.id)));
+        const listUrl = adminUrl(result.list || 'index.php?p=log_pages');
+        const view = (published || draftOnly) && result.url ? link(draftOnly ? t('公開中のページを見る') : t('ページを見る'), adminUrl(result.url), published ? 'btn primary' : 'btn') : null;
+        const actions = el('div', 'log-saved-dialog-actions');
+        actions.append(link(t('続けて編集する'), editUrl, 'btn'), link(t('一覧に戻る'), listUrl, published ? 'btn' : 'btn primary'));
+        if (view) actions.append(view);
+        saved.append(heading, lead, actions);
+        // Escape closes the dialog; the form holds the old revision, so reopen the editor.
+        saved.addEventListener('cancel', e => { e.preventDefault(); location.replace(editUrl); });
+        document.body.append(saved);
+        say(published ? t('保存しました。') : t('下書きを保存しました。'));
+        saved.showModal();
+        (view || actions.lastElementChild).focus();
+    }
     form.addEventListener('submit', async event => {
         event.preventDefault();
         if (saving) return;
@@ -915,8 +942,9 @@
         data.set('body', compose());
         saving = true; form.inert = true; say(t('保存しています…'));
         try {
-            const { redirect } = await send(data);
-            dirty = false; location.href = redirect;
+            const result = await send(data);
+            dirty = false;
+            savedDialog(result, data.get('status') === 'published');
         } catch (e) { saving = false; say(e.message + ' ' + t('入力した内容はこの画面に残っています。'), true); }
         finally { form.inert = false; }
     });

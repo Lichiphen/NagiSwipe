@@ -2274,5 +2274,10 @@
   "編集中の下書きを破棄して、公開中の内容に戻しますか？": "Discard the draft and restore the live version?",
   "記事を非公開（下書き）にしました": "Post unpublished (moved to drafts)",
   "設定を変える": "Edit settings",
-  "詳細": "Details"
+  "詳細": "Details",
+  "保存しました。ページを見ますか？": "Saved. View the page?",
+  "下書きを保存しました（公開中のページはそのまま）": "Draft saved (live page unchanged)",
+  "公開ページで、編集した固定ページを確認できます。": "You can check the edited fixed page on the public site.",
+  "公開中のページにはまだ反映されていません。「公開して保存」を押すと公開中のページに上書き反映されます。": "Not yet reflected on the live page. Press Publish to overwrite the live version.",
+  "公開中のページを見る": "View live page"
 }

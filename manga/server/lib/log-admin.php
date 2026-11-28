@@ -221,9 +221,19 @@ function nl_handle_post(string $do): never
                 if (is_string($_POST['body'] ?? null) && strlen($_POST['body']) <= NL_PAGE_BODY_MAX && mb_check_encoding($_POST['body'], 'UTF-8')) nl_cards_prepare($_POST['body']);
                 $page = nl_page_save(nm_str($_POST, 'page_id', 14), nl_revision_input(), nl_page_input(['title' => nm_str($_POST, 'title', 1000), 'slug' => nm_str($_POST, 'slug', 200), 'body' => is_string($_POST['body'] ?? null) ? $_POST['body'] : '', 'layout' => nm_str($_POST, 'layout', 10), 'status' => nm_str($_POST, 'status', 10)]),
                     isset($_POST['lock_form']) ? [nm_str($_POST, 'lock', 1) === '1', nm_str($_POST, 'lock_password', NL_LOCK_MAX * 4)] : null, nl_comments_input());
+                // The editor sends with fetch so a refused save keeps the text on screen, and shows the saved dialog.
+                if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
+                    nm_json([
+                        'ok' => true,
+                        'id' => $page['id'],
+                        'status' => $page['status'],
+                        'draft_only' => $page['status'] === 'published' && is_array($page['draft'] ?? null),
+                        'url' => '../' . nl_page_path($page),
+                        'redirect' => 'index.php?p=log_page&id=' . $page['id'],
+                        'list' => 'index.php?p=log_pages',
+                    ]);
+                }
                 nm_flash('ok', $page['status'] === 'published' ? (is_array($page['draft'] ?? null) ? nm_t('公開中のページはそのままに、下書きを保存しました') : nm_t('固定ページを公開しました')) : nm_t('固定ページを下書きとして保存しました'));
-                // The editor sends with fetch so a refused save keeps the text on screen.
-                if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) nm_json(['ok' => true, 'redirect' => 'index.php?p=log_page&id=' . $page['id']]);
                 nm_redirect('p=log_page&id=' . $page['id']);
             case 'log_page_discard_draft':
                 $page = nl_page_discard_draft(nm_str($_POST, 'page_id', 14), nl_revision_input());

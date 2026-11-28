@@ -285,7 +285,9 @@ def run(site, other_site, c, csrf, other, ot):
         f'[Image:{img_b["id"]}]\n[Image:{img_c["id"]}]\n'
     )
     r = page_save(title='テスト固定ページ', slug='embed-media', body=embed_body, layout='wide', status='published')
-    ep_id = re.search(r'id=(pg[a-f0-9]{12})', json.loads(r.text)['redirect']).group(1)
+    ep_res = json.loads(r.text)
+    ep_id = re.search(r'id=(pg[a-f0-9]{12})', ep_res['redirect']).group(1)
+    check('固定ページ公開のJSONレスポンスにモーダル用のid・status・url・listが入る', ep_res.get('id') == ep_id and ep_res.get('status') == 'published' and ep_res.get('draft_only') is False and ep_res.get('url') == '../?pg=embed-media' and ep_res.get('list') == 'index.php?p=log_pages')
     ep = pub.get('/?pg=embed-media').text
     check('固定ページでX(Twitter)とYouTubeが埋め込まれる', 'class="twitter-tweet"' in ep and 'youtube-nocookie.com/embed/dQw4w9WgXcQ' in ep)
     check('固定ページの1枚画像はフルサイズ(thumbなし)かつis-singleで幅MAX表示', re.search(r'<figure class="log-figure is-single"[^>]*--log-img-w:1200px[^>]*>.*?<img src="\./\?media=' + img_a['id'] + r'&amp;v=\d+&amp;format=image\.', ep) is not None)
@@ -301,7 +303,8 @@ def run(site, other_site, c, csrf, other, ot):
 
     # 公開済み固定ページの下書き分離と上書き統合
     r = page_save(page_id=ep_id, revision='1', title='下書きタイトル', slug='embed-media', body='下書き本文です', layout='wide', status='draft')
-    check('公開済み固定ページで下書き保存が成功', r.status == 200)
+    draft_res = json.loads(r.text)
+    check('公開済み固定ページで下書き保存が成功（draft_only=true）', r.status == 200 and draft_res.get('draft_only') is True and draft_res.get('url') == '../?pg=embed-media')
     live_after_draft = pub.get('/?pg=embed-media').text
     check('公開中のページはそのまま維持され、下書き内容は出ない', '<h1>テスト固定ページ</h1>' in live_after_draft and '下書き本文です' not in live_after_draft)
     edit_with_draft = c.get('/admin/index.php?p=log_page&id=' + ep_id).text

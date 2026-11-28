@@ -288,13 +288,58 @@ window.NagiLogTabs = (() => {
         form.querySelector('[data-media-tab-pick]')?.addEventListener('click', () => onPick?.());
         return { select, setCount, syncEmpty, current: () => current };
     }
+    // Keep the textarea's caret in view after the on-screen keyboard shrinks the viewport.
+    function revealCaret(ta) {
+        if (!ta || document.activeElement !== ta || typeof ta.selectionEnd !== 'number') return;
+        const cs = getComputedStyle(ta);
+        const mirror = document.createElement('div');
+        mirror.style.cssText = 'position:fixed;left:-9999px;top:0;visibility:hidden;pointer-events:none;box-sizing:border-box;white-space:pre-wrap;overflow-wrap:break-word;word-wrap:break-word;';
+        mirror.style.width = ta.clientWidth + 'px';
+        ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'wordSpacing', 'textIndent', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'].forEach(p => { mirror.style[p] = cs[p]; });
+        mirror.textContent = ta.value.slice(0, ta.selectionEnd);
+        const mark = document.createElement('span');
+        mark.textContent = '\u200b';
+        mirror.append(mark);
+        document.body.append(mirror);
+        const top = mark.offsetTop, line = mark.offsetHeight || parseFloat(cs.lineHeight) || 24;
+        const padB = parseFloat(cs.paddingBottom) || 12;
+        mirror.remove();
+        const bottom = top + line + padB;
+        let next = ta.scrollTop;
+        if (bottom > ta.scrollTop + ta.clientHeight) next = Math.max(0, bottom - ta.clientHeight + line);
+        else if (top < ta.scrollTop) next = Math.max(0, top - line);
+        if (next !== ta.scrollTop) {
+            ta.scrollTop = next;
+            ta.dispatchEvent(new Event('scroll'));
+        }
+    }
     function bindViewport(el) {
         if (!el) return;
+        let prev = 0, timer = 0;
         const update = () => {
-            const height = window.visualViewport?.height || window.innerHeight;
-            el.style.setProperty('--log-viewport-height', Math.round(height) + 'px');
+            const vv = window.visualViewport;
+            const height = Math.round(vv?.height || window.innerHeight);
+            el.style.setProperty('--log-viewport-height', height + 'px');
+            if (document.body.classList.contains('log-composing') && window.scrollY) window.scrollTo(0, 0);
+            const shrank = prev > 0 && height < prev - 40;
+            prev = height;
+            if (shrank) {
+                const ta = document.activeElement;
+                if (ta && ta.tagName === 'TEXTAREA' && el.contains(ta)) {
+                    requestAnimationFrame(() => {
+                        if (document.body.classList.contains('log-composing') && window.scrollY) window.scrollTo(0, 0);
+                        revealCaret(ta);
+                    });
+                    clearTimeout(timer);
+                    timer = setTimeout(() => {
+                        if (document.body.classList.contains('log-composing') && window.scrollY) window.scrollTo(0, 0);
+                        revealCaret(ta);
+                    }, 140);
+                }
+            }
         };
         window.visualViewport?.addEventListener('resize', update);
+        window.visualViewport?.addEventListener('scroll', update);
         window.addEventListener('resize', update);
         update();
     }
@@ -510,7 +555,11 @@ window.NagiLogTabs = (() => {
     // caret stay the textarea's own.
     const markLayer = document.createElement('div');
     markLayer.className = 'log-mark-layer'; markLayer.setAttribute('aria-hidden', 'true'); markLayer.hidden = true;
+    const markInner = document.createElement('div');
+    markInner.style.cssText = 'position:relative;box-sizing:border-box;width:100%;will-change:transform;';
+    markLayer.append(markInner);
     body.after(markLayer);
+    const syncMarkScroll = () => { markInner.style.transform = 'translate3d(0,' + (-body.scrollTop) + 'px,0)'; };
     const COPIED = ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'lineHeight', 'letterSpacing', 'wordSpacing', 'textIndent', 'tabSize', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft'];
     const grip = icon('grip');
     function drawMark() {
@@ -518,7 +567,7 @@ window.NagiLogTabs = (() => {
         markLayer.hidden = !at.size;
         if (!at.size) return;
         const cs = getComputedStyle(body);
-        COPIED.forEach(name => { markLayer.style[name] = cs[name]; });
+        COPIED.forEach(name => { markInner.style[name] = cs[name]; });
         placeMarks();
         const text = body.value, nodes = [];
         let from = 0;
@@ -543,8 +592,8 @@ window.NagiLogTabs = (() => {
             from = m.index + m[0].length;
         }
         nodes.push(text.slice(from), '​');
-        markLayer.replaceChildren(...nodes);
-        markLayer.scrollTop = body.scrollTop;
+        markInner.replaceChildren(...nodes);
+        syncMarkScroll();
     }
     // The layer lies exactly over the text box. Anything above it in the form (the tool row and its panels on a PC,
     // a chip, a message) moves the box without resizing it, so the form's own size changes place the layer again.
@@ -553,7 +602,7 @@ window.NagiLogTabs = (() => {
         markLayer.style.left = (body.offsetLeft + body.clientLeft) + 'px'; markLayer.style.top = (body.offsetTop + body.clientTop) + 'px';
         markLayer.style.width = body.clientWidth + 'px'; markLayer.style.height = body.clientHeight + 'px';
     }
-    body.addEventListener('scroll', () => { markLayer.scrollTop = body.scrollTop; });
+    body.addEventListener('scroll', syncMarkScroll, { passive: true });
     // (In the full-screen editor the form can be held at the dock's height, so the tool zone is watched as well.)
     if ('ResizeObserver' in window) {
         new ResizeObserver(() => drawMark()).observe(body);
@@ -569,7 +618,7 @@ window.NagiLogTabs = (() => {
     const nodeLength = node => node.nodeType === 3 ? node.length : +(node.dataset?.len || 0);
     function offsetIn(node, offset) {
         let at = 0;
-        for (const child of markLayer.childNodes) {
+        for (const child of markInner.childNodes) {
             if (child === node) return at + offset;
             if (child.contains(node)) return at + (node === child.firstChild ? offset : 0);
             at += nodeLength(child);
@@ -578,18 +627,18 @@ window.NagiLogTabs = (() => {
     }
     function pointIn(offset) {
         let at = 0;
-        for (const child of markLayer.childNodes) {
+        for (const child of markInner.childNodes) {
             const length = nodeLength(child);
-            if (offset < at + length || child === markLayer.lastChild) return child.nodeType === 3 ? [child, Math.min(offset - at, child.length)] : [child.firstChild, 0];
+            if (offset < at + length || child === markInner.lastChild) return child.nodeType === 3 ? [child, Math.min(offset - at, child.length)] : [child.firstChild, 0];
             at += length;
         }
         return null;
     }
     // The start of the line under y; the end of the text below the last line.
     function lineAt(y) {
-        const box = markLayer.getBoundingClientRect(), x = box.left + parseFloat(markLayer.style.paddingLeft || '0') + 1;
+        const box = markLayer.getBoundingClientRect(), x = box.left + parseFloat(markInner.style.paddingLeft || '0') + 1;
         const text = body.value, last = document.createRange();
-        last.selectNodeContents(markLayer.lastChild);
+        last.selectNodeContents(markInner.lastChild);
         if (y > last.getBoundingClientRect().bottom) return text.length;
         markLayer.classList.add('is-probing');
         const hit = caretAt(x, Math.max(box.top + 1, Math.min(box.bottom - 1, y)));
@@ -640,7 +689,7 @@ window.NagiLogTabs = (() => {
         }
         const box = body.getBoundingClientRect();
         if (e.clientY < box.top + 24) body.scrollTop -= 12; else if (e.clientY > box.bottom - 24) body.scrollTop += 12;
-        markLayer.scrollTop = body.scrollTop;
+        syncMarkScroll();
         bandDrag.band.style.transform = 'translateY(calc(-50% + ' + (e.clientY - bandDrag.y) + 'px))';
         bandDrag.start = lineAt(e.clientY);
         showDrop(bandDrag.start);
@@ -929,7 +978,7 @@ window.NagiLogTabs = (() => {
             [band, row].forEach(el => { if (!el) return; el.classList.remove('is-placed'); void el.offsetWidth; el.classList.add('is-placed'); setTimeout(() => el.classList.remove('is-placed'), 3300); });
             if (band) {
                 const top = band.parentElement.offsetTop;
-                if (top < body.scrollTop || top > body.scrollTop + body.clientHeight - 24) { body.scrollTop = Math.max(0, top - body.clientHeight / 2); markLayer.scrollTop = body.scrollTop; }
+                if (top < body.scrollTop || top > body.scrollTop + body.clientHeight - 24) { body.scrollTop = Math.max(0, top - body.clientHeight / 2); syncMarkScroll(); }
             } else row?.scrollIntoView({ block: 'nearest' });
         });
     }
