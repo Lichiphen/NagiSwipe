@@ -651,7 +651,8 @@
     card.addEventListener('dragover', e => { if (hasFiles(e)) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; } });
     card.addEventListener('drop', e => {
         depth = 0; card.classList.remove('is-over');
-        if (pageDrag || !e.dataTransfer?.files.length) return;
+        // The share image's box takes its own drop (below).
+        if (pageDrag || !e.dataTransfer?.files.length || e.target.closest?.('[data-og-drop]')) return;
         e.preventDefault(); uploadFiles(e.dataTransfer.files);
     });
     body.addEventListener('paste', e => {
@@ -898,6 +899,44 @@
     $$('[data-tools-step]', toolsScroll).forEach(button => button.addEventListener('click', () => {
         tools.scrollBy({ left: +button.dataset.toolsStep * tools.clientWidth * 0.7, behavior: reduce.matches ? 'auto' : 'smooth' });
     }));
+
+    // --- The share image (OGP) in the page settings: drop or choose one picture; without one the server uses the body's first ---
+    const og = $('[data-og-field]', form);
+    if (og) {
+        const ogInput = $('[data-og-input]', og), ogDrop = $('[data-og-drop]', og), ogImg = $('[data-og-img]', og), ogEmpty = $('[data-og-empty]', og);
+        const ogFile = $('[data-og-file]', og), ogRemove = $('[data-og-remove]', og), ogStatus = $('[data-og-status]', og);
+        const ogTypes = /^image\/(jpeg|png|webp|gif|avif|bmp)$/;
+        const ogShow = (id, thumb) => {
+            ogInput.value = id;
+            ogImg.hidden = !id; if (id) ogImg.src = thumb; else ogImg.removeAttribute('src');
+            ogEmpty.hidden = !!id; ogRemove.hidden = !id; ogDrop.classList.toggle('has-image', !!id);
+            dirty = true;
+        };
+        async function ogUpload(files) {
+            const file = Array.from(files || []).find(f => ogTypes.test(f.type));
+            if (!file) { ogStatus.textContent = t('JPEG・PNG・WebPなどの画像を選んでください（SVGは使えません）。'); return; }
+            if (saving) return;
+            uploading++; ogDrop.classList.add('is-busy'); ogStatus.textContent = t('{name} を送っています…', { name: file.name });
+            try {
+                const media = await uploadOne(file);
+                ogShow(media.id, adminUrl(media.thumb));
+                ogStatus.textContent = t('OGP画像にしました。保存すると反映されます。');
+                if (dockList.loaded && !dockList.search.value) dockList.load(true);
+            } catch (e) { ogStatus.textContent = t('{name}：{message}', { name: file.name, message: e.message }); }
+            finally { uploading--; ogDrop.classList.remove('is-busy'); }
+        }
+        $('[data-og-choose]', og).addEventListener('click', () => ogFile.click());
+        ogFile.addEventListener('change', () => { ogUpload(ogFile.files); ogFile.value = ''; });
+        ogRemove.addEventListener('click', () => { ogShow('', ''); ogStatus.textContent = t('外しました。保存すると、本文の最初の画像を使います。'); });
+        let ogDepth = 0;
+        ogDrop.addEventListener('dragenter', e => { if (hasFiles(e)) { ogDepth++; ogDrop.classList.add('is-over'); } });
+        ogDrop.addEventListener('dragleave', e => { if (hasFiles(e) && --ogDepth <= 0) { ogDepth = 0; ogDrop.classList.remove('is-over'); } });
+        ogDrop.addEventListener('drop', e => {
+            ogDepth = 0; ogDrop.classList.remove('is-over');
+            if (pageDrag || !e.dataTransfer?.files.length) return;
+            e.preventDefault(); ogUpload(e.dataTransfer.files);
+        });
+    }
 
     window.NagiLogTabs.bindViewport(card);
     wide.addEventListener('change', arrange);

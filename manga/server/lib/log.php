@@ -575,6 +575,13 @@ function nl_media_is_og(array $m, bool $thumb, bool $cover): bool
         $choice = nl_og_choice($p);
         if ($choice && $choice[0] === 'media' && $choice[1]['id'] === $m['id']) return true;
     }
+    // A fixed page's chosen image, or the picture it shares without one.
+    foreach (nl_pages(true) as $page) {
+        if (($page['og_image'] ?? '') === $m['id']) return !nl_is_svg($m);
+        if (!in_array($m['id'], $page['media'] ?? [], true)) continue;
+        $choice = nl_page_og_choice($page);
+        if ($choice && $choice[0] === 'media' && $choice[1]['id'] === $m['id']) return true;
+    }
     return false;
 }
 function nl_media_access(string $id): int
@@ -585,6 +592,8 @@ function nl_media_access(string $id): int
     if (in_array($id, nl_memo('sidebar-media', static fn() => nl_sidebar_media_ids(true)), true)) return 1;
     $access = 0;
     foreach (nl_pages(true) as $page) {
+        // The share image chosen for a published page is for everyone (sites that introduce it), even when the page is locked.
+        if (($page['og_image'] ?? '') === $id) return 1;
         if (!in_array($id, $page['media'] ?? [], true)) continue;
         if (!nl_is_locked($page)) return 1;
         if (nl_unlocked($page)) $access = 2;

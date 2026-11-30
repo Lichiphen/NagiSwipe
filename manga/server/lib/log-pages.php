@@ -54,8 +54,10 @@ function nl_pages_media_ids(bool $public = false): array
     $ids = [];
     foreach (nl_pages($public) as $p) {
         foreach ($p['media'] ?? [] as $id) $ids[$id] = true;
+        if (($p['og_image'] ?? '') !== '') $ids[$p['og_image']] = true;
         if (!$public && is_array($p['draft'] ?? null)) {
             foreach (nl_page_media_refs((string)($p['draft']['body'] ?? '')) as $id) $ids[$id] = true;
+            if (($p['draft']['og_image'] ?? '') !== '') $ids[$p['draft']['og_image']] = true;
         }
     }
     return array_keys($ids);
@@ -68,6 +70,7 @@ function nl_page_input(array $in): array
     $body = str_replace(["\r\n", "\r"], "\n", (string)($in['body'] ?? ''));
     $layout = (string)($in['layout'] ?? '');
     $status = (string)($in['status'] ?? '');
+    $og = (string)($in['og_image'] ?? '');
     if ($title === '' || mb_strlen($title) > NL_PAGE_TITLE_MAX || preg_match('/[\x00-\x1F\x7F]/', $title)) throw new UnexpectedValueException(nm_t('タイトルを{n}文字以内の1行で入力してください', ['n' => NL_PAGE_TITLE_MAX]));
     if ($slug === '') $slug = 'page-' . bin2hex(random_bytes(3));
     if (!preg_match(NL_PAGE_SLUG_PATTERN, $slug)) throw new UnexpectedValueException(nm_t('URL名は半角の英小文字・数字・ハイフンで、40文字以内にしてください（例：privacy）'));
@@ -75,7 +78,9 @@ function nl_page_input(array $in): array
     if (preg_match('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/', $body)) throw new UnexpectedValueException(nm_t('本文に使えない文字があります'));
     if (!isset(NL_PAGE_LAYOUTS[$layout])) throw new UnexpectedValueException(nm_t('ページの幅を選んでください'));
     if (!in_array($status, ['published', 'draft'], true)) throw new UnexpectedValueException(nm_t('公開か下書きを選んでください'));
-    return ['title' => $title, 'slug' => $slug, 'body' => $body, 'layout' => $layout, 'status' => $status];
+    // The share image chosen for this page (a LOG picture), or '' for the first picture of the body (nl_page_og_image).
+    if ($og !== '' && !nl_valid_media($og)) throw new UnexpectedValueException(nm_t('OGP画像を選び直してください'));
+    return ['title' => $title, 'slug' => $slug, 'body' => $body, 'layout' => $layout, 'status' => $status, 'og_image' => $og];
 }
 /** Save under the LOG lock; the revision stops two tabs overwriting each other. $lock: [switch, typed password], or null to keep the lock. */
 function nl_page_save(string $id, int $revision, array $fields, ?array $lock = null, ?bool $comments = null): array
@@ -98,6 +103,7 @@ function nl_page_save(string $id, int $revision, array $fields, ?array $lock = n
                 'slug' => $fields['slug'],
                 'body' => $fields['body'],
                 'layout' => $fields['layout'],
+                'og_image' => $fields['og_image'],
                 'updated' => $now,
             ];
             $page['revision'] = ($old['revision'] ?? 0) + 1;
@@ -140,6 +146,7 @@ function nl_page_unpublish(string $id, int $revision): array
             $p['slug'] = (string)($d['slug'] ?? $p['slug']);
             $p['body'] = (string)($d['body'] ?? $p['body']);
             $p['layout'] = (string)($d['layout'] ?? $p['layout']);
+            $p['og_image'] = (string)($d['og_image'] ?? $p['og_image'] ?? '');
             $p['media'] = nl_page_media_refs($p['body']);
             unset($p['draft']);
         }
@@ -161,6 +168,7 @@ function nl_page_delete(string $id, int $revision): void
         if (!@unlink(nl_page_file($id))) throw new RuntimeException('delete failed');
         if (function_exists('opcache_invalidate')) @opcache_invalidate(nl_page_file($id), true);
         try { nl_comments_forget([$id]); } catch (Throwable) {}
+        nl_og_forget([$id]);
         nm_touch_content();
         nm_log('log_page_deleted', $id);
     });
@@ -657,6 +665,20 @@ function nl_page_help(): string
     foreach ($rows as [$code, $note]) $body .= '<tr><td><code>' . str_replace('&lt;br&gt;', '<br>', h($code)) . '</code></td><td>' . h($note) . '</td></tr>';
     return '<details class="log-page-help" id="log-page-help"><summary>' . nm_t('Markdownの書き方') . '</summary><table class="table"><tbody>' . $body . '</tbody></table><p class="note">' . nm_t('改行はそのまま改行になり、空行で段落が分かれます。HTMLのタグは文字として表示します。') . '</p></details>';
 }
+/** The page's share image in its settings: drop a picture here or choose one; empty uses the first picture of the body. */
+function nl_page_og_field(array $edit): string
+{
+    $m = ($edit['og_image'] ?? '') !== '' ? nl_load_media((string)$edit['og_image']) : null;
+    $usable = $m && !nl_is_av($m) && !nl_is_svg($m);
+    return '<fieldset class="log-page-og" data-og-field><legend>' . nl_ui_icon('images') . '<span>' . nm_t('OGP画像（共有したときの画像）') . '</span></legend>'
+        . '<input type="hidden" name="og_image" value="' . h($usable ? $m['id'] : '') . '" data-og-input>'
+        . '<div class="log-page-og-drop' . ($usable ? ' has-image' : '') . '" data-og-drop><img data-og-img alt="' . nm_t('選んだOGP画像') . '"' . ($usable ? ' src="' . h(nl_media_url($m, true, true)) . '"' : ' hidden') . '>'
+        . '<p class="log-page-og-empty" data-og-empty' . ($usable ? ' hidden' : '') . '>' . nm_t('ここへ画像をドロップ') . '<small>' . nm_t('未設定：本文の最初の画像を使います') . '</small></p></div>'
+        . '<div class="log-page-og-actions"><button type="button" class="btn" data-og-choose>' . nl_compose_icon('upload') . nm_t('画像を選ぶ') . '</button><button type="button" class="btn" data-og-remove' . ($usable ? '' : ' hidden') . '>' . nm_t('外す') . '</button></div>'
+        . '<input type="file" data-og-file accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp" hidden>'
+        . '<p class="note">' . nm_t('リンクを共有したときに表示される紹介画像です。横1200×縦630pxの画像が目安です（SVGは使えません）。選ばないときは投稿と同じく、本文の最初の画像を自動で使います（閲覧注意やパスワード付きなら、ぼかした画像）。本文に画像がなければ、共通のOGP画像を使います。') . '</p>'
+        . '<p class="note" data-og-status role="status" aria-live="polite"></p></fieldset>';
+}
 function nl_view_page_edit(string $id): void
 {
     $p = $id !== '' ? nl_load_page($id) : null;
@@ -712,6 +734,7 @@ function nl_view_page_edit(string $id): void
         . '<label>' . nm_t('URL名（半角英小文字・数字・ハイフン）') . '<span class="log-page-slug"><span aria-hidden="true">' . (nl_pretty() ? './' : './?pg=') . '</span><input name="slug" maxlength="40" pattern="[a-z0-9](?:[a-z0-9\-]{0,38}[a-z0-9])?" value="' . h($edit['slug']) . '" placeholder="privacy" autocapitalize="off" spellcheck="false"></span></label>'
         . '<p class="note">' . nm_t('空欄なら自動で付けます。変えると以前のURLは404になるので、公開後はなるべく変えないでください。') . '</p>'
         . '<fieldset class="log-page-layouts"><legend>' . nm_t('ページの幅（PC）') . '</legend>' . $layouts . '<p class="note">' . nm_t('スマホでは、どの形でもサイドバーを「MENU」の中に出します。') . '</p></fieldset>'
+        . nl_page_og_field($edit)
         . '<fieldset class="log-page-lock"><legend>' . nl_ui_icon('lock') . '<span>' . nm_t('パスワード（鍵）') . '</span></legend><input type="hidden" name="lock_form" value="1">'
         . '<label class="check"><input type="checkbox" name="lock" value="1"' . ($locked ? ' checked' : '') . '>' . nm_t('このページにパスワードをかける') . '</label>'
         . '<label>' . nm_t('パスワード（{min}〜{max}文字）', ['min' => NL_LOCK_MIN, 'max' => NL_LOCK_MAX]) . '<input type="text" name="lock_password" maxlength="' . NL_LOCK_MAX . '" value="' . h($plain ?? '') . '"' . ($locked && $plain === null ? ' placeholder="' . nm_t('設定済み（変えるときだけ入力）') . '"' : '') . ' autocomplete="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-bwignore="true" data-form-type="other"></label>'

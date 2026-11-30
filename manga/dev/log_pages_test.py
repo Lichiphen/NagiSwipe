@@ -225,6 +225,38 @@ def run(site, other_site, c, csrf, other, ot):
     post({'do': 'log_delete', 'post_id': pid, 'revision': '1'})
     check('記事を削除すると作ったOGP画像も消す', not list((site / 'data/log/og').glob(pid + '-*')))
 
+    # --- Share images of fixed pages: chosen in the editor, else the first picture as a post ---
+    def page_og(slug):
+        page = pub.get('/?pg=' + slug).text
+        return __import__('html').unescape(re.search(r'og:image" content="([^"]+)"', page).group(1)), page
+    g1, g2, g3 = pic(21), pic(22), pic(23)
+    r = page_save(title='OGP自動', slug='og-auto', body=f'はじめに\n\n![a](./?media={g1["id"]}&format=image.png)\n\n[Image:{g2["id"]}]')
+    og_page = json.loads(r.text)['id']
+    og, page = page_og('og-auto')
+    check('固定ページ: OGP未設定なら本文の最初の画像をOGPにする', og.startswith('http://127.0.0.1:' + str(args.port) + '/?media=' + g1['id']) and '<meta property="og:image:width" content="300">' in page)
+    edit = c.get('/admin/index.php?p=log_page&id=' + og_page).text
+    check('固定ページの設定にOGP画像の欄（ドロップと選択）', 'data-og-field' in edit and 'data-og-drop' in edit and 'name="og_image" value=""' in edit)
+    r = page_save(page_id=og_page, revision='1', title='OGP自動', slug='og-auto', body=f'はじめに\n\n![a](./?media={g1["id"]}&format=image.png)', og_image=g3['id'])
+    og, page = page_og('og-auto')
+    check('固定ページ: 選んだOGP画像を使う（本文になくても公開される）', r.status == 200 and og.startswith('http://127.0.0.1:' + str(args.port) + '/?media=' + g3['id']) and pub.get('/?media=' + g3['id']).status == 200)
+    edit = c.get('/admin/index.php?p=log_page&id=' + og_page).text
+    check('編集画面に選んだOGP画像を表示', 'name="og_image" value="' + g3['id'] + '"' in edit and 'log-page-og-drop has-image' in edit)
+    post({'do': 'log_media_delete', 'media': g3['id'], 'revision': '1'})
+    check('固定ページのOGP画像は削除できない', c.get('/admin/index.php?p=log_image&media=' + g3['id']).status == 200)
+    r = page_save(page_id=og_page, revision='2', title='OGP自動', slug='og-auto', body='x', og_image=svg['id'])
+    check('固定ページのOGPにSVGは選べない', r.status == 422)
+    r = page_save(page_id=og_page, revision='2', title='OGP自動', slug='og-auto', body='文字だけ', og_image='')
+    og, _ = page_og('og-auto')
+    check('固定ページ: OGPを外し本文に画像がなければ共通のOGP画像', r.status == 200 and '/viewer/log-og.png?v=' in og)
+    r = page_save(title='鍵OGP', slug='og-lock', body=f'![a](./?media={g2["id"]}&format=image.png)', lock='1', lock_form='1', lock_password='secret-pass')
+    lock_page = json.loads(r.text)['id']
+    og, _ = page_og('og-lock')
+    m = re.search(r'/\?ogimage=([^&]+)&v=([a-f0-9]{16})&format=image\.(webp|jpg)', og)
+    r = pub.get(og.split(str(args.port), 1)[1]) if m else None
+    check('鍵付きの固定ページはぼかしたOGP画像を作って配信', m is not None and m.group(1) == lock_page and r.status == 200 and r.body[8:12] == b'WEBP')
+    post({'do': 'log_page_delete', 'page_id': lock_page, 'revision': '1'})
+    check('固定ページを削除すると作ったOGP画像も消す', not list((site / 'data/log/og').glob(lock_page + '-*')))
+
     # --- Footer, loading sign, editors ---
     top = pub.get('/').text
     check('フッターに家のアイコンとHOME（標準）', re.search(r'<footer class="log-site-footer"><nav class="log-footer-nav" aria-label="フッターのリンク"><ul><li><a class="log-footer-home" href="\./" aria-current="page"><svg[^>]*>.*?</svg><span>HOME</span></a></li>', top) is not None)

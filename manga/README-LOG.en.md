@@ -1659,6 +1659,9 @@ Reordering picture tags changes the picture chosen too.
 The OGP of posts without pictures is the common OGP picture you set; if not set, the included common picture.
 Posts with only manga use this common picture too.
 
+A fixed page can have its own share picture: "OGP image" in the editor’s page settings. Drop a picture on the box or use "Choose an image" (SVG cannot be used). The chosen picture is used as is, also on a page with a password.
+Without one, the picture is chosen as for posts: the first picture of the text (a blurred card when the page has only pictures with a warning, or has a password). With no picture in the text, the common OGP picture is used. A fixed page shown as the top page uses its picture only when one is chosen; otherwise the common OGP picture stays.
+
 Posts with only marked pictures, and posts marked sensitive, R-18 or R-18G as a whole, get a card picture (1200×630 WebP) made on the server.
 The first marked picture of the text is blurred and darkened until its shapes cannot be told, and a glass-like card in the middle shows the level's name (センシティブ / R-18 / R-18G), the note and "閲覧注意" (content warning).
 The URL is `./?ogimage=POST_NUMBER&v=…`, made when a social service first reads it and stored and reused in `data/log/og/`. Replacing the picture or changing the level gives a new picture at a different URL, and the old one is deleted. Deleting the post deletes it too. Servers that cannot write WebP make JPEG.

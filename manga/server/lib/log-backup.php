@@ -200,7 +200,7 @@ function nl_restore_plan(ZipArchive $zip): array
         $p = nl_restore_json($zip, $i);
         if (($p['id'] ?? '') !== $id) throw new UnexpectedValueException(nm_t('固定ページの設定が壊れています'));
         try {
-            $fields = nl_page_input(['title' => nl_restore_string($p, 'title', 1000), 'slug' => nl_restore_string($p, 'slug', 200), 'body' => nl_restore_string($p, 'body', NL_PAGE_BODY_MAX), 'layout' => nl_restore_string($p, 'layout', 10), 'status' => nl_restore_string($p, 'status', 10)]);
+            $fields = nl_page_input(['title' => nl_restore_string($p, 'title', 1000), 'slug' => nl_restore_string($p, 'slug', 200), 'body' => nl_restore_string($p, 'body', NL_PAGE_BODY_MAX), 'layout' => nl_restore_string($p, 'layout', 10), 'status' => nl_restore_string($p, 'status', 10), 'og_image' => nl_restore_string($p, 'og_image', 16)]);
         } catch (UnexpectedValueException $e) { throw new UnexpectedValueException(nm_t('固定ページ「{title}」が壊れています：{message}', ['title' => mb_strimwidth((string)($p['title'] ?? ''), 0, 40, '…', 'UTF-8'), 'message' => nm_t($e->getMessage())]), 0, $e); }
         $pages[$id] = $fields + ['comments' => ($p['comments'] ?? false) === true, 'id' => $id, 'media' => nl_page_media_refs($fields['body']), 'lock' => nl_lock_restore($p['lock'] ?? null), 'created' => max(0, (int)($p['created'] ?? 0)), 'updated' => time(), 'revision' => max(1, (int)($p['revision'] ?? 1))];
     }

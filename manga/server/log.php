@@ -114,6 +114,9 @@ $desc = $single ? (nl_is_locked($post) ? nl_lock_description() : (nl_veil_descri
 // (lib/log-og.php). Text and manga only posts use the shared image.
 // A locked post shares its first picture only blurred, under a lock (lib/log-og.php).
 if ($single && ($postOg = nl_og_image($post))) [$ogImage, $ogWidth, $ogHeight] = $postOg;
+// A fixed page shares the image chosen in its editor; without one, its first picture as a post does (lib/log-og.php).
+// The top page keeps the shared image unless its page has one chosen.
+elseif ($fixed && (!$front || nl_page_og_media($fixed)) && ($pageOg = nl_page_og_image($fixed))) [$ogImage, $ogWidth, $ogHeight] = $pageOg;
 $robots = $fixed ? ($s['search_engines'] && $fixed['status'] === 'published' ? 'index,follow' : 'noindex,nofollow') : nl_robots($s, $single, $filter, $page, count($all));
 // R-18 posts stay out of search engines, and so do locked posts and pages (there is nothing to read without the password).
 if (($rating === 'r18' || ($single && nl_is_locked($post)) || ($fixed && nl_is_locked($fixed))) && $robots === 'index,follow') $robots = 'noindex,follow';

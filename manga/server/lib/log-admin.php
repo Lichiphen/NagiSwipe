@@ -219,7 +219,7 @@ function nl_handle_post(string $do): never
             case 'log_page_save':
                 // Embeds and blog cards (plus page embeds' covers) are fetched here, outside the save lock, as for posts.
                 if (is_string($_POST['body'] ?? null) && strlen($_POST['body']) <= NL_PAGE_BODY_MAX && mb_check_encoding($_POST['body'], 'UTF-8')) nl_cards_prepare($_POST['body']);
-                $page = nl_page_save(nm_str($_POST, 'page_id', 14), nl_revision_input(), nl_page_input(['title' => nm_str($_POST, 'title', 1000), 'slug' => nm_str($_POST, 'slug', 200), 'body' => is_string($_POST['body'] ?? null) ? $_POST['body'] : '', 'layout' => nm_str($_POST, 'layout', 10), 'status' => nm_str($_POST, 'status', 10)]),
+                $page = nl_page_save(nm_str($_POST, 'page_id', 14), nl_revision_input(), nl_page_input(['title' => nm_str($_POST, 'title', 1000), 'slug' => nm_str($_POST, 'slug', 200), 'body' => is_string($_POST['body'] ?? null) ? $_POST['body'] : '', 'layout' => nm_str($_POST, 'layout', 10), 'status' => nm_str($_POST, 'status', 10), 'og_image' => nl_page_og_input()]),
                     isset($_POST['lock_form']) ? [nm_str($_POST, 'lock', 1) === '1', nm_str($_POST, 'lock_password', NL_LOCK_MAX * 4)] : null, nl_comments_input());
                 // The editor sends with fetch so a refused save keeps the text on screen, and shows the saved dialog.
                 if (str_contains((string)($_SERVER['HTTP_ACCEPT'] ?? ''), 'application/json')) {
@@ -679,6 +679,15 @@ function nl_admin_search_where(array $p, array $terms, array $publicIds, int $pu
     $cats = nl_taxonomy()['categories']; $names = '';
     foreach ($p['categories'] ?? [] as $id) if (isset($cats[$id])) $names .= '<span class="log-list-cat">' . nl_search_mark($cats[$id], $terms) . '</span>';
     return '<span class="log-list-found">' . ($snippet !== '' ? '<span class="log-list-snippet">' . $snippet . '</span>' : '') . '<span class="log-list-meta">' . $where . $names . '</span></span>';
+}
+/** The share image chosen in the fixed page editor: a LOG picture that can be one (a bitmap), or '' for none. */
+function nl_page_og_input(): string
+{
+    $id = nm_str($_POST, 'og_image', 16);
+    if ($id === '') return '';
+    $m = nl_valid_media($id) ? nl_load_media($id) : null;
+    if (!$m || nl_is_av($m) || nl_is_svg($m)) throw new UnexpectedValueException(nm_t('OGP画像には、JPEG・PNG・WebPなどの画像を選んでください（SVG・動画・音声は使えません）'));
+    return $id;
 }
 /** The pages that are an editor (a post, a fixed page): on a wide PC they get the wider column (--log-editor-* in log-owner.css). */
 const NL_EDITOR_VIEWS = ['log_edit', 'log_page'];

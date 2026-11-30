@@ -2279,5 +2279,17 @@
   "下書きを保存しました（公開中のページはそのまま）": "Draft saved (live page unchanged)",
   "公開ページで、編集した固定ページを確認できます。": "You can check the edited fixed page on the public site.",
   "公開中のページにはまだ反映されていません。「公開して保存」を押すと公開中のページに上書き反映されます。": "Not yet reflected on the live page. Press Publish to overwrite the live version.",
-  "公開中のページを見る": "View live page"
+  "公開中のページを見る": "View live page",
+  "OGP画像を選び直してください": "Choose the OGP image again",
+  "OGP画像（共有したときの画像）": "OGP image (shown when shared)",
+  "選んだOGP画像": "The chosen OGP image",
+  "ここへ画像をドロップ": "Drop an image here",
+  "未設定：本文の最初の画像を使います": "Not set: the first image of the text is used",
+  "外す": "Remove",
+  "リンクを共有したときに表示される紹介画像です。横1200×縦630pxの画像が目安です（SVGは使えません）。選ばないときは投稿と同じく、本文の最初の画像を自動で使います（閲覧注意やパスワード付きなら、ぼかした画像）。本文に画像がなければ、共通のOGP画像を使います。": "The image shown when a link to this page is shared. About 1200×630 px works well (SVG cannot be used). Without one, the first image of the text is used, as for posts (blurred when it carries a content warning or the page has a password). With no image in the text, the shared OGP image is used.",
+  "OGP画像には、JPEG・PNG・WebPなどの画像を選んでください（SVG・動画・音声は使えません）": "Choose a JPEG, PNG, WebP or similar image for the OGP image (SVG, video and audio cannot be used)",
+  "JPEG・PNG・WebPなどの画像を選んでください（SVGは使えません）。": "Choose a JPEG, PNG, WebP or similar image (SVG cannot be used).",
+  "{name} を送っています…": "Sending {name}…",
+  "OGP画像にしました。保存すると反映されます。": "Set as the OGP image. It takes effect when you save.",
+  "外しました。保存すると、本文の最初の画像を使います。": "Removed. After saving, the first image of the text is used."
 }
