@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="site/site.css?v=2a2d81db0b">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NagiSeries", "item": "https://nagiswipe.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "NagiLog", "item": "https://nagiswipe.pages.dev/nagilog.html"}]}</script>
 <script src="NagiSwipe-main.js?v=b15997938f" defer></script>
-<script src="site/site.js?v=6bc8dd3f9a" data-index="site/search.json?v=af97c409b7" defer></script>
+<script src="site/site.js?v=6bc8dd3f9a" data-index="site/search.json?v=779b0784f0" defer></script>
 </head>
 <body class="page-nagilog has-rail">
 <div class="read-progress" aria-hidden="true"><span data-progress></span></div>
@@ -424,6 +424,7 @@
 </div></details><details class="sec" open><summary><h3 id="説明文description">説明文（description）<a class="anchor" href="#説明文description" aria-label="この見出しへのリンク">#</a></h3><span class="sec-hint">個別の記事の説明文は、本文（2行目以降）の文章から自動で作ります。画像・漫画のタグ、URL（埋め込み・ブログカード・リンク）、ハッシュタグ、…</span></summary><div class="sec-body">
 <p>個別の記事の説明文は、本文（2行目以降）の文章から自動で作ります。画像・漫画のタグ、URL（埋め込み・ブログカード・リンク）、ハッシュタグ、太字の記号を除き、文章だけを120文字まで使います。文章がない記事は、サイトの紹介文を使います。RSSの説明文も同じです。タイトルは今までどおり、本文の1行目です。</p>
 <p>OGPは、URLをSNSなどで共有したときに出る紹介カードの情報です。個別投稿では、本文の先頭から見て、閲覧注意の付いていない最初の画像を使います（SVGは使いません）。1枚だけセンシティブな画像がある記事も、ほかの画像がカードになります。画像タグを並べ替えると、選ばれる画像も変わります。画像がない投稿のOGPは、設定した共通OGP画像です。未設定なら同梱の共通画像を使います。漫画だけの投稿も、この共通画像を使います。</p>
+<p>固定ページは、編集画面の「ページ設定」にある「OGP画像」で、共有カードの画像を選べます。枠へ画像をドロップするか「画像を選ぶ」から追加します（SVGは使えません）。選んだ画像は、パスワードをかけたページでもそのまま使います。選ばないときは投稿と同じ決め方で、本文の最初の画像を使います（閲覧注意の画像しかないページや、パスワードをかけたページは、ぼかしたカード画像）。本文に画像がなければ共通OGP画像です。トップに表示している固定ページは、画像を選んだときだけその画像になり、選ばなければ共通OGP画像のままです。</p>
 <p>注意つきの画像しかない記事と、記事全体にセンシティブ・R-18・R-18Gを付けた記事は、カード用の画像（1200×630のWebP）をサーバーで作ります。本文の最初の注意つき画像を、形が分からないところまでぼかして暗くし、真ん中にガラス風のカードで区分の名前（センシティブ／R-18／R-18G）と注意書き、「閲覧注意」を重ねます。URLは <code>./?ogimage=記事の番号&amp;v=…</code> で、SNSが最初に読みに来たときに作り、<code>data/log/og/</code> に保存して使い回します。画像を差し替えたり区分を変えたりすると、別のURLの新しい画像になり、古いものは消えます。記事を削除すると一緒に消えます。WebPを書き出せないサーバーではJPEGで作ります。</p>
 <p>区分の名前の部分は、あらかじめSVGで作った絵を、透過PNG（<code>viewer/og-veil/</code>）にして同梱しています。サーバーはGDでぼかした画像に重ねるだけなので、フォントやFreeTypeは要りません。文字はオープンソースのフォント M PLUS Rounded 1c（SIL Open Font License）で描いています（<code>viewer/og-veil/LICENSE-font.txt</code>）。デザインを変えるときは、<code>manga/dev/build_og_veil.py</code> を実行すると、フォントを取得してSVGからPNGを作り直します。全体公開のLOGは、検索から除外する投稿にも共有カードを残します。自分専用Memoでは、外部サービスに本文やLOG画像を渡さないため、OGPカードは利用できません。</p>
 </div></details><h2 id="画像収集botへの対策"><span class="ch-num" aria-hidden="true">32</span>画像収集BOTへの対策<a class="anchor" href="#画像収集botへの対策" aria-label="この見出しへのリンク">#</a></h2>
