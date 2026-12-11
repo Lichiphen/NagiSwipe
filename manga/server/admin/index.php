@@ -40,6 +40,7 @@ const NM_SETTINGS_SECTIONS = [
     'log_display' => ['一覧の見せ方・記事の下', 'log'],
     'log_comments' => ['コメント', 'log'],
     'log_design' => ['LOGのデザイン・アイコン', 'log'],
+    'log_hero' => ['トップのヘッダー画像', 'log'],
     'log_seo' => ['検索エンジンとサイトマップ', 'seo'],
     'search_verify' => ['検索エンジンの所有権の確認', 'seo'],
     'log_topmenu' => ['トップメニュー', 'log'],
@@ -1075,6 +1076,8 @@ function nm_settings_save_all(array $cfg): never
         }
         $design = null;
         if (in_array('log_design', $sections, true)) { $at = 'log_design'; $design = nl_design_input(); }
+        $hero = null;
+        if (in_array('log_hero', $sections, true)) { $at = 'log_hero'; $hero = nl_hero_input(); }
         $sidebar = null;
         if (in_array('log_sidebar', $sections, true)) { $at = 'log_sidebar'; $sidebar = nl_sidebar_input(); }
         $topmenu = null;
@@ -1086,6 +1089,11 @@ function nm_settings_save_all(array $cfg): never
             $at = 'log_design';
             $uploads = nl_design_uploads();
             $changes[] = static fn(array $s) => nl_design_apply($s, $design, $uploads);
+        }
+        if ($hero !== null) {
+            $at = 'log_hero';
+            $heroUploads = nl_hero_uploads($hero);
+            $changes[] = static fn(array $s) => nl_hero_apply($s, $hero, $heroUploads);
         }
         // 3. Write.
         $at = '';
@@ -1797,7 +1805,7 @@ function nm_view_settings(array $cfg): void
     // so their forms sit after it and their fields join them with form="…".
     nm_layout(nm_t('設定'), $tabs . '<div class="settings-layout" data-settings-layout><nav class="settings-toc" data-settings-toc aria-label="' . nm_t('設定の目次') . '" hidden></nav>'
         . '<form method="post" action="index.php" enctype="multipart/form-data" class="settings-form" data-settings-form novalidate autocomplete="off">' . $hidden . '<input type="hidden" name="do" value="settings_save_all"><input type="hidden" name="tab" value="' . $section . '">'
-        . '<div class="settings-body">' . $panel('log') . nl_preferences_panel() . nl_front_panel() . nl_display_panel() . nl_comments_settings_panel() . nl_settings_panel() . nl_css_settings_card() . nl_rss_panel() . nl_topmenu_panel() . nl_sidebar_panel() . nl_footer_panel() . nl_footmenu_panel() . nl_warning_presets_panel() . '<section class="card"><h2>' . nm_t('投稿の整理') . '</h2><p>' . nm_t('カテゴリとハッシュタグは、LOG・投稿のページで編集できます。') . '</p>' . nm_t('<a class="btn" href="index.php?p=log&amp;view=taxonomy">カテゴリ・タグを編集</a>') . '</section></div>' . $panel('seo') . nl_seo_panel() . nm_search_verify_panel($cfg) . nm_analytics_panel($cfg) . '</div>' . $panel('common')
+        . '<div class="settings-body">' . $panel('log') . nl_preferences_panel() . nl_front_panel() . nl_display_panel() . nl_comments_settings_panel() . nl_settings_panel() . nl_hero_panel() . nl_css_settings_card() . nl_rss_panel() . nl_topmenu_panel() . nl_sidebar_panel() . nl_footer_panel() . nl_footmenu_panel() . nl_warning_presets_panel() . '<section class="card"><h2>' . nm_t('投稿の整理') . '</h2><p>' . nm_t('カテゴリとハッシュタグは、LOG・投稿のページで編集できます。') . '</p>' . nm_t('<a class="btn" href="index.php?p=log&amp;view=taxonomy">カテゴリ・タグを編集</a>') . '</section></div>' . $panel('seo') . nl_seo_panel() . nm_search_verify_panel($cfg) . nm_analytics_panel($cfg) . '</div>' . $panel('common')
         . '<section class="card"><h2>' . h(nm_t('管理画面の言語')) . '</h2>' . $block('admin_lang')
         . implode('', array_map(static fn($value, $label) => '<label class="check"><input type="radio" name="admin_lang" value="' . h($value) . '"' . (($cfg['admin_lang'] ?? 'auto') === $value ? ' checked' : '') . '>' . h($label) . '</label>',
             array_keys(['auto' => 0] + nm_langs()), array_merge([nm_t('自動（ブラウザの言語に合わせる）')], array_values(nm_langs()))))

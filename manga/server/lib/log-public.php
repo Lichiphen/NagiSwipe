@@ -260,7 +260,7 @@ function nl_login_icon(): string
 const NL_CSS_FEATURES = [
     'toc' => ['log-toc'], 'mermaid' => ['log-mermaid'], 'code' => ['log-md-code', 'log-code'], 'alert' => ['markdown-alert'], 'button' => ['log-button'],
     'embed' => ['log-frame', 'log-embed', 'log-card', 'embedded', 'instagram-media', 'twitter-tweet'], 'player' => ['data-player=', 'log-player', 'log-video', 'log-audio'],
-    'veil' => ['data-veil=', 'log-veil'], 'lock' => ['log-lock'], 'share' => ['log-share', 'log-like'], 'tiles' => ['log-tile', 'log-related'], 'pager' => ['log-pager', 'log-pagination'], 'mail' => ['data-mail='], 'comment' => ['log-comments'],
+    'hero' => ['log-hero'], 'veil' => ['data-veil=', 'log-veil'], 'lock' => ['log-lock'], 'share' => ['log-share', 'log-like'], 'tiles' => ['log-tile', 'log-related'], 'pager' => ['log-pager', 'log-pagination'], 'mail' => ['data-mail='], 'comment' => ['log-comments'],
 ];
 /** The feature stylesheets a page needs ('viewer/log-<name>.css'), from its finished HTML; $all for pages that can show anything later (the owner, "show more"). */
 function nl_feature_css_files(string $html, bool $all = false): array

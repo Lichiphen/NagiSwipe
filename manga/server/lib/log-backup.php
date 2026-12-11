@@ -142,6 +142,10 @@ function nl_restore_plan(ZipArchive $zip): array
     if (array_key_exists('comment_stamps', $settings) && (!is_array($settings['comment_stamps']) || nl_comment_stamps_clean($settings['comment_stamps']) !== array_values($settings['comment_stamps']))) throw new UnexpectedValueException(nm_t('コメントの設定が壊れています'));
     if (array_key_exists('comment_icons_off', $settings) && (!is_array($settings['comment_icons_off']) || array_filter($settings['comment_icons_off'], static fn($k) => !is_string($k) || (!isset(NL_COMMENT_ICONS[$k]) && !preg_match(NL_COMMENT_ICON_KEY, $k))))) throw new UnexpectedValueException(nm_t('コメントの設定が壊れています'));
     foreach (['comment_stamps', 'comment_icons_off'] as $field) $preferences[$field] = array_values($settings[$field] ?? nl_settings()[$field]);
+    // The top's header image: older backups have none and keep the one here.
+    if (array_key_exists('hero', $settings) && !is_array($settings['hero'])) throw new UnexpectedValueException(nm_t('ヘッダー画像の設定が壊れています'));
+    // Made safe like a stored one: fields added later fall back to their defaults; the pictures are checked below.
+    $preferences['hero'] = array_key_exists('hero', $settings) ? nl_hero_clean($settings['hero']) : nl_settings()['hero'];
     $comments = [];
     foreach ($commentEntries as $id => $i) {
         $items = nl_restore_json($zip, $i);
@@ -282,6 +286,7 @@ function nl_restore_apply(string $stage, array $plan, array $media, bool $overwr
         if ($settings['icon'] !== '' && !isset($media[$settings['icon']]) && !nl_load_media($settings['icon'])) throw new UnexpectedValueException(nm_t('アイコンの画像がバックアップにありません'));
         if ($settings['og_image'] !== '' && !isset($media[$settings['og_image']]) && !nl_load_media($settings['og_image'])) throw new UnexpectedValueException(nm_t('紹介画像がバックアップにありません'));
         if ($settings['logo'] !== '' && !isset($media[$settings['logo']]) && !nl_load_media($settings['logo'])) throw new UnexpectedValueException(nm_t('タイトルロゴの画像がバックアップにありません'));
+        foreach (nl_hero_media_ids($settings) as $id) if (!isset($media[$id]) && !nl_load_media($id)) throw new UnexpectedValueException(nm_t('ヘッダー画像の画像がバックアップにありません'));
         $taxonomy = nl_taxonomy();
         $taxonomy['categories'] = $overwrite ? $tax + $taxonomy['categories'] : $taxonomy['categories'] + $tax;
         $taxonomy['hashtag_order'] = $overwrite ? $tagOrder : array_values(array_unique(array_merge($taxonomy['hashtag_order'], $tagOrder)));

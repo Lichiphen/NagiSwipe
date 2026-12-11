@@ -162,6 +162,7 @@ function nl_handle_post(string $do): never
                     if (nl_settings()['icon'] === $id) throw new UnexpectedValueException(nm_t('アイコンで使っている画像は削除できません'));
                     if (nl_settings()['og_image'] === $id) throw new UnexpectedValueException(nm_t('OGPで使っている画像は削除できません'));
                     if (nl_settings()['logo'] === $id) throw new UnexpectedValueException(nm_t('タイトルロゴで使っている画像は削除できません'));
+                    if (in_array($id, nl_hero_media_ids(nl_settings()), true)) throw new UnexpectedValueException(nm_t('ヘッダー画像で使っている画像は削除できません'));
                     if (in_array($id, nl_pages_media_ids(), true)) throw new UnexpectedValueException(nm_t('固定ページで使っている画像は削除できません'));
                     if (in_array($id, nl_sidebar_media_ids(), true)) throw new UnexpectedValueException(nm_t('サイドバーで使っている画像は削除できません'));
                     foreach (nl_post_summaries(false) as $summary) {
@@ -740,7 +741,8 @@ function nl_view_media(): void
     $ogImage = nl_settings()['og_image'];
     $sidebarImages = nl_sidebar_media_ids();
     $pageImages = nl_pages_media_ids();
-    $places = static fn($id) => array_values(array_filter([$id === $icon ? nm_t('アイコン') : '', $id === $logo ? nm_t('タイトルロゴ') : '', $id === $ogImage ? nm_t('共通OGP') : '', in_array($id, $sidebarImages, true) ? nm_t('サイドバー') : '', in_array($id, $pageImages, true) ? nm_t('固定ページ') : '']));
+    $heroImages = nl_hero_media_ids(nl_settings());
+    $places = static fn($id) => array_values(array_filter([$id === $icon ? nm_t('アイコン') : '', $id === $logo ? nm_t('タイトルロゴ') : '', $id === $ogImage ? nm_t('共通OGP') : '', in_array($id, $heroImages, true) ? nm_t('ヘッダー画像') : '', in_array($id, $sidebarImages, true) ? nm_t('サイドバー') : '', in_array($id, $pageImages, true) ? nm_t('固定ページ') : '']));
     $filters = nl_media_filters($_GET);
     $q = $filters['q'] ?? ''; $use = $filters['use'] ?? ''; $rating = $filters['rating'] ?? '';
     $terms = nl_search_terms($q);

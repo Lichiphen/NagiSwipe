@@ -34,6 +34,7 @@ require_once __DIR__ . '/log-lock.php';
 require_once __DIR__ . '/log-favicon.php';
 require_once __DIR__ . '/log-css.php';
 require_once __DIR__ . '/log-front.php';
+require_once __DIR__ . '/log-hero.php';
 
 function nl_valid_post(string $id): bool { return (bool)preg_match(NL_POST_PATTERN, $id); }
 function nl_valid_media(string $id): bool { return (bool)preg_match(NL_MEDIA_PATTERN, $id); }
@@ -100,10 +101,10 @@ function nl_delete_media_files(string $dir, string $file): void
     @unlink("$dir/t_$file");
 }
 function nl_is_svg(?array $m): bool { return $m !== null && str_ends_with((string)$m['f'], '.svg'); }
-/** Pictures the settings use outside posts: icon, title logo, shared OGP image. */
+/** Pictures the settings use outside posts: icon, title logo, shared OGP image, the top's header image. */
 function nl_settings_media(array $s): array
 {
-    return array_values(array_filter([$s['icon'], $s['logo'], $s['og_image']], static fn($id) => $id !== ''));
+    return array_values(array_unique([...array_filter([$s['icon'], $s['logo'], $s['og_image']], static fn($id) => $id !== ''), ...nl_hero_media_ids($s)]));
 }
 function nl_post_summary(array $p): array
 {
@@ -305,7 +306,7 @@ function nl_settings(): array
 }
 function nl_read_settings(): array
 {
-    $s = array_replace(['title' => 'わたしのLOG', 'description' => '日々のメモと、絵と漫画。', 'name' => 'わたし', 'theme' => 'light-blue', 'headings' => ['h2', 'h3', 'h4'], 'toc' => 'closed', 'icon' => '', 'og_image' => '', 'public' => true, 'show_login' => true, 'posts_per_page' => 10, 'pager' => 'numbers', 'pager_status' => true, 'post_nav' => true, 'show_footer' => true, 'footer_text' => 'Powered by NagiLog＆NagiManga', 'layout' => 'stream', 'likes' => true, 'related' => true, 'related_by' => 'both', 'related_order' => 'random', 'new_days' => 7, 'new_label' => 'NEW', 'crumb_home' => 'home', 'crumb_label' => '', 'show_description' => true, 'logo' => '', 'footer_home' => true, 'warning_presets' => NL_WARNING_PRESETS, 'search_engines' => true, 'favicon' => '', 'front' => false, 'front_page' => '', 'blog_slug' => 'blog', 'blog_label' => '', 'blog_topmenu' => true, 'blog_footer' => true, 'comments' => false, 'comment_text' => true, 'comment_stamps' => NL_COMMENT_STAMPS, 'comment_icons_off' => [], 'updated' => 0], nl_read_record(nl_root() . '/settings.php') ?? []);
+    $s = array_replace(['title' => 'わたしのLOG', 'description' => '日々のメモと、絵と漫画。', 'name' => 'わたし', 'theme' => 'light-blue', 'headings' => ['h2', 'h3', 'h4'], 'toc' => 'closed', 'icon' => '', 'og_image' => '', 'public' => true, 'show_login' => true, 'posts_per_page' => 10, 'pager' => 'numbers', 'pager_status' => true, 'post_nav' => true, 'show_footer' => true, 'footer_text' => 'Powered by NagiLog＆NagiManga', 'layout' => 'stream', 'likes' => true, 'related' => true, 'related_by' => 'both', 'related_order' => 'random', 'new_days' => 7, 'new_label' => 'NEW', 'crumb_home' => 'home', 'crumb_label' => '', 'show_description' => true, 'logo' => '', 'footer_home' => true, 'warning_presets' => NL_WARNING_PRESETS, 'search_engines' => true, 'favicon' => '', 'front' => false, 'front_page' => '', 'blog_slug' => 'blog', 'blog_label' => '', 'blog_topmenu' => true, 'blog_footer' => true, 'comments' => false, 'comment_text' => true, 'comment_stamps' => NL_COMMENT_STAMPS, 'comment_icons_off' => [], 'hero' => nl_hero_default(), 'updated' => 0], nl_read_record(nl_root() . '/settings.php') ?? []);
     $s['public'] = $s['public'] === true;
     // Sites that saved the former default footer follow the new default; edited text is left alone.
     if ($s['footer_text'] === 'Powered by NagiManga / NagiSwipe') $s['footer_text'] = 'Powered by NagiLog＆NagiManga';
@@ -350,6 +351,8 @@ function nl_read_settings(): array
     $s['comment_text'] = $s['comment_text'] !== false;
     $s['comment_stamps'] = nl_comment_stamps_clean($s['comment_stamps']);
     $s['comment_icons_off'] = is_array($s['comment_icons_off']) ? array_values(array_filter($s['comment_icons_off'], static fn($k) => is_string($k) && (isset(NL_COMMENT_ICONS[$k]) || preg_match(NL_COMMENT_ICON_KEY, $k)))) : [];
+    // The top's header image (lib/log-hero.php): off until the owner turns it on.
+    $s['hero'] = nl_hero_clean($s['hero']);
     return $s;
 }
 function nl_date(int $time, string $format = 'Y/m/d H:i'): string
@@ -516,12 +519,13 @@ function nl_unpublish_post(string $id, int $revision): array
         return $p;
     });
 }
-function nl_upload_media(array $file, string $replace = '', int $revision = 0): array
+/** $maxSide narrows the long side and $quality (60-100) replaces the site's quality for one use: the header image keeps its pictures small. */
+function nl_upload_media(array $file, string $replace = '', int $revision = 0, int $maxSide = NL_MEDIA_MAX_SIDE, int $quality = 0): array
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_string($file['tmp_name'] ?? null) || !is_uploaded_file($file['tmp_name'])) {
         throw new UnexpectedValueException(nm_t('画像を受け取れませんでした。アップロード上限も確認してください'));
     }
-    return nm_with_lock('personal-log', static function () use ($file, $replace, $revision) {
+    return nm_with_lock('personal-log', static function () use ($file, $replace, $revision, $maxSide, $quality) {
         $old = $replace !== '' ? nl_load_media($replace) : null;
         if ($replace !== '' && !$old) throw new UnexpectedValueException(nm_t('画像が見つかりません'));
         if ($old && $revision !== $old['revision']) throw new UnexpectedValueException(nm_t('別の画面で画像が更新されています。開き直してください'));
@@ -531,7 +535,7 @@ function nl_upload_media(array $file, string $replace = '', int $revision = 0): 
         // SVG is checked for scripts and outside references and written out again (log-svg.php); everything else is redrawn by GD.
         $page = nl_svg_upload($file['tmp_name'], (string)($file['name'] ?? ''))
             ? nl_svg_store((string)file_get_contents($file['tmp_name']), $dir)
-            : nm_import_image($file['tmp_name'], $dir, 1, (int)($cfg['image_quality'] ?? 90), (int)($cfg['max_upload_mb'] ?? 30) * 1024 * 1024, true, true, NL_MEDIA_MAX_SIDE);
+            : nm_import_image($file['tmp_name'], $dir, 1, $quality > 0 ? max(60, min(100, $quality)) : (int)($cfg['image_quality'] ?? 90), (int)($cfg['max_upload_mb'] ?? 30) * 1024 * 1024, true, true, min($maxSide, NL_MEDIA_MAX_SIDE));
         if (is_string($page)) throw new UnexpectedValueException($page);
         $name = (string)($file['name'] ?? '画像');
         if (!mb_check_encoding($name, 'UTF-8')) $name = '画像';

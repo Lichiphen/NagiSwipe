@@ -163,6 +163,8 @@ $sidebarHtml = nl_sidebar($summaries, $filter, $s, $owner);
 $here = ['pg' => $fixed['slug'] ?? null, 'category' => $filter['category'] !== '' ? $filter['category'] : null, 'tag' => $filter['tag'] !== '' ? $filter['tag'] : null, 'id' => $single ? $post['id'] : null,
     'top' => $front !== null || ($blogSlug === '' && !$single && !$fixed && $filter['query'] === ''), 'blog' => $blog && $filter['query'] === ''];
 $topmenuHtml = nl_topmenu_html($here);
+// The header image (lib/log-hero.php): the first page of the top only, under the header and outside the posts and the sidebar.
+$heroHtml = nl_hero_html($s, $here['top'] && $page === 1);
 // Access analytics count visitors only, not the owner's own visits.
 $analytics = nm_analytics_csp(!$owner);
 // NagiScope: what this page is, for viewer/scope.js (null: off, the owner, or a private Memo).
@@ -240,8 +242,8 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?php if ($breadcrumb !== ''): ?><script type="application/ld+json"><?= $breadcrumb ?></script><?php endif; ?>
 <?php if ($scope !== null): ?><script src="<?= nl_public_asset('viewer/scope.js') ?>" data-scope="<?= h(json_encode($scope, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>" defer></script><?php endif; ?>
 <?= nm_search_verify_meta() ?><?= nm_analytics_html(!$owner) ?>
-</head><body class="log-site<?= $fixed ? ' log-layout-' . h($fixed['layout']) : '' ?>"><header class="log-site-header"><<?= $titleTag ?> class="log-site-title<?= $logo ? ' has-logo' : '' ?>"><a href="./"<?= $logo ? '' : nl_title_fit($s['title']) ?>><?= $brand ?></a></<?= $titleTag ?>><?php if ($s['show_description'] && $s['description'] !== ''): ?><p class="log-site-description"><?= h($s['description']) ?></p><?php endif; ?></header>
-<?= $topmenuHtml ?><button class="log-menu-toggle" type="button" aria-controls="log-sidebar" aria-expanded="false" aria-label="<?= nm_t('メニューを開く') ?>"><?= nm_icon('menu') ?><span class="log-menu-label" aria-hidden="true">MENU</span></button>
+</head><body class="log-site<?= $fixed ? ' log-layout-' . h($fixed['layout']) : '' ?><?= $heroHtml !== '' ? ' log-has-hero' : '' ?>"><header class="log-site-header"><<?= $titleTag ?> class="log-site-title<?= $logo ? ' has-logo' : '' ?>"><a href="./"<?= $logo ? '' : nl_title_fit($s['title']) ?>><?= $brand ?></a></<?= $titleTag ?>><?php if ($s['show_description'] && $s['description'] !== ''): ?><p class="log-site-description"><?= h($s['description']) ?></p><?php endif; ?></header>
+<?= $topmenuHtml ?><?= $heroHtml ?><button class="log-menu-toggle" type="button" aria-controls="log-sidebar" aria-expanded="false" aria-label="<?= nm_t('メニューを開く') ?>"><?= nm_icon('menu') ?><span class="log-menu-label" aria-hidden="true">MENU</span></button>
 <div class="log-menu-backdrop" hidden></div><div class="log-site-grid"><?= $tocRail ?><main class="log-site-main" id="log-main">
 <?= $breadcrumbHtml ?>
 <?php if (!$single && $filter['label'] !== ''): ?><div class="log-archive-head"><h2 class="log-archive-title"><?= h($filter['label']) ?></h2><span class="log-archive-count"><?= nm_t('{n}件', ['n' => count($all)]) ?></span><a class="log-all-chip" href="<?= h(nl_list_url()) ?>"><?= nl_all_icon() ?><span><?= nm_t('すべての投稿') ?></span><span class="log-all-count"><?= count($summaries) ?></span></a></div><?php endif; ?>

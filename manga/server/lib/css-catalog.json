@@ -1103,6 +1103,136 @@
    ],
    "example": ".log-comment { padding: 12px 0; }",
    "since": "0.15.0"
+  },
+  {
+   "name": ".log-hero",
+   "purpose": {
+    "ja": "トップのヘッダー画像の枠（トップの1ページ目だけ）",
+    "en": "The header image on the top page (its first page only)"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero { max-width: 1320px; }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-short",
+   "purpose": {
+    "ja": "ヘッダー画像の高さ「低め」",
+    "en": ".log-hero with the height set to low"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero-short { --log-hero-height: 200px; }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-tall",
+   "purpose": {
+    "ja": "ヘッダー画像の高さ「高め」",
+    "en": ".log-hero with the height set to tall"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero-tall { --log-hero-height: 70vh; }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-slide",
+   "purpose": {
+    "ja": "ヘッダー画像の1枚（角丸と影の付く箱）",
+    "en": "One slide of the header image (the rounded, shadowed box)"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero-slide { border: 1px solid var(--log-accent); }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-link",
+   "purpose": {
+    "ja": "画像と文字を包むリンク（リンク先がないときは div）",
+    "en": "The link around the picture and the text (a div when there is no link)"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": "a.log-hero-link:hover { filter: brightness(1.05); }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-img",
+   "purpose": {
+    "ja": "ヘッダー画像の img",
+    "en": "The header image’s img"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero-img { object-position: center top; }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-caption",
+   "purpose": {
+    "ja": "見出しと短い文を重ねる帯",
+    "en": "The band over the picture with the title and the short text"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero-caption { text-align: right; }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-title",
+   "purpose": {
+    "ja": "ヘッダー画像の見出し",
+    "en": "The header image’s title"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero-title { letter-spacing: .1em; }",
+   "since": "next"
+  },
+  {
+   "name": ".log-hero-text",
+   "purpose": {
+    "ja": "ヘッダー画像の短い文",
+    "en": "The header image’s short text"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero-text { font-style: italic; }",
+   "since": "next"
+  },
+  {
+   "name": ".log-has-hero",
+   "purpose": {
+    "ja": "ヘッダー画像を出しているページの body",
+    "en": "The body of a page that shows the header image"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-has-hero .log-site-header { padding-bottom: 12px; }",
+   "since": "next"
   }
  ],
  "variables": [
@@ -1237,6 +1367,71 @@
    ],
    "example": ":root { --log-text: #222; }",
    "since": "initial"
+  },
+  {
+   "name": "--log-hero-height",
+   "purpose": {
+    "ja": "ヘッダー画像の高さ",
+    "en": "The header image’s height"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero { --log-hero-height: 480px; }",
+   "since": "next"
+  },
+  {
+   "name": "--log-hero-radius",
+   "purpose": {
+    "ja": "ヘッダー画像の角丸",
+    "en": "The header image’s corner radius"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero { --log-hero-radius: 0; }",
+   "since": "next"
+  },
+  {
+   "name": "--log-hero-scrim",
+   "purpose": {
+    "ja": "見出しの下に敷く暗幕（背景の指定）",
+    "en": "The dark layer under the title (a background value)"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }",
+   "since": "next"
+  },
+  {
+   "name": "--log-hero-ink",
+   "purpose": {
+    "ja": "見出しと短い文の色",
+    "en": "The colour of the title and the short text"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero { --log-hero-ink: #fff8e7; }",
+   "since": "next"
+  },
+  {
+   "name": "--log-hero-gap",
+   "purpose": {
+    "ja": "ヘッダー画像の下の余白",
+    "en": "The space under the header image"
+   },
+   "pages": [
+    "list",
+    "page"
+   ],
+   "example": ".log-hero { --log-hero-gap: 40px; }",
+   "since": "next"
   }
  ],
  "state": [
@@ -1634,7 +1829,9 @@
   "log-button-purple",
   "log-button-pink",
   "log-button-gray",
-  "log-button-solid"
+  "log-button-solid",
+  "log-hero-short",
+  "log-hero-tall"
  ],
  "history": [
   {
@@ -1711,6 +1908,26 @@
    "added": [
     ".log-comments",
     ".log-comment"
+   ]
+  },
+  {
+   "version": "next",
+   "added": [
+    ".log-hero",
+    ".log-hero-short",
+    ".log-hero-tall",
+    ".log-hero-slide",
+    ".log-hero-link",
+    ".log-hero-img",
+    ".log-hero-caption",
+    ".log-hero-title",
+    ".log-hero-text",
+    ".log-has-hero",
+    "--log-hero-height",
+    "--log-hero-radius",
+    "--log-hero-scrim",
+    "--log-hero-ink",
+    "--log-hero-gap"
    ]
   }
  ]

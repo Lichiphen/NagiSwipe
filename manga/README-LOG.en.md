@@ -72,6 +72,7 @@ The admin panel can be shown in Japanese or English ([Admin panel language](READ
 - [NagiScope (access analytics)](#nagiscope-access-analytics)
 - [Reordering the sidebar and HTML boxes](#reordering-the-sidebar-and-html-boxes)
 - [Title logo and introduction](#title-logo-and-introduction)
+- [Header image on the top page](#header-image-on-the-top-page)
 - [Favicon and home screen icons](#favicon-and-home-screen-icons)
 - [Top menu](#top-menu)
 - [Fixed pages](#fixed-pages)
@@ -113,7 +114,7 @@ It is the same installation as the manga viewer demo ([demo.html](https://notebo
 | Embeds | Paste a URL on a line of its own to embed 22 services such as YouTube, X, Instagram, Spotify, SoundCloud, Bluesky and TikTok, manga sites (19 GigaViewer sites such as Shonen Jump+) and video files. Other pages are shown as blog cards made from their OGP |
 | URLs | Posts live at `./20261004123033` and fixed pages at `./privacy`, without `?` (on servers that apply `.htaccess`). The old `./?id=…` and `./?pg=…` redirect to them with 301 |
 | Lists and display | Microblog and tiles, 3 kinds of paging, pinned posts (several, reorderable), a new mark, related posts, likes, sharing, search, a calendar. Six designs (3 light, 3 dark), all meeting the WCAG 2.2 AA color contrast |
-| Building the site | Fixed pages (Markdown), a fixed page as the top with the posts at `./blog` (on or off), a top menu, footer links, a title logo, a favicon and home screen icons (every size made from one picture), a reorderable sidebar with HTML boxes, profile and links, a black hole 404 |
+| Building the site | Fixed pages (Markdown), a fixed page as the top with the posts at `./blog` (on or off), a top menu, footer links, a title logo, a header image on the top page, a favicon and home screen icons (every size made from one picture), a reorderable sidebar with HTML boxes, profile and links, a black hole 404 |
 | Admin panel | Post list (search, bulk delete), media list (search, replace), renaming and reordering categories and hashtags. Shown in Japanese or English. With English chosen, the public pages are in English too |
 | Search engines and sharing | canonical, OGP, breadcrumbs (JSON-LD), sitemap, RSS (all, per category, per tag), a setting that keeps every page out of search |
 | Speed | Works with LiteSpeed Cache. Versioned JS and CSS are kept by browsers for a year. Posts off screen are built later, and video and audio are served a little at a time |
@@ -1154,6 +1155,16 @@ The list of this version:
 | `.log-button-gray` | The gray button (gray) | Post pages, Fixed pages | `.log-button-gray { --button: #57606a; }` | v0.14.2 |
 | `.log-comments` | The comment block under a post or fixed page (heading, list and form) | Post pages, Fixed pages | `.log-comments { border-radius: 0; }` | v0.15.0 |
 | `.log-comment` | One comment (icon, ID, time, stamp and text) | Post pages, Fixed pages | `.log-comment { padding: 12px 0; }` | v0.15.0 |
+| `.log-hero` | The header image on the top page (its first page only) | Post lists, Fixed pages | `.log-hero { max-width: 1320px; }` | Next version |
+| `.log-hero-short` | .log-hero with the height set to low | Post lists, Fixed pages | `.log-hero-short { --log-hero-height: 200px; }` | Next version |
+| `.log-hero-tall` | .log-hero with the height set to tall | Post lists, Fixed pages | `.log-hero-tall { --log-hero-height: 70vh; }` | Next version |
+| `.log-hero-slide` | One slide of the header image (the rounded, shadowed box) | Post lists, Fixed pages | `.log-hero-slide { border: 1px solid var(--log-accent); }` | Next version |
+| `.log-hero-link` | The link around the picture and the text (a div when there is no link) | Post lists, Fixed pages | `a.log-hero-link:hover { filter: brightness(1.05); }` | Next version |
+| `.log-hero-img` | The header image’s img | Post lists, Fixed pages | `.log-hero-img { object-position: center top; }` | Next version |
+| `.log-hero-caption` | The band over the picture with the title and the short text | Post lists, Fixed pages | `.log-hero-caption { text-align: right; }` | Next version |
+| `.log-hero-title` | The header image’s title | Post lists, Fixed pages | `.log-hero-title { letter-spacing: .1em; }` | Next version |
+| `.log-hero-text` | The header image’s short text | Post lists, Fixed pages | `.log-hero-text { font-style: italic; }` | Next version |
+| `.log-has-hero` | The body of a page that shows the header image | Post lists, Fixed pages | `.log-has-hero .log-site-header { padding-bottom: 12px; }` | Next version |
 
 **CSS variables**
 
@@ -1170,6 +1181,11 @@ The list of this version:
 | `--log-radius` | The corner radius | All pages | `:root { --log-radius: 6px; }` | Initial list |
 | `--log-shadow` | The shadow of posts and boxes | All pages | `:root { --log-shadow: none; }` | Initial list |
 | `--log-text` | The text color | All pages | `:root { --log-text: #222; }` | Initial list |
+| `--log-hero-height` | The header image’s height | Post lists, Fixed pages | `.log-hero { --log-hero-height: 480px; }` | Next version |
+| `--log-hero-radius` | The header image’s corner radius | Post lists, Fixed pages | `.log-hero { --log-hero-radius: 0; }` | Next version |
+| `--log-hero-scrim` | The dark layer under the title (a background value) | Post lists, Fixed pages | `.log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }` | Next version |
+| `--log-hero-ink` | The colour of the title and the short text | Post lists, Fixed pages | `.log-hero { --log-hero-ink: #fff8e7; }` | Next version |
+| `--log-hero-gap` | The space under the header image | Post lists, Fixed pages | `.log-hero { --log-hero-gap: 40px; }` | Next version |
 
 <!-- css-catalog:end -->
 
@@ -1435,6 +1451,37 @@ The site name (logo) is the `h1` heading on list pages such as the top, categori
 The logo's `alt` holds the site name. On post pages and fixed pages, the post's or page's title is the `h1`, so the site name is a `p`, keeping one `h1` per page (the earlier invisible `h1` is no longer output).
 
 Turning off "紹介文をサイト名の下に表示する" (show the introduction under the site name) keeps the introduction off the screen and uses it only as the description in search results and when shared (`meta description`, `og:description`).
+
+## Header image on the top page
+
+Choose a picture in "設定 → LOG → トップのヘッダー画像" (Settings → LOG → Header image on the top page) and turn on "ヘッダー画像を出す" (show the header image) to show one large picture under the site name on the first page of the top. It sits outside the posts and the sidebar, so it stays right under the site name on computers and phones, even when an outfit or the additional CSS changes the layout.
+
+| Item | What it does |
+| --- | --- |
+| Picture | A wide picture (for example 1920×800px) works best. It is cropped to the frame. To keep pages fast, it is scaled down to 1920px on the long side when taken in. Animated GIFs cannot be scaled, so only ones within 1920px can be used |
+| Picture for phones | Optional. Used on screens 900px wide or narrower (switched with `<picture>`, so only one of the two is loaded). Scaled down to 1200px on the long side |
+| Picture description | The `alt` read by screen readers. When empty, the title is used |
+| Title and short text | Optional. Shown over the bottom left of the picture on a dark band |
+| Link | Optional. A post or fixed page of this LOG (a URL starting with `./`) or a URL starting with `https://`. When empty, pressing the picture does nothing |
+| Height | Low, standard or tall |
+| Quality | Light (75), standard (85) or high (92). Used only when this picture is taken in, apart from the site-wide picture quality. After changing it, add the picture again to apply it |
+
+- It is shown on the first page of the top only: not on search, tag or category lists, on page 2 and after, on posts or on fixed pages. If the top is a fixed page, it is shown there.
+- A picture used as the header image cannot be deleted from the media library. It stays when posts are deleted and goes into the LOG backup.
+- Pages that show it get `log-has-hero` on the `body`. Change its look with the public selectors such as `.log-hero` and the CSS variables `--log-hero-height`, `--log-hero-radius`, `--log-hero-scrim`, `--log-hero-ink` and `--log-hero-gap`.
+
+```html
+<section class="log-hero log-hero-normal" aria-label="Header image">
+  <div class="log-hero-slide">
+    <a class="log-hero-link" href="./about">
+      <picture><img class="log-hero-img" src="./?media=…" width="1344" height="756" alt="…" fetchpriority="high"></picture>
+      <div class="log-hero-caption"><p class="log-hero-title">Title</p><p class="log-hero-text">Short text</p></div>
+    </a>
+  </div>
+</section>
+```
+
+A slider that shows several pictures in turn is planned as an extension of this header image.
 
 ## Favicon and home screen icons
 

@@ -382,7 +382,7 @@ def catalog_checks(tmp):
     coming = [n for h in cat['history'] if h['version'] == 'next' for n in h.get('added', [])]
     later = {'version': '9.9.9', **({'added': coming} if coming else {})}
     new['history'] = [h for h in cat['history'] if h['version'] != 'next'] + [later]
-    for e in new['selectors']:
+    for e in new['selectors'] + new['variables']:
         if e['since'] == 'next': e['since'] = '9.9.9'
     code, out = run_check(new, old)
     check('一覧のチェック：公開セレクターが履歴なしで消えると失敗', code == 1 and '.log-old-box' in out)
