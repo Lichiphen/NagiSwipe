@@ -19,9 +19,41 @@ a.log-hero-link:hover .log-hero-img { transform:scale(1.02); }
 .log-hero-caption p { max-width:720px; margin:0; overflow-wrap:anywhere; }
 .log-hero-title { font-size:clamp(20px,2.6vw,32px); font-weight:800; line-height:1.3; letter-spacing:.02em; }
 .log-hero-text { margin-top:6px!important; font-size:clamp(13px,1.4vw,16px); line-height:1.6; opacity:.94; }
+/* A button on the picture when the slide links somewhere (the slide's button text). */
+.log-hero-button { display:inline-block; margin-top:12px; padding:8px 18px; border-radius:999px; background:var(--log-accent); color:var(--log-on-accent); font-size:14px; font-weight:700; text-shadow:none; }
+a.log-hero-link:hover .log-hero-button { filter:brightness(1.08); }
+/* Two or more slides: a row that scrolls one slide at a time; viewer/log-hero.js adds the buttons, dots, keys and dragging. */
+.log-hero.is-slider { position:relative; }
+.log-hero-track { display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; border-radius:var(--log-hero-radius); box-shadow:var(--log-shadow); }
+.log-hero-track::-webkit-scrollbar { display:none; }
+.log-hero-track:focus-visible { outline:3px solid var(--log-accent); outline-offset:3px; }
+.log-hero-track > .log-hero-slide { flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always; border-radius:0; box-shadow:none; }
+@media(pointer:fine) { .log-hero-track { cursor:grab; } .log-hero.is-dragging .log-hero-track { cursor:grabbing; scroll-snap-type:none; } .log-hero.is-dragging .log-hero-track * { pointer-events:none; } }
+.log-hero.is-slider .log-hero-caption { padding-right:clamp(18px,18vw,240px); }
+.log-hero-controls { position:absolute; right:calc(24px + 14px); bottom:14px; z-index:5; display:flex; align-items:center; gap:8px; padding:6px; border-radius:999px; background:rgb(0 0 0 / .42); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+.log-hero-controls[hidden] { display:none; }
+.log-hero-controls button { display:grid; place-items:center; width:36px; height:36px; padding:0; border:0; border-radius:50%; background:rgb(255 255 255 / .14); color:#fff; cursor:pointer; }
+.log-hero-controls button:hover { background:rgb(255 255 255 / .28); }
+.log-hero-controls button:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+.log-hero-pause svg + svg,.log-hero.is-paused .log-hero-pause svg:first-child { display:none; }
+.log-hero.is-paused .log-hero-pause svg + svg { display:block; }
+.log-hero-dots { display:flex; align-items:center; gap:6px; padding:0 4px; }
+.log-hero-controls .log-hero-dot { width:18px; height:24px; border-radius:6px; background:none; transition:width .25s; }
+.log-hero-controls .log-hero-dot::before { content:""; display:block; width:9px; height:9px; margin:auto; border-radius:999px; background:rgb(255 255 255 / .5); transition:width .25s,background .25s; }
+.log-hero-controls .log-hero-dot[aria-current="true"] { width:28px; }
+.log-hero-controls .log-hero-dot[aria-current="true"]::before { width:22px; background:#fff; }
 @media(max-width:900px) {
     .log-hero { --log-hero-height:clamp(170px,52vw,320px); --log-hero-gap:18px; padding:0 12px; }
     .log-hero-short { --log-hero-height:clamp(140px,38vw,240px); }
     .log-hero-tall { --log-hero-height:clamp(220px,78vw,460px); }
+    /* Under the picture on phones, so the buttons never cover the title. */
+    .log-hero.is-slider .log-hero-caption { padding-right:clamp(16px,3vw,32px); }
+    .log-hero-controls { position:static; justify-content:center; width:max-content; margin:10px auto 0; background:var(--log-card); border:1px solid var(--log-line); }
+    .log-hero-controls button { background:transparent; color:var(--log-text); }
+    .log-hero-controls button:hover { background:color-mix(in srgb,var(--log-accent) 14%,transparent); }
+    .log-hero-controls button:focus-visible { outline-color:var(--log-accent); }
+    .log-hero-controls .log-hero-dot { background:none; }
+    .log-hero-controls .log-hero-dot::before { background:var(--log-muted); }
+    .log-hero-controls .log-hero-dot[aria-current="true"]::before { background:var(--log-accent); }
 }
-@media(prefers-reduced-motion:reduce) { .log-hero-img { transition:none; } a.log-hero-link:hover .log-hero-img { transform:none; } }
+@media(prefers-reduced-motion:reduce) { .log-hero-img,.log-hero-controls .log-hero-dot,.log-hero-controls .log-hero-dot::before { transition:none; } a.log-hero-link:hover .log-hero-img { transform:none; } .log-hero-track { scroll-behavior:auto; } }

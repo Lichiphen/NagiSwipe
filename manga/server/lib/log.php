@@ -99,6 +99,8 @@ function nl_delete_media_files(string $dir, string $file): void
     if (!preg_match(NL_MEDIA_FILE_PATTERN, $file)) return;
     @unlink("$dir/$file");
     @unlink("$dir/t_$file");
+    // The header image's large version (lib/log-hero.php).
+    @unlink("$dir/l_$file");
 }
 function nl_is_svg(?array $m): bool { return $m !== null && str_ends_with((string)$m['f'], '.svg'); }
 /** Pictures the settings use outside posts: icon, title logo, shared OGP image, the top's header image. */
@@ -622,7 +624,7 @@ function nl_media_url(array $m, bool $thumb = false, bool $admin = false, bool $
     // End with the actual extension: NagiSwipe detects these links automatically.
     return $base . ($thumb ? '&thumb=1' : '') . '&v=' . $m['revision'] . '&format=image.' . pathinfo($m['f'], PATHINFO_EXTENSION);
 }
-function nl_serve_media(string $id, bool $thumb, bool $admin = false, bool $cover = false): never
+function nl_serve_media(string $id, bool $thumb, bool $admin = false, bool $cover = false, bool $large = false): never
 {
     if (!nl_valid_media($id)) nm_not_found();
     if (!$admin && !nl_settings()['public']) nm_not_found();
@@ -645,6 +647,10 @@ function nl_serve_media(string $id, bool $thumb, bool $admin = false, bool $cove
     $name = $av && ($thumb || $cover) ? $m['cover'] : $m['f'];
     $file = nl_media_dir($id) . '/' . ($thumb ? 't_' : '') . $name;
     if (!is_file($file)) nm_not_found();
+    // The header image's large version: made now if it is missing; the full size answers when it cannot be made.
+    $large = $large && !$thumb && !$cover && nl_media_large_need($m);
+    if ($large && (is_file(nl_media_large_file($m)) || nl_media_large_make($m, NL_HERO_QUALITIES[nl_hero_clean(nl_settings()['hero'] ?? null)['quality']][1]))) $file = nl_media_large_file($m);
+    else $large = false;
     if ($av && !$thumb && !$cover) {
         header('X-Content-Type-Options: nosniff');
         header('Vary: Cookie');
@@ -669,7 +675,7 @@ function nl_serve_media(string $id, bool $thumb, bool $admin = false, bool $cove
         // URLs carry &v=<revision>, so a replaced image gets a new URL. Browsers keep the bytes for a day
         // and then ask again; the visibility check above still runs first, so unpublished images answer 404.
         $mtime = (int)filemtime($file);
-        $etag = '"' . $id . '-' . $m['revision'] . ($thumb ? 't' : '') . '-' . $mtime . '"';
+        $etag = '"' . $id . '-' . $m['revision'] . ($thumb ? 't' : '') . ($large ? 'l' : '') . '-' . $mtime . '"';
         header('Cache-Control: ' . $cache);
         header('ETag: ' . $etag);
         header('Last-Modified: ' . gmdate('D, d M Y H:i:s', $mtime) . ' GMT');

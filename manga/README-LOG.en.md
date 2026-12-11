@@ -114,7 +114,7 @@ It is the same installation as the manga viewer demo ([demo.html](https://notebo
 | Embeds | Paste a URL on a line of its own to embed 22 services such as YouTube, X, Instagram, Spotify, SoundCloud, Bluesky and TikTok, manga sites (19 GigaViewer sites such as Shonen Jump+) and video files. Other pages are shown as blog cards made from their OGP |
 | URLs | Posts live at `./20261004123033` and fixed pages at `./privacy`, without `?` (on servers that apply `.htaccess`). The old `./?id=…` and `./?pg=…` redirect to them with 301 |
 | Lists and display | Microblog and tiles, 3 kinds of paging, pinned posts (several, reorderable), a new mark, related posts, likes, sharing, search, a calendar. Six designs (3 light, 3 dark), all meeting the WCAG 2.2 AA color contrast |
-| Building the site | Fixed pages (Markdown), a fixed page as the top with the posts at `./blog` (on or off), a top menu, footer links, a title logo, a header image on the top page, a favicon and home screen icons (every size made from one picture), a reorderable sidebar with HTML boxes, profile and links, a black hole 404 |
+| Building the site | Fixed pages (Markdown), a fixed page as the top with the posts at `./blog` (on or off), a top menu, footer links, a title logo, a header image or slider on the top page, a favicon and home screen icons (every size made from one picture), a reorderable sidebar with HTML boxes, profile and links, a black hole 404 |
 | Admin panel | Post list (search, bulk delete), media list (search, replace), renaming and reordering categories and hashtags. Shown in Japanese or English. With English chosen, the public pages are in English too |
 | Search engines and sharing | canonical, OGP, breadcrumbs (JSON-LD), sitemap, RSS (all, per category, per tag), a setting that keeps every page out of search |
 | Speed | Works with LiteSpeed Cache. Versioned JS and CSS are kept by browsers for a year. Posts off screen are built later, and video and audio are served a little at a time |
@@ -1165,6 +1165,12 @@ The list of this version:
 | `.log-hero-title` | The header image’s title | Post lists, Fixed pages | `.log-hero-title { letter-spacing: .1em; }` | Next version |
 | `.log-hero-text` | The header image’s short text | Post lists, Fixed pages | `.log-hero-text { font-style: italic; }` | Next version |
 | `.log-has-hero` | The body of a page that shows the header image | Post lists, Fixed pages | `.log-has-hero .log-site-header { padding-bottom: 12px; }` | Next version |
+| `.log-hero-track` | The row of slides that scrolls sideways (two or more slides) | Post lists, Fixed pages | `.log-hero-track { border-radius: 0; }` | Next version |
+| `.log-hero-controls` | The band with the slider’s buttons and dots (under the picture on phones) | Post lists, Fixed pages | `.log-hero-controls { background: #0008; }` | Next version |
+| `.log-hero-pause` | The button that pauses and resumes the automatic advance | Post lists, Fixed pages | `.log-hero-pause { color: var(--log-accent); }` | Next version |
+| `.log-hero-dots` | The row of dots | Post lists, Fixed pages | `.log-hero-dots { gap: 10px; }` | Next version |
+| `.log-hero-dot` | A dot button (the current slide has aria-current="true") | Post lists, Fixed pages | `.log-hero-dot[aria-current="true"]::before { background: var(--log-accent); }` | Next version |
+| `.log-hero-button` | The button on a slide (when it links somewhere and has button text) | Post lists, Fixed pages | `.log-hero-button { border-radius: 4px; }` | Next version |
 
 **CSS variables**
 
@@ -1454,34 +1460,62 @@ Turning off "紹介文をサイト名の下に表示する" (show the introducti
 
 ## Header image on the top page
 
-Choose a picture in "設定 → LOG → トップのヘッダー画像" (Settings → LOG → Header image on the top page) and turn on "ヘッダー画像を出す" (show the header image) to show one large picture under the site name on the first page of the top. It sits outside the posts and the sidebar, so it stays right under the site name on computers and phones, even when an outfit or the additional CSS changes the layout.
+Choose a picture in "設定 → LOG → トップのヘッダー画像" (Settings → LOG → Header image on the top page) and turn on "ヘッダー画像を出す" (show the header image) to show a large picture under the site name on the first page of the top. Two or more pictures make a slider (up to 8). It sits outside the posts and the sidebar, so it stays right under the site name on computers and phones, even when an outfit or the additional CSS changes the layout.
+
+### Each slide
 
 | Item | What it does |
 | --- | --- |
-| Picture | A wide picture (for example 1920×800px) works best. It is cropped to the frame. To keep pages fast, it is scaled down to 1920px on the long side when taken in. Animated GIFs cannot be scaled, so only ones within 1920px can be used |
-| Picture for phones | Optional. Used on screens 900px wide or narrower (switched with `<picture>`, so only one of the two is loaded). Scaled down to 1200px on the long side |
+| Picture | Take one in with "画像を選ぶ" (choose a picture), or paste a `./?media=…` copied with the media library's "URL" button. Wide pictures (for example 1920×800px) work best; they are cropped to the frame |
+| Picture for phones | Optional. Used on screens 900px wide or narrower (switched with `<picture>`, so only one of the two is loaded) |
 | Picture description | The `alt` read by screen readers. When empty, the title is used |
 | Title and short text | Optional. Shown over the bottom left of the picture on a dark band |
-| Link | Optional. A post or fixed page of this LOG (a URL starting with `./`) or a URL starting with `https://`. When empty, pressing the picture does nothing |
+| When pressed | Nothing (just show the picture), show the picture large (in the image viewer), or go to the link |
+| Link URL | For "go to the link": a post or fixed page of this LOG (a URL starting with `./`) or a URL starting with `https://`. It can open in a new tab |
+| Button text | Optional. With "go to the link", shows a button such as "Read more" on the picture |
+| Order and remove | The slide's place and a box to remove it. Put a picture in the empty frame at the bottom to add a slide |
+
+### For all slides
+
+| Item | What it does |
+| --- | --- |
+| Automatic advance | Off, or every 4, 6 (default), 8 or 10 seconds. It stops while the pointer is over the slider, while the slider is being used, while the tab is hidden, and on devices set to reduce motion. Readers can also stop it with the pause button |
 | Height | Low, standard or tall |
-| Quality | Light (75), standard (85) or high (92). Used only when this picture is taken in, apart from the site-wide picture quality. After changing it, add the picture again to apply it |
+| Quality | Light (75), standard (85) or high (92). Used only when pictures are taken in here, apart from the site-wide picture quality. After changing it, add the picture again to apply it |
+
+### Moving the slider
+
+- The side buttons, the dots, swiping on phones and dragging with a mouse on computers. Letting go after a drag does not open the link.
+- The arrow keys (← →) too: when the slider has focus, or when nothing else is selected and at least half of the slider is on screen.
+- Slides out of view are left out of reading and the Tab key (`inert`). Slides changing by themselves are not read aloud; moving them by hand is.
+- Without JavaScript the slides still scroll sideways one at a time.
+
+### Keeping pages light
+
+- Pictures taken in here are scaled to 1920px on the long side (1200px for phones). Animated GIFs cannot be scaled, so only ones within the limit can be used.
+- For a larger media library picture (up to 4096px), a 1920px version (an `l_` file) is made when the settings are saved and used instead. It can be made again from the full size, so the LOG backup leaves it out; after a restore it is made the first time it is shown.
+- Only the first slide is fetched at once; the others wait until they are needed.
+
+### Also
 
 - It is shown on the first page of the top only: not on search, tag or category lists, on page 2 and after, on posts or on fixed pages. If the top is a fixed page, it is shown there.
-- A picture used as the header image cannot be deleted from the media library. It stays when posts are deleted and goes into the LOG backup.
-- Pages that show it get `log-has-hero` on the `body`. Change its look with the public selectors such as `.log-hero` and the CSS variables `--log-hero-height`, `--log-hero-radius`, `--log-hero-scrim`, `--log-hero-ink` and `--log-hero-gap`.
+- A picture used in the header image cannot be deleted from the media library. It stays when posts are deleted and goes into the LOG backup.
+- Pages that show it get `log-has-hero` on the `body`. Change its look with the public selectors such as `.log-hero` and the CSS variables `--log-hero-height`, `--log-hero-radius`, `--log-hero-scrim`, `--log-hero-ink` and `--log-hero-gap`. A slider gets `is-slider` on `.log-hero`, and `is-paused` while paused.
 
 ```html
-<section class="log-hero log-hero-normal" aria-label="Header image">
-  <div class="log-hero-slide">
-    <a class="log-hero-link" href="./about">
-      <picture><img class="log-hero-img" src="./?media=…" width="1344" height="756" alt="…" fetchpriority="high"></picture>
-      <div class="log-hero-caption"><p class="log-hero-title">Title</p><p class="log-hero-text">Short text</p></div>
-    </a>
+<section class="log-hero log-hero-normal is-slider" aria-roledescription="carousel" aria-label="Header image" data-hero-autoplay="6">
+  <div class="log-hero-track" aria-live="off">
+    <div class="log-hero-slide" role="group" aria-roledescription="slide" aria-label="1 / 3">
+      <a class="log-hero-link" href="./about">
+        <picture><img class="log-hero-img" src="./?media=…" width="1920" height="800" alt="…" fetchpriority="high"></picture>
+        <div class="log-hero-caption"><p class="log-hero-title">Title</p><p class="log-hero-text">Short text</p><span class="log-hero-button">Read more</span></div>
+      </a>
+    </div>
+    …
   </div>
+  <div class="log-hero-controls">(previous, pause, dots, next)</div>
 </section>
 ```
-
-A slider that shows several pictures in turn is planned as an extension of this header image.
 
 ## Favicon and home screen icons
 

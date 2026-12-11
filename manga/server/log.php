@@ -50,7 +50,7 @@ if (!in_array($method, ['GET', 'HEAD'], true)) nm_not_found();
 if (!$s['search_engines'] && $file) header('X-Robots-Tag: noindex, nofollow');
 if (isset($_GET['card'])) nl_serve_card(nm_str($_GET, 'card', 20));
 if (isset($_GET['ogimage'])) nl_serve_og(nm_str($_GET, 'ogimage', 24));
-if (isset($_GET['media'])) nl_serve_media(nm_str($_GET, 'media', 16), isset($_GET['thumb']), $owner, isset($_GET['cover']));
+if (isset($_GET['media'])) nl_serve_media(nm_str($_GET, 'media', 16), isset($_GET['thumb']), $owner, isset($_GET['cover']), nm_str($_GET, 'size', 2) === 'l');
 $id = nm_str($_GET, 'id', 24);
 $single = isset($_GET['id']);
 $post = $single ? nl_load_post($id) : null;
@@ -187,7 +187,7 @@ $titleTag = !$single && !$fixed ? 'h1' : 'p';
 $commentItem = $single ? $post : $fixed;
 $commentsHtml = $commentItem && !$closed && nl_comments_open($commentItem) ? nl_comments_section($commentItem) : '';
 $more = !$single && !$fixed && $s['pager'] === 'more' && $page * $perPage < count($all);
-$swipe = $owner || $more || nl_has_image_links($postsHtml . $sidebarHtml);
+$swipe = $owner || $more || nl_has_image_links($postsHtml . $sidebarHtml . $heroHtml);
 $shareRows = $s['public'] && $posts && (!$grid || $single);
 $manga = $owner || $more || str_contains($postsHtml, 'data-nagimanga=');
 // The table of contents again, beside the article on wide screens (viewer/log-toc.js adds the floating button on narrower ones).
@@ -222,6 +222,7 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?php if ($manga): ?><script src="<?= nl_public_asset('viewer/NagiManga.js') ?>" defer></script><?php endif; ?>
 <script src="<?= nl_public_asset('viewer/log-menu.js') ?>" defer></script>
 <script src="<?= nl_public_asset('viewer/log-loading.js') ?>" defer></script>
+<?php if (str_contains($heroHtml, 'is-slider')): ?><script src="<?= nl_public_asset('viewer/log-hero.js') ?>" defer></script><?php endif; ?>
 <?php if ($topmenuHtml !== ''): ?><script src="<?= nl_public_asset('viewer/log-topmenu.js') ?>" defer></script><?php endif; ?>
 <script src="<?= nl_public_asset('viewer/log-mail.js') ?>" defer></script>
 <?php if ($shareRows): ?><script src="<?= nl_public_asset('viewer/log-share.js') ?>" defer></script><?php endif; ?>
