@@ -215,7 +215,7 @@ A post with only pictures is shown as "画像の記録" (a picture post).
 ## Weaknesses and the scale it suits
 
 It is for small sites used by one person.
-There are no multiple authors, comments or follows.
+There are no multiple authors or follows. Comments: an anonymous comment section can be shown under posts and fixed pages (from v0.15.0; see "Comments" below).
 Search is a simple mechanism that looks for words in the stored text. It does not use a full-text search engine that absorbs spelling variants widely.
 Sites with very many posts, pictures or concentrated traffic will see longer waits for reading files and saving.
 Load tests with large amounts of data have not been done yet.

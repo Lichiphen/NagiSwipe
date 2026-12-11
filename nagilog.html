@@ -28,7 +28,7 @@
 <link rel="stylesheet" href="site/site.css?v=2a2d81db0b">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NagiSeries", "item": "https://nagiswipe.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "NagiLog", "item": "https://nagiswipe.pages.dev/nagilog.html"}]}</script>
 <script src="NagiSwipe-main.js?v=b15997938f" defer></script>
-<script src="site/site.js?v=6bc8dd3f9a" data-index="site/search.json?v=4998c1f3ba" defer></script>
+<script src="site/site.js?v=6bc8dd3f9a" data-index="site/search.json?v=8b7cd78bdd" defer></script>
 </head>
 <body class="page-nagilog has-rail">
 <div class="read-progress" aria-hidden="true"><span data-progress></span></div>
@@ -89,7 +89,7 @@
 <h2 id="メリット"><span class="ch-num" aria-hidden="true">05</span>メリット<a class="anchor" href="#メリット" aria-label="この見出しへのリンク">#</a></h2>
 <ul><li>データベースの準備や移行が不要です。投稿は1件ずつファイルで保存します。</li><li>公開LOGと、自分だけのMemoを同じ仕組みで選べます。</li><li>文章、絵、漫画を同じ投稿欄に置けます。画像はまとまりの目印を動かし、漫画はタグを貼り直すと、表示位置を変えられます。</li><li>公開後に編集してもURLは変わりません。漫画の改題や画像の差し替えでも、本文との結び付きが残ります。</li><li>NagiMangaの認証、画像変換、バックアップを使います。LOGのために別の管理者アカウントや外部サービスを増やす必要はありません。</li></ul>
 <h2 id="デメリットと向いている規模"><span class="ch-num" aria-hidden="true">06</span>デメリットと向いている規模<a class="anchor" href="#デメリットと向いている規模" aria-label="この見出しへのリンク">#</a></h2>
-<p>個人が1人で使う、小さなサイト向けです。複数の投稿者、コメント、フォローはありません。検索は、保存した本文から言葉を探す簡単な仕組みです。表記ゆれを広く吸収する全文検索エンジンは使っていません。大量の投稿や画像、アクセスが集中するサイトでは、ファイルの読み取りや保存時の待ち時間が増えます。大量データでの負荷試験は、まだ行っていません。</p>
+<p>個人が1人で使う、小さなサイト向けです。複数の投稿者とフォローはありません。コメントは、記事と固定ページの下に匿名のコメント欄を出せます（v0.15.0 以降、下の「コメント」）。検索は、保存した本文から言葉を探す簡単な仕組みです。表記ゆれを広く吸収する全文検索エンジンは使っていません。大量の投稿や画像、アクセスが集中するサイトでは、ファイルの読み取りや保存時の待ち時間が増えます。大量データでの負荷試験は、まだ行っていません。</p>
 <p>本文は、太字、URL、ハッシュタグ、画像・漫画タグ、埋め込みを使う簡単な形式です。投稿本文では自由なHTMLや、Wordのような編集機能は使えません。サイドバーにはHTML枠を追加できますが、使える要素と属性を限定しています。画像は読み直して保存するため、撮影情報などは残りません。GIFアニメはコマを保ったまま保存します。SVGも使えますが、内容を検査し、描画に使う要素と属性だけを保存します。元画像を保管したい場合は、別に残してください。</p>
 <p>同じ画像タグを使う投稿は、画像を差し替えるとすべて変わります。一部の投稿だけ変えたいときは、新しい画像として追加してください。カテゴリやハッシュタグを削除する専用画面はありません。名前変更と、各投稿から外す操作に対応します。</p>
 <div class="callout callout-caution" role="note"><p class="callout-title"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.3 3.5h7.4l5.3 5.3v7.4l-5.3 5.3H8.3L3 16.2V8.8Z"/><path d="M12 8v4.6M12 15.8v.1"/></svg><span>警告</span></p><div class="callout-body"><p>記事の削除は取り消せません。その記事だけで使っていた画像も削除するため、残しておきたい記事や画像は、先にLOGのバックアップを保存してください。</p></div></div>
