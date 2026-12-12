@@ -4,8 +4,8 @@
 
 # NagiLog (personal log)
 
-[![NagiLog v0.15.8](https://img.shields.io/badge/NagiLog-v0.15.8-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
-[![NagiManga v0.15.8](https://img.shields.io/badge/NagiManga-v0.15.8-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
+[![NagiLog v0.16.0](https://img.shields.io/badge/NagiLog-v0.16.0-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
+[![NagiManga v0.16.0](https://img.shields.io/badge/NagiManga-v0.16.0-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -105,7 +105,7 @@ It is the same installation as the manga viewer demo ([demo.html](https://notebo
 
 | Item | Details |
 | --- | --- |
-| Version | 0.15.8 (included in NagiManga v0.15.8) |
+| Version | 0.16.0 (included in NagiManga v0.16.0) |
 | Requirements | PHP 8.1 or later (GD, fileinfo, mbstring). Backups and EPUB also use ZipArchive; HTML boxes and SVG also use the DOM extension. HTTPS and a server where `.htaccess` works (Apache, LiteSpeed) are recommended |
 | Storage | No database. Each post is stored as its own file; storage and login are shared with NagiManga |
 | Audience | Public to everyone, or a private Memo (readable only when you are logged in) |
@@ -245,7 +245,7 @@ Backup and restore and importing manga EPUB also use ZipArchive.
 HTML boxes in the sidebar and importing SVG also need PHP's DOM extension.
 Use HTTPS, and let PHP write to the storage.
 
-1. Download [the release ZIP (`nagimanga-v0.15.8.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
+1. Download [the release ZIP (`nagimanga-v0.16.0.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
 2. The first time, open `/nagimanga/admin/`, paste the "setup key" written in `data/setup-key.php` (read it with FTP), and choose the administrator password. Pick **NagiLog** under "What you will mostly use" so that logging in opens the LOG and posts screen.
 3. Bookmark the admin URL that is shown. The first login shows a dialog that suggests setting up a passkey or the two-step login; set one up there if you can.
 4. Under "Common and security" in the settings, enter where it is installed as the "Public URL", such as `https://example.com/nagimanga`. Do not add `log.php`.
@@ -611,7 +611,7 @@ In the quotes after the URL, write these names apart by spaces, in any order. Ea
 
 ### Ages and anniversaries (numbers that go up by themselves)
 
-Register names and dates under Settings › LOG › Birthdays and anniversaries, and marks written in the text are replaced by the number for today each time the page is shown. An age or a "years since" in a profile needs no edit every year.
+Register names and dates under Settings › LOG › Birthdays and anniversaries, and marks written in the text are replaced by the number for today each time the page is shown. An age or a "years since" in a profile needs no edit every year (since v0.16.0).
 
 | Mark | Shows |
 | --- | --- |
@@ -1017,7 +1017,7 @@ When moving to another page takes a second or more, a loading sign appears at th
 
 ## Outfits
 
-From "設定 → LOG → 着せ替え" (Settings → LOG → Outfits), "着せ替えを開く" (open outfits) switches the public LOG's whole look. An outfit is a look laid over one of the six themes, made of CSS and pictures only, with no PHP or JavaScript.
+From "設定 → LOG → 着せ替え" (Settings → LOG → Outfits), "着せ替えを開く" (open outfits) switches the public LOG's whole look. An outfit is a look laid over one of the six themes, made of CSS and pictures only, with no PHP or JavaScript (since v0.16.0).
 
 ### Using outfits
 
@@ -1241,54 +1241,54 @@ The list of this version:
 | `.log-button-gray` | The gray button (gray) | Post pages, Fixed pages | `.log-button-gray { --button: #57606a; }` | v0.14.2 |
 | `.log-comments` | The comment block under a post or fixed page (heading, list and form) | Post pages, Fixed pages | `.log-comments { border-radius: 0; }` | v0.15.0 |
 | `.log-comment` | One comment (icon, ID, time, stamp and text) | Post pages, Fixed pages | `.log-comment { padding: 12px 0; }` | v0.15.0 |
-| `.log-hero` | The header image on the top page (its first page only) | Post lists, Fixed pages | `.log-hero { max-width: 1320px; }` | Next version |
-| `.log-hero-short` | .log-hero with the height set to low | Post lists, Fixed pages | `.log-hero-short { --log-hero-height: 200px; }` | Next version |
-| `.log-hero-tall` | .log-hero with the height set to tall | Post lists, Fixed pages | `.log-hero-tall { --log-hero-height: 70vh; }` | Next version |
-| `.log-hero-slide` | One slide of the header image (the rounded, shadowed box) | Post lists, Fixed pages | `.log-hero-slide { border: 1px solid var(--log-accent); }` | Next version |
-| `.log-hero-link` | The link around the picture and the text (a div when there is no link) | Post lists, Fixed pages | `a.log-hero-link:hover { filter: brightness(1.05); }` | Next version |
-| `.log-hero-img` | The header image’s img | Post lists, Fixed pages | `.log-hero-img { object-position: center top; }` | Next version |
-| `.log-hero-caption` | The band over the picture with the title and the short text | Post lists, Fixed pages | `.log-hero-caption { text-align: right; }` | Next version |
-| `.log-hero-title` | The header image’s title | Post lists, Fixed pages | `.log-hero-title { letter-spacing: .1em; }` | Next version |
-| `.log-hero-text` | The header image’s short text | Post lists, Fixed pages | `.log-hero-text { font-style: italic; }` | Next version |
-| `.log-has-hero` | The body of a page that shows the header image | Post lists, Fixed pages | `.log-has-hero .log-site-header { padding-bottom: 12px; }` | Next version |
-| `.log-hero-track` | The row of slides that scrolls sideways (two or more slides) | Post lists, Fixed pages | `.log-hero-track { border-radius: 0; }` | Next version |
-| `.log-hero-controls` | The band with the slider’s buttons and dots (under the picture on phones) | Post lists, Fixed pages | `.log-hero-controls { background: #0008; }` | Next version |
-| `.log-hero-pause` | The button that pauses and resumes the automatic advance | Post lists, Fixed pages | `.log-hero-pause { color: var(--log-accent); }` | Next version |
-| `.log-hero-dots` | The row of dots | Post lists, Fixed pages | `.log-hero-dots { gap: 10px; }` | Next version |
-| `.log-hero-dot` | A dot button (the current slide has aria-current="true") | Post lists, Fixed pages | `.log-hero-dot[aria-current="true"]::before { background: var(--log-accent); }` | Next version |
-| `.log-hero-button` | The button on a slide (when it links somewhere and has button text) | Post lists, Fixed pages | `.log-hero-button { border-radius: 4px; }` | Next version |
-| `html[data-log-outfit]` | The outfit in use; the value is its slug (to write CSS for one outfit, in the additional CSS for example) | All pages | `html[data-log-outfit="neon-galaxy"] .log-post { border-radius: 0; }` | Next version |
-| `.log-view-top` | Page kind: The top's first page (the fixed page when the top is one) | All pages | `.log-view-top .log-site-header { padding-block: 12px; }` | Next version |
-| `.log-view-list` | Page kind: Post lists (page 2 and after, categories, tags, search, the blog) | All pages | `.log-view-list .log-site-header { padding-block: 12px; }` | Next version |
-| `.log-view-post` | Page kind: A post page | All pages | `.log-view-post .log-site-header { padding-block: 12px; }` | Next version |
-| `.log-view-page` | Page kind: A fixed page (other than one used as the top) | All pages | `.log-view-page .log-site-header { padding-block: 12px; }` | Next version |
-| `.log-slot` | A slot (printed only when it has parts; an empty one prints nothing) | Post lists, Post pages, Fixed pages | `.log-slot { gap: 20px; }` | Next version |
-| `.log-slot-post-top` | The slot under the title of a post | Post pages, Fixed pages | `.log-slot-post-top { margin-bottom: 28px; }` | Next version |
-| `.log-slot-post-bottom` | The slot under a post (before the comments) | Post pages, Fixed pages | `.log-slot-post-bottom > * { border-width: 2px; }` | Next version |
-| `.log-slot-sidebar-top` | The slot at the top of the sidebar | Post lists, Post pages, Fixed pages | `.log-slot-sidebar-top { margin-bottom: 24px; }` | Next version |
-| `.log-slot-footer-top` | The slot above the footer | Post lists, Post pages, Fixed pages | `.log-slot-footer-top { max-width: 1320px; }` | Next version |
-| `.log-slot-heading` | The heading of an ad or note part | Post lists, Post pages, Fixed pages | `.log-slot-heading { color: var(--log-accent); }` | Next version |
-| `.log-author-box` | The who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-box { border-color: var(--log-accent); }` | Next version |
-| `.log-author-heading` | The heading of the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-heading { font-size: .9rem; }` | Next version |
-| `.log-author-avatar` | The icon in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-site .log-author-avatar { width: 96px; height: 96px; }` | Next version |
-| `.log-author-name` | The name in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-name { font-size: 1.2rem; }` | Next version |
-| `.log-author-bio` | The introduction in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-bio { color: var(--log-muted); }` | Next version |
-| `.log-author-links` | The links in the who-wrote-this part (those of the profile and links block) | Post lists, Post pages, Fixed pages | `.log-author-links { gap: 12px; }` | Next version |
-| `.log-slot-ad` | The ad part (a picture with a link) | Post lists, Post pages, Fixed pages | `.log-slot-ad img { border-radius: 0; }` | Next version |
-| `.log-slot-ad-label` | The ad mark of the ad part | Post lists, Post pages, Fixed pages | `.log-slot-ad-label { float: right; }` | Next version |
-| `.log-slot-text` | The note part (Markdown) | Post lists, Post pages, Fixed pages | `.log-slot-text { font-size: .9rem; }` | Next version |
-| `.log-bg` | A layer for background decoration (empty, z-index -1, behind the page). Layers: this -1, the page, MENU 30, its backdrop 40, the drawer 50, enlarged diagrams and embeds 220-230, the loading cover 1000 | Post lists, Post pages, Fixed pages | `.log-bg { background: radial-gradient(circle at 20% 10%, #4f46e555, transparent 40%); }` | Next version |
-| `html[data-log-capture]` | Set by a screenshot tool: posts out of view are drawn too | Post lists, Post pages, Fixed pages | `html[data-log-capture] .log-bg { display: none; }` | Next version |
-| `.log-sidebar-block--profile` | The sidebar block for profile and links | Post lists, Post pages, Fixed pages | `.log-sidebar-block--profile { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--search` | The sidebar block for search | Post lists, Post pages, Fixed pages | `.log-sidebar-block--search { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--login` | The sidebar block for login and admin link | Post lists, Post pages, Fixed pages | `.log-sidebar-block--login { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--calendar` | The sidebar block for calendar | Post lists, Post pages, Fixed pages | `.log-sidebar-block--calendar { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--latest` | The sidebar block for latest posts | Post lists, Post pages, Fixed pages | `.log-sidebar-block--latest { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--categories` | The sidebar block for categories | Post lists, Post pages, Fixed pages | `.log-sidebar-block--categories { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--hashtags` | The sidebar block for hashtags | Post lists, Post pages, Fixed pages | `.log-sidebar-block--hashtags { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--updated` | The sidebar block for last updated | Post lists, Post pages, Fixed pages | `.log-sidebar-block--updated { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--all` | The sidebar block for all posts | Post lists, Post pages, Fixed pages | `.log-sidebar-block--all { margin-top: 8px; }` | Next version |
-| `.log-sidebar-block--custom` | The sidebar block for an HTML block | Post lists, Post pages, Fixed pages | `.log-sidebar-block--custom { margin-top: 8px; }` | Next version |
+| `.log-hero` | The header image on the top page (its first page only) | Post lists, Fixed pages | `.log-hero { max-width: 1320px; }` | v0.16.0 |
+| `.log-hero-short` | .log-hero with the height set to low | Post lists, Fixed pages | `.log-hero-short { --log-hero-height: 200px; }` | v0.16.0 |
+| `.log-hero-tall` | .log-hero with the height set to tall | Post lists, Fixed pages | `.log-hero-tall { --log-hero-height: 70vh; }` | v0.16.0 |
+| `.log-hero-slide` | One slide of the header image (the rounded, shadowed box) | Post lists, Fixed pages | `.log-hero-slide { border: 1px solid var(--log-accent); }` | v0.16.0 |
+| `.log-hero-link` | The link around the picture and the text (a div when there is no link) | Post lists, Fixed pages | `a.log-hero-link:hover { filter: brightness(1.05); }` | v0.16.0 |
+| `.log-hero-img` | The header image’s img | Post lists, Fixed pages | `.log-hero-img { object-position: center top; }` | v0.16.0 |
+| `.log-hero-caption` | The band over the picture with the title and the short text | Post lists, Fixed pages | `.log-hero-caption { text-align: right; }` | v0.16.0 |
+| `.log-hero-title` | The header image’s title | Post lists, Fixed pages | `.log-hero-title { letter-spacing: .1em; }` | v0.16.0 |
+| `.log-hero-text` | The header image’s short text | Post lists, Fixed pages | `.log-hero-text { font-style: italic; }` | v0.16.0 |
+| `.log-has-hero` | The body of a page that shows the header image | Post lists, Fixed pages | `.log-has-hero .log-site-header { padding-bottom: 12px; }` | v0.16.0 |
+| `.log-hero-track` | The row of slides that scrolls sideways (two or more slides) | Post lists, Fixed pages | `.log-hero-track { border-radius: 0; }` | v0.16.0 |
+| `.log-hero-controls` | The band with the slider’s buttons and dots (under the picture on phones) | Post lists, Fixed pages | `.log-hero-controls { background: #0008; }` | v0.16.0 |
+| `.log-hero-pause` | The button that pauses and resumes the automatic advance | Post lists, Fixed pages | `.log-hero-pause { color: var(--log-accent); }` | v0.16.0 |
+| `.log-hero-dots` | The row of dots | Post lists, Fixed pages | `.log-hero-dots { gap: 10px; }` | v0.16.0 |
+| `.log-hero-dot` | A dot button (the current slide has aria-current="true") | Post lists, Fixed pages | `.log-hero-dot[aria-current="true"]::before { background: var(--log-accent); }` | v0.16.0 |
+| `.log-hero-button` | The button on a slide (when it links somewhere and has button text) | Post lists, Fixed pages | `.log-hero-button { border-radius: 4px; }` | v0.16.0 |
+| `html[data-log-outfit]` | The outfit in use; the value is its slug (to write CSS for one outfit, in the additional CSS for example) | All pages | `html[data-log-outfit="neon-galaxy"] .log-post { border-radius: 0; }` | v0.16.0 |
+| `.log-view-top` | Page kind: The top's first page (the fixed page when the top is one) | All pages | `.log-view-top .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-view-list` | Page kind: Post lists (page 2 and after, categories, tags, search, the blog) | All pages | `.log-view-list .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-view-post` | Page kind: A post page | All pages | `.log-view-post .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-view-page` | Page kind: A fixed page (other than one used as the top) | All pages | `.log-view-page .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-slot` | A slot (printed only when it has parts; an empty one prints nothing) | Post lists, Post pages, Fixed pages | `.log-slot { gap: 20px; }` | v0.16.0 |
+| `.log-slot-post-top` | The slot under the title of a post | Post pages, Fixed pages | `.log-slot-post-top { margin-bottom: 28px; }` | v0.16.0 |
+| `.log-slot-post-bottom` | The slot under a post (before the comments) | Post pages, Fixed pages | `.log-slot-post-bottom > * { border-width: 2px; }` | v0.16.0 |
+| `.log-slot-sidebar-top` | The slot at the top of the sidebar | Post lists, Post pages, Fixed pages | `.log-slot-sidebar-top { margin-bottom: 24px; }` | v0.16.0 |
+| `.log-slot-footer-top` | The slot above the footer | Post lists, Post pages, Fixed pages | `.log-slot-footer-top { max-width: 1320px; }` | v0.16.0 |
+| `.log-slot-heading` | The heading of an ad or note part | Post lists, Post pages, Fixed pages | `.log-slot-heading { color: var(--log-accent); }` | v0.16.0 |
+| `.log-author-box` | The who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-box { border-color: var(--log-accent); }` | v0.16.0 |
+| `.log-author-heading` | The heading of the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-heading { font-size: .9rem; }` | v0.16.0 |
+| `.log-author-avatar` | The icon in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-site .log-author-avatar { width: 96px; height: 96px; }` | v0.16.0 |
+| `.log-author-name` | The name in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-name { font-size: 1.2rem; }` | v0.16.0 |
+| `.log-author-bio` | The introduction in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-bio { color: var(--log-muted); }` | v0.16.0 |
+| `.log-author-links` | The links in the who-wrote-this part (those of the profile and links block) | Post lists, Post pages, Fixed pages | `.log-author-links { gap: 12px; }` | v0.16.0 |
+| `.log-slot-ad` | The ad part (a picture with a link) | Post lists, Post pages, Fixed pages | `.log-slot-ad img { border-radius: 0; }` | v0.16.0 |
+| `.log-slot-ad-label` | The ad mark of the ad part | Post lists, Post pages, Fixed pages | `.log-slot-ad-label { float: right; }` | v0.16.0 |
+| `.log-slot-text` | The note part (Markdown) | Post lists, Post pages, Fixed pages | `.log-slot-text { font-size: .9rem; }` | v0.16.0 |
+| `.log-bg` | A layer for background decoration (empty, z-index -1, behind the page). Layers: this -1, the page, MENU 30, its backdrop 40, the drawer 50, enlarged diagrams and embeds 220-230, the loading cover 1000 | Post lists, Post pages, Fixed pages | `.log-bg { background: radial-gradient(circle at 20% 10%, #4f46e555, transparent 40%); }` | v0.16.0 |
+| `html[data-log-capture]` | Set by a screenshot tool: posts out of view are drawn too | Post lists, Post pages, Fixed pages | `html[data-log-capture] .log-bg { display: none; }` | v0.16.0 |
+| `.log-sidebar-block--profile` | The sidebar block for profile and links | Post lists, Post pages, Fixed pages | `.log-sidebar-block--profile { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--search` | The sidebar block for search | Post lists, Post pages, Fixed pages | `.log-sidebar-block--search { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--login` | The sidebar block for login and admin link | Post lists, Post pages, Fixed pages | `.log-sidebar-block--login { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--calendar` | The sidebar block for calendar | Post lists, Post pages, Fixed pages | `.log-sidebar-block--calendar { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--latest` | The sidebar block for latest posts | Post lists, Post pages, Fixed pages | `.log-sidebar-block--latest { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--categories` | The sidebar block for categories | Post lists, Post pages, Fixed pages | `.log-sidebar-block--categories { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--hashtags` | The sidebar block for hashtags | Post lists, Post pages, Fixed pages | `.log-sidebar-block--hashtags { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--updated` | The sidebar block for last updated | Post lists, Post pages, Fixed pages | `.log-sidebar-block--updated { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--all` | The sidebar block for all posts | Post lists, Post pages, Fixed pages | `.log-sidebar-block--all { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--custom` | The sidebar block for an HTML block | Post lists, Post pages, Fixed pages | `.log-sidebar-block--custom { margin-top: 8px; }` | v0.16.0 |
 
 **CSS variables**
 
@@ -1305,11 +1305,11 @@ The list of this version:
 | `--log-radius` | The corner radius | All pages | `:root { --log-radius: 6px; }` | Initial list |
 | `--log-shadow` | The shadow of posts and boxes | All pages | `:root { --log-shadow: none; }` | Initial list |
 | `--log-text` | The text color | All pages | `:root { --log-text: #222; }` | Initial list |
-| `--log-hero-height` | The header image’s height | Post lists, Fixed pages | `.log-hero { --log-hero-height: 480px; }` | Next version |
-| `--log-hero-radius` | The header image’s corner radius | Post lists, Fixed pages | `.log-hero { --log-hero-radius: 0; }` | Next version |
-| `--log-hero-scrim` | The dark layer under the title (a background value) | Post lists, Fixed pages | `.log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }` | Next version |
-| `--log-hero-ink` | The colour of the title and the short text | Post lists, Fixed pages | `.log-hero { --log-hero-ink: #fff8e7; }` | Next version |
-| `--log-hero-gap` | The space under the header image | Post lists, Fixed pages | `.log-hero { --log-hero-gap: 40px; }` | Next version |
+| `--log-hero-height` | The header image’s height | Post lists, Fixed pages | `.log-hero { --log-hero-height: 480px; }` | v0.16.0 |
+| `--log-hero-radius` | The header image’s corner radius | Post lists, Fixed pages | `.log-hero { --log-hero-radius: 0; }` | v0.16.0 |
+| `--log-hero-scrim` | The dark layer under the title (a background value) | Post lists, Fixed pages | `.log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }` | v0.16.0 |
+| `--log-hero-ink` | The colour of the title and the short text | Post lists, Fixed pages | `.log-hero { --log-hero-ink: #fff8e7; }` | v0.16.0 |
+| `--log-hero-gap` | The space under the header image | Post lists, Fixed pages | `.log-hero { --log-hero-gap: 40px; }` | v0.16.0 |
 
 <!-- css-catalog:end -->
 
@@ -1321,7 +1321,7 @@ GitLab CI and GitHub Actions run the same check. Before a release, replace `"nex
 
 ## Slots and parts
 
-Under Settings › LOG › Slots and parts, ready-made parts go in fixed places (slots). No PHP or HTML is needed.
+Under Settings › LOG › Slots and parts, ready-made parts go in fixed places (slots). No PHP or HTML is needed (since v0.16.0).
 
 | Slot | Pages |
 | --- | --- |
@@ -1605,7 +1605,7 @@ Turning off "紹介文をサイト名の下に表示する" (show the introducti
 
 ## Header image on the top page
 
-Choose a picture in "設定 → LOG → トップのヘッダー画像" (Settings → LOG → Header image on the top page) and turn on "ヘッダー画像を出す" (show the header image) to show a large picture under the site name on the first page of the top. Two or more pictures make a slider (up to 8). It sits outside the posts and the sidebar, so it stays right under the site name on computers and phones, even when an outfit or the additional CSS changes the layout.
+Choose a picture in "設定 → LOG → トップのヘッダー画像" (Settings → LOG → Header image on the top page) and turn on "ヘッダー画像を出す" (show the header image) to show a large picture under the site name on the first page of the top. Two or more pictures make a slider (up to 8; since v0.16.0). It sits outside the posts and the sidebar, so it stays right under the site name on computers and phones, even when an outfit or the additional CSS changes the layout.
 
 With 「スライドの元」 (slides from) set to pinned posts, each pinned post in order becomes a slide of its first picture, title and date, opening the post when pressed (up to 8). Locked posts, posts or pictures with a content warning, and posts without a picture are left out; the posts stay in the list below. The chosen pictures are kept, so you can switch back at any time.
 
@@ -2153,6 +2153,18 @@ On 13 November 2026, v0.15.0 (comments under posts and fixed pages) checked the 
 | Comments (`dev/log_comment_test.py`) | 83 checks passed: stamps and texts shown, waiting for approval, names and marks, nested replies, owner replies, the write ticket (none, under 2 seconds, old), the hidden field, no addresses (full-width or broken up with hidden characters), the sum (none, wrong, not a number, full-width digits), the per-minute, per-day, waiting and stamp limits, locked posts, deletion and backups |
 | Admin menu (`dev/nav_fab_browser_test.py`) | 220 checks passed in Chromium and WebKit (iPhone 13): the comment count badge and the order of the items, with nothing spilling sideways at PC and phone widths |
 | Existing tests | All 28 test files passed (including 4395 translation checks, LOG 223 and security 206) |
+
+On 13 December 2026, v0.16.0 (outfits, the header image on the top page, slots and parts, ages and anniversaries, and the plugin safety net) checked the following.
+
+| Check | Result |
+| --- | --- |
+| Outfits (`dev/log_outfit_test.py`) | 93 checks passed: ZIP import and export, refusing PHP, JavaScript and outside URLs, switching, the preview (owner only, as readers see it, never cached), reading and writing the colour block, matching renamed and removed names, and restoring from a backup (in steps, with an overwrite check and rollback on failure) |
+| Header image (`dev/log_hero_test.py`, `dev/log_hero_browser_test.py`) | 64 and 23 checks passed: shown on the first page only, slider controls, slides from pinned posts (leaving out locked, content-warned and picture-less posts), and the display in Chromium and WebKit (iPhone 13) |
+| Slots and parts (`dev/log_slots_test.py`) | 39 checks passed: the four places and three parts, nothing drawn for places that are off, ad pictures protected from deletion and cleaned up after a failed save |
+| Ages and anniversaries (`dev/log_dates_test.py`) | 37 checks passed: ages, years and days, 29 February, future dates, no replacing in titles and code, and clearing the cache when the day changes |
+| Plugins (`dev/log_plugins_test.py`) | 31 checks passed: stopping on an exception, a parse error or a fatal error, not caching a page made while a plugin failed, and `plugins/safe-mode.txt` |
+| Unchanged look | Before and after weakening the core CSS with `:where()`, computed styles for 7 pages × 6 themes × computer and phone, plus hover and focus styles of links, buttons and fields, were compared: 0 differences |
+| Existing tests | All 35 test files passed (including 5155 translation checks, LOG 226 and security 206) |
 
 ## Sources and writing
 

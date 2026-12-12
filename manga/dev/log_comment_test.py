@@ -125,7 +125,7 @@ def run(site, other_site, c, csrf, other, ot):
     check('同じ回線から1分に4件を超えると busy', json.loads(send(pid, '❤️').text).get('error') == 'busy')
     calm()
     top = pub.get('/').text
-    check('ミニブログの一覧で、Shareの横にコメントのボタンと表示中の件数', 'class="log-share-btn log-comment-link" href="./?id=' + pid + '#comments" data-comments-for="' + pid + '"' in top and re.search(r'data-comments-for="' + pid + r'"[^>]*>.*?<span>3</span>', top) and 'data-comments-for="' + old + '"' not in top and '.log-share-open' in top.split('</head>', 1)[0])
+    check('ミニブログの一覧で、Shareの横にコメントのボタンと表示中の件数', 'class="log-share-btn log-comment-link" href="./?id=' + pid + '#comments" data-comments-for="' + pid + '"' in top and re.search(r'data-comments-for="' + pid + r'"[^>]*>.*?<span>3</span>', top) and 'data-comments-for="' + old + '"' not in top and '.log-share-btn' in top.split('</head>', 1)[0])
     nav = c.get('/admin/index.php?p=log').text
     check('管理メニューにベルと件数', 'p=log_comments' in nav and 'nm-menu-count' in nav and 'nav-fab-count' in nav)
     check('投稿一覧に件数と承認待ちのバッジ', 'log-list-comments is-waiting' in nav)

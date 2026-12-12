@@ -1115,7 +1115,7 @@
         "page"
       ],
       "example": ".log-hero { max-width: 1320px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-short",
@@ -1128,7 +1128,7 @@
         "page"
       ],
       "example": ".log-hero-short { --log-hero-height: 200px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-tall",
@@ -1141,7 +1141,7 @@
         "page"
       ],
       "example": ".log-hero-tall { --log-hero-height: 70vh; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-slide",
@@ -1154,7 +1154,7 @@
         "page"
       ],
       "example": ".log-hero-slide { border: 1px solid var(--log-accent); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-link",
@@ -1167,7 +1167,7 @@
         "page"
       ],
       "example": "a.log-hero-link:hover { filter: brightness(1.05); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-img",
@@ -1180,7 +1180,7 @@
         "page"
       ],
       "example": ".log-hero-img { object-position: center top; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-caption",
@@ -1193,7 +1193,7 @@
         "page"
       ],
       "example": ".log-hero-caption { text-align: right; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-title",
@@ -1206,7 +1206,7 @@
         "page"
       ],
       "example": ".log-hero-title { letter-spacing: .1em; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-text",
@@ -1219,7 +1219,7 @@
         "page"
       ],
       "example": ".log-hero-text { font-style: italic; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-has-hero",
@@ -1232,7 +1232,7 @@
         "page"
       ],
       "example": ".log-has-hero .log-site-header { padding-bottom: 12px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-track",
@@ -1245,7 +1245,7 @@
         "page"
       ],
       "example": ".log-hero-track { border-radius: 0; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-controls",
@@ -1258,7 +1258,7 @@
         "page"
       ],
       "example": ".log-hero-controls { background: #0008; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-pause",
@@ -1271,7 +1271,7 @@
         "page"
       ],
       "example": ".log-hero-pause { color: var(--log-accent); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-dots",
@@ -1284,7 +1284,7 @@
         "page"
       ],
       "example": ".log-hero-dots { gap: 10px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-dot",
@@ -1297,7 +1297,7 @@
         "page"
       ],
       "example": ".log-hero-dot[aria-current=\"true\"]::before { background: var(--log-accent); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-hero-button",
@@ -1310,7 +1310,7 @@
         "page"
       ],
       "example": ".log-hero-button { border-radius: 4px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": "html[data-log-outfit]",
@@ -1322,7 +1322,7 @@
         "all"
       ],
       "example": "html[data-log-outfit=\"neon-galaxy\"] .log-post { border-radius: 0; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-view-top",
@@ -1334,7 +1334,7 @@
         "all"
       ],
       "example": ".log-view-top .log-site-header { padding-block: 12px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-view-list",
@@ -1346,7 +1346,7 @@
         "all"
       ],
       "example": ".log-view-list .log-site-header { padding-block: 12px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-view-post",
@@ -1358,7 +1358,7 @@
         "all"
       ],
       "example": ".log-view-post .log-site-header { padding-block: 12px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-view-page",
@@ -1370,7 +1370,7 @@
         "all"
       ],
       "example": ".log-view-page .log-site-header { padding-block: 12px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot",
@@ -1384,7 +1384,7 @@
         "page"
       ],
       "example": ".log-slot { gap: 20px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-post-top",
@@ -1397,7 +1397,7 @@
         "page"
       ],
       "example": ".log-slot-post-top { margin-bottom: 28px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-post-bottom",
@@ -1410,7 +1410,7 @@
         "page"
       ],
       "example": ".log-slot-post-bottom > * { border-width: 2px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-sidebar-top",
@@ -1424,7 +1424,7 @@
         "page"
       ],
       "example": ".log-slot-sidebar-top { margin-bottom: 24px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-footer-top",
@@ -1438,7 +1438,7 @@
         "page"
       ],
       "example": ".log-slot-footer-top { max-width: 1320px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-heading",
@@ -1452,7 +1452,7 @@
         "page"
       ],
       "example": ".log-slot-heading { color: var(--log-accent); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-author-box",
@@ -1466,7 +1466,7 @@
         "page"
       ],
       "example": ".log-author-box { border-color: var(--log-accent); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-author-heading",
@@ -1480,7 +1480,7 @@
         "page"
       ],
       "example": ".log-author-heading { font-size: .9rem; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-author-avatar",
@@ -1494,7 +1494,7 @@
         "page"
       ],
       "example": ".log-site .log-author-avatar { width: 96px; height: 96px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-author-name",
@@ -1508,7 +1508,7 @@
         "page"
       ],
       "example": ".log-author-name { font-size: 1.2rem; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-author-bio",
@@ -1522,7 +1522,7 @@
         "page"
       ],
       "example": ".log-author-bio { color: var(--log-muted); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-author-links",
@@ -1536,7 +1536,7 @@
         "page"
       ],
       "example": ".log-author-links { gap: 12px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-ad",
@@ -1550,7 +1550,7 @@
         "page"
       ],
       "example": ".log-slot-ad img { border-radius: 0; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-ad-label",
@@ -1564,7 +1564,7 @@
         "page"
       ],
       "example": ".log-slot-ad-label { float: right; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-slot-text",
@@ -1578,7 +1578,7 @@
         "page"
       ],
       "example": ".log-slot-text { font-size: .9rem; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-bg",
@@ -1592,7 +1592,7 @@
         "page"
       ],
       "example": ".log-bg { background: radial-gradient(circle at 20% 10%, #4f46e555, transparent 40%); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": "html[data-log-capture]",
@@ -1606,7 +1606,7 @@
         "page"
       ],
       "example": "html[data-log-capture] .log-bg { display: none; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--profile",
@@ -1620,7 +1620,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--profile { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--search",
@@ -1634,7 +1634,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--search { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--login",
@@ -1648,7 +1648,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--login { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--calendar",
@@ -1662,7 +1662,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--calendar { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--latest",
@@ -1676,7 +1676,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--latest { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--categories",
@@ -1690,7 +1690,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--categories { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--hashtags",
@@ -1704,7 +1704,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--hashtags { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--updated",
@@ -1718,7 +1718,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--updated { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--all",
@@ -1732,7 +1732,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--all { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": ".log-sidebar-block--custom",
@@ -1746,7 +1746,7 @@
         "page"
       ],
       "example": ".log-sidebar-block--custom { margin-top: 8px; }",
-      "since": "next"
+      "since": "0.16.0"
     }
   ],
   "variables": [
@@ -1893,7 +1893,7 @@
         "page"
       ],
       "example": ".log-hero { --log-hero-height: 480px; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": "--log-hero-radius",
@@ -1906,7 +1906,7 @@
         "page"
       ],
       "example": ".log-hero { --log-hero-radius: 0; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": "--log-hero-scrim",
@@ -1919,7 +1919,7 @@
         "page"
       ],
       "example": ".log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": "--log-hero-ink",
@@ -1932,7 +1932,7 @@
         "page"
       ],
       "example": ".log-hero { --log-hero-ink: #fff8e7; }",
-      "since": "next"
+      "since": "0.16.0"
     },
     {
       "name": "--log-hero-gap",
@@ -1945,7 +1945,7 @@
         "page"
       ],
       "example": ".log-hero { --log-hero-gap: 40px; }",
-      "since": "next"
+      "since": "0.16.0"
     }
   ],
   "state": [
@@ -2450,7 +2450,7 @@
       ]
     },
     {
-      "version": "next",
+      "version": "0.16.0",
       "added": [
         ".log-hero",
         ".log-hero-short",

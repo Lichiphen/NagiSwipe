@@ -4,8 +4,8 @@
 
 # NagiLog（個人用LOG）
 
-[![NagiLog v0.15.8](https://img.shields.io/badge/NagiLog-v0.15.8-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
-[![NagiManga v0.15.8](https://img.shields.io/badge/NagiManga-v0.15.8-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
+[![NagiLog v0.16.0](https://img.shields.io/badge/NagiLog-v0.16.0-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
+[![NagiManga v0.16.0](https://img.shields.io/badge/NagiManga-v0.16.0-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -103,7 +103,7 @@ NagiLogは、NagiManga v0.4.0から配布ZIPに含めています。
 
 | 項目 | 内容 |
 | --- | --- |
-| 版 | 0.15.8（NagiManga v0.15.8に同梱） |
+| 版 | 0.16.0（NagiManga v0.16.0に同梱） |
 | 動作環境 | PHP 8.1以上（GD・fileinfo・mbstring）。バックアップとEPUBにはZipArchive、HTML枠とSVGにはDOM拡張も使います。HTTPSと、`.htaccess` が効くサーバー（Apache・LiteSpeed）をおすすめします |
 | 保存 | データベースを使いません。投稿は1件ずつファイルで保存し、NagiMangaと保存先・ログインを共用します |
 | 公開範囲 | 全体公開か、自分専用のMemo（ログインしたときだけ読める）を選べます |
@@ -242,7 +242,7 @@ SVGも使えますが、内容を検査し、描画に使う要素と属性だ�
 サイドバーのHTML枠とSVGの取り込みには、PHPのDOM拡張も必要です。
 HTTPSで使い、保存先にPHPから書き込める権限を付けてください。
 
-1. [配布ZIP（`nagimanga-v0.15.8.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
+1. [配布ZIP（`nagimanga-v0.16.0.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
 2. 初回は `/nagimanga/admin/` を開き、FTP で `data/setup-key.php` に書いてある「セットアップの鍵」を貼り付けて、管理者パスワードを決めます。「おもに使うもの」は **NagiLog** を選ぶと、ログインしたときに LOG・投稿の画面が開きます。
 3. 表示された管理用URLをブックマークします。初めてログインすると、パスキーか二段階認証の設定をすすめるダイアログが出ます。できるだけ、ここで設定してください。
 4. 設定の「共通・安全」にある「公開URL」に、`https://example.com/nagimanga` のように設置先を入力します。`log.php` は付けません。
@@ -608,7 +608,7 @@ URLの後ろの引用符の中に、次の名前を空白で区切って、好�
 
 ### 年齢と記念日（自動で増える数）
 
-「設定 › LOG › 誕生日・記念日」に名前と日付を登録しておくと、本文に書いた目印が、表示のたびに今日の数に置き換わります。プロフィールの「〇歳」や「〇周年」を、毎年書き直さずに済みます。
+「設定 › LOG › 誕生日・記念日」に名前と日付を登録しておくと、本文に書いた目印が、表示のたびに今日の数に置き換わります。プロフィールの「〇歳」や「〇周年」を、毎年書き直さずに済みます（v0.16.0 以降）。
 
 | 書き方 | 表示 |
 | --- | --- |
@@ -1014,7 +1014,7 @@ FTPでプログラムを上書きした場合も、プログラムのファイ�
 
 ## 着せ替え
 
-「設定 → LOG → 着せ替え」の「着せ替えを開く」から、公開LOGの見た目をまとめて切り替えられます。着せ替えは、6つのテーマの上に重ねる見た目の包みです。CSSと画像だけでできていて、PHPやJavaScriptは入りません。
+「設定 → LOG → 着せ替え」の「着せ替えを開く」から、公開LOGの見た目をまとめて切り替えられます。着せ替えは、6つのテーマの上に重ねる見た目の包みです。CSSと画像だけでできていて、PHPやJavaScriptは入りません（v0.16.0 以降）。
 
 ### 使い方
 
@@ -1238,54 +1238,54 @@ LOG用のバックアップZIPには、追加CSSと適用のオン・オフを�
 | `.log-button-gray` | 灰色のボタン（gray） | 記事のページ・固定ページ | `.log-button-gray { --button: #57606a; }` | v0.14.2 |
 | `.log-comments` | 記事・固定ページの下のコメント欄（見出し・一覧・書き込み欄） | 記事のページ・固定ページ | `.log-comments { border-radius: 0; }` | v0.15.0 |
 | `.log-comment` | コメント1件（アイコン・ID・日時・スタンプ・文章） | 記事のページ・固定ページ | `.log-comment { padding: 12px 0; }` | v0.15.0 |
-| `.log-hero` | トップのヘッダー画像の枠（トップの1ページ目だけ） | 投稿一覧・固定ページ | `.log-hero { max-width: 1320px; }` | 次のバージョン |
-| `.log-hero-short` | ヘッダー画像の高さ「低め」 | 投稿一覧・固定ページ | `.log-hero-short { --log-hero-height: 200px; }` | 次のバージョン |
-| `.log-hero-tall` | ヘッダー画像の高さ「高め」 | 投稿一覧・固定ページ | `.log-hero-tall { --log-hero-height: 70vh; }` | 次のバージョン |
-| `.log-hero-slide` | ヘッダー画像の1枚（角丸と影の付く箱） | 投稿一覧・固定ページ | `.log-hero-slide { border: 1px solid var(--log-accent); }` | 次のバージョン |
-| `.log-hero-link` | 画像と文字を包むリンク（リンク先がないときは div） | 投稿一覧・固定ページ | `a.log-hero-link:hover { filter: brightness(1.05); }` | 次のバージョン |
-| `.log-hero-img` | ヘッダー画像の img | 投稿一覧・固定ページ | `.log-hero-img { object-position: center top; }` | 次のバージョン |
-| `.log-hero-caption` | 見出しと短い文を重ねる帯 | 投稿一覧・固定ページ | `.log-hero-caption { text-align: right; }` | 次のバージョン |
-| `.log-hero-title` | ヘッダー画像の見出し | 投稿一覧・固定ページ | `.log-hero-title { letter-spacing: .1em; }` | 次のバージョン |
-| `.log-hero-text` | ヘッダー画像の短い文 | 投稿一覧・固定ページ | `.log-hero-text { font-style: italic; }` | 次のバージョン |
-| `.log-has-hero` | ヘッダー画像を出しているページの body | 投稿一覧・固定ページ | `.log-has-hero .log-site-header { padding-bottom: 12px; }` | 次のバージョン |
-| `.log-hero-track` | スライダーの横に流れる箱（2枚以上のとき） | 投稿一覧・固定ページ | `.log-hero-track { border-radius: 0; }` | 次のバージョン |
-| `.log-hero-controls` | スライダーのボタンと点の目印の帯（スマホでは画像の下） | 投稿一覧・固定ページ | `.log-hero-controls { background: #0008; }` | 次のバージョン |
-| `.log-hero-pause` | 自動送りの一時停止・再開ボタン | 投稿一覧・固定ページ | `.log-hero-pause { color: var(--log-accent); }` | 次のバージョン |
-| `.log-hero-dots` | 点の目印の並び | 投稿一覧・固定ページ | `.log-hero-dots { gap: 10px; }` | 次のバージョン |
-| `.log-hero-dot` | 点の目印のボタン（今のスライドは aria-current="true"） | 投稿一覧・固定ページ | `.log-hero-dot[aria-current="true"]::before { background: var(--log-accent); }` | 次のバージョン |
-| `.log-hero-button` | スライドの上のボタン（「リンク先へ移動」でボタンの文字を入れたとき） | 投稿一覧・固定ページ | `.log-hero-button { border-radius: 4px; }` | 次のバージョン |
-| `html[data-log-outfit]` | 使っている着せ替え。値は着せ替えのslug（着せ替えのCSSの中や追加CSSで、着せ替えごとに書き分けるとき） | すべてのページ | `html[data-log-outfit="neon-galaxy"] .log-post { border-radius: 0; }` | 次のバージョン |
-| `.log-view-top` | ページの種類：トップの1ページ目（トップを固定ページにしているときはその固定ページ） | すべてのページ | `.log-view-top .log-site-header { padding-block: 12px; }` | 次のバージョン |
-| `.log-view-list` | ページの種類：投稿の一覧（2ページ目以降・カテゴリ・タグ・検索・ブログ） | すべてのページ | `.log-view-list .log-site-header { padding-block: 12px; }` | 次のバージョン |
-| `.log-view-post` | ページの種類：記事のページ | すべてのページ | `.log-view-post .log-site-header { padding-block: 12px; }` | 次のバージョン |
-| `.log-view-page` | ページの種類：固定ページ（トップにしているものを除く） | すべてのページ | `.log-view-page .log-site-header { padding-block: 12px; }` | 次のバージョン |
-| `.log-slot` | 差し込み口の枠（部品があるときだけ出る。中身のない場所は何も出さない） | 投稿一覧・記事のページ・固定ページ | `.log-slot { gap: 20px; }` | 次のバージョン |
-| `.log-slot-post-top` | 差し込み口「記事のタイトルの下」 | 記事のページ・固定ページ | `.log-slot-post-top { margin-bottom: 28px; }` | 次のバージョン |
-| `.log-slot-post-bottom` | 差し込み口「記事の下（コメントの前）」 | 記事のページ・固定ページ | `.log-slot-post-bottom > * { border-width: 2px; }` | 次のバージョン |
-| `.log-slot-sidebar-top` | 差し込み口「サイドバーの上」 | 投稿一覧・記事のページ・固定ページ | `.log-slot-sidebar-top { margin-bottom: 24px; }` | 次のバージョン |
-| `.log-slot-footer-top` | 差し込み口「フッターの上」 | 投稿一覧・記事のページ・固定ページ | `.log-slot-footer-top { max-width: 1320px; }` | 次のバージョン |
-| `.log-slot-heading` | 広告枠・文章の部品の見出し | 投稿一覧・記事のページ・固定ページ | `.log-slot-heading { color: var(--log-accent); }` | 次のバージョン |
-| `.log-author-box` | 部品「この記事を書いた人」の枠 | 投稿一覧・記事のページ・固定ページ | `.log-author-box { border-color: var(--log-accent); }` | 次のバージョン |
-| `.log-author-heading` | 「この記事を書いた人」の見出し | 投稿一覧・記事のページ・固定ページ | `.log-author-heading { font-size: .9rem; }` | 次のバージョン |
-| `.log-author-avatar` | 「この記事を書いた人」のアイコン | 投稿一覧・記事のページ・固定ページ | `.log-site .log-author-avatar { width: 96px; height: 96px; }` | 次のバージョン |
-| `.log-author-name` | 「この記事を書いた人」の名前 | 投稿一覧・記事のページ・固定ページ | `.log-author-name { font-size: 1.2rem; }` | 次のバージョン |
-| `.log-author-bio` | 「この記事を書いた人」の自己紹介の文 | 投稿一覧・記事のページ・固定ページ | `.log-author-bio { color: var(--log-muted); }` | 次のバージョン |
-| `.log-author-links` | 「この記事を書いた人」のリンク（プロフィールとリンク集のもの） | 投稿一覧・記事のページ・固定ページ | `.log-author-links { gap: 12px; }` | 次のバージョン |
-| `.log-slot-ad` | 部品「広告枠」（画像＋リンク） | 投稿一覧・記事のページ・固定ページ | `.log-slot-ad img { border-radius: 0; }` | 次のバージョン |
-| `.log-slot-ad-label` | 広告枠の「広告」の表記 | 投稿一覧・記事のページ・固定ページ | `.log-slot-ad-label { float: right; }` | 次のバージョン |
-| `.log-slot-text` | 部品「文章（Markdown）」 | 投稿一覧・記事のページ・固定ページ | `.log-slot-text { font-size: .9rem; }` | 次のバージョン |
-| `.log-bg` | 背景の飾り専用の層（中身は空。z-index:-1 で本文より奥）。重なり順：これ -1・ページ・MENU 30・その背景 40・引き出し 50・図や埋め込みの拡大 220〜230・読み込み中の表示 1000 | 投稿一覧・記事のページ・固定ページ | `.log-bg { background: radial-gradient(circle at 20% 10%, #4f46e555, transparent 40%); }` | 次のバージョン |
-| `html[data-log-capture]` | 撮影の道具が付ける目印。画面の外の投稿も描く（自動の撮影で空にならないように） | 投稿一覧・記事のページ・固定ページ | `html[data-log-capture] .log-bg { display: none; }` | 次のバージョン |
-| `.log-sidebar-block--profile` | サイドバーの枠「プロフィールとリンク集」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--profile { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--search` | サイドバーの枠「検索」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--search { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--login` | サイドバーの枠「ログイン・管理ページ」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--login { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--calendar` | サイドバーの枠「カレンダー」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--calendar { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--latest` | サイドバーの枠「最新ポスト」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--latest { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--categories` | サイドバーの枠「カテゴリ」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--categories { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--hashtags` | サイドバーの枠「ハッシュタグ」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--hashtags { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--updated` | サイドバーの枠「最終更新日」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--updated { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--all` | サイドバーの枠「すべての投稿」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--all { margin-top: 8px; }` | 次のバージョン |
-| `.log-sidebar-block--custom` | サイドバーの枠「HTML枠」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--custom { margin-top: 8px; }` | 次のバージョン |
+| `.log-hero` | トップのヘッダー画像の枠（トップの1ページ目だけ） | 投稿一覧・固定ページ | `.log-hero { max-width: 1320px; }` | v0.16.0 |
+| `.log-hero-short` | ヘッダー画像の高さ「低め」 | 投稿一覧・固定ページ | `.log-hero-short { --log-hero-height: 200px; }` | v0.16.0 |
+| `.log-hero-tall` | ヘッダー画像の高さ「高め」 | 投稿一覧・固定ページ | `.log-hero-tall { --log-hero-height: 70vh; }` | v0.16.0 |
+| `.log-hero-slide` | ヘッダー画像の1枚（角丸と影の付く箱） | 投稿一覧・固定ページ | `.log-hero-slide { border: 1px solid var(--log-accent); }` | v0.16.0 |
+| `.log-hero-link` | 画像と文字を包むリンク（リンク先がないときは div） | 投稿一覧・固定ページ | `a.log-hero-link:hover { filter: brightness(1.05); }` | v0.16.0 |
+| `.log-hero-img` | ヘッダー画像の img | 投稿一覧・固定ページ | `.log-hero-img { object-position: center top; }` | v0.16.0 |
+| `.log-hero-caption` | 見出しと短い文を重ねる帯 | 投稿一覧・固定ページ | `.log-hero-caption { text-align: right; }` | v0.16.0 |
+| `.log-hero-title` | ヘッダー画像の見出し | 投稿一覧・固定ページ | `.log-hero-title { letter-spacing: .1em; }` | v0.16.0 |
+| `.log-hero-text` | ヘッダー画像の短い文 | 投稿一覧・固定ページ | `.log-hero-text { font-style: italic; }` | v0.16.0 |
+| `.log-has-hero` | ヘッダー画像を出しているページの body | 投稿一覧・固定ページ | `.log-has-hero .log-site-header { padding-bottom: 12px; }` | v0.16.0 |
+| `.log-hero-track` | スライダーの横に流れる箱（2枚以上のとき） | 投稿一覧・固定ページ | `.log-hero-track { border-radius: 0; }` | v0.16.0 |
+| `.log-hero-controls` | スライダーのボタンと点の目印の帯（スマホでは画像の下） | 投稿一覧・固定ページ | `.log-hero-controls { background: #0008; }` | v0.16.0 |
+| `.log-hero-pause` | 自動送りの一時停止・再開ボタン | 投稿一覧・固定ページ | `.log-hero-pause { color: var(--log-accent); }` | v0.16.0 |
+| `.log-hero-dots` | 点の目印の並び | 投稿一覧・固定ページ | `.log-hero-dots { gap: 10px; }` | v0.16.0 |
+| `.log-hero-dot` | 点の目印のボタン（今のスライドは aria-current="true"） | 投稿一覧・固定ページ | `.log-hero-dot[aria-current="true"]::before { background: var(--log-accent); }` | v0.16.0 |
+| `.log-hero-button` | スライドの上のボタン（「リンク先へ移動」でボタンの文字を入れたとき） | 投稿一覧・固定ページ | `.log-hero-button { border-radius: 4px; }` | v0.16.0 |
+| `html[data-log-outfit]` | 使っている着せ替え。値は着せ替えのslug（着せ替えのCSSの中や追加CSSで、着せ替えごとに書き分けるとき） | すべてのページ | `html[data-log-outfit="neon-galaxy"] .log-post { border-radius: 0; }` | v0.16.0 |
+| `.log-view-top` | ページの種類：トップの1ページ目（トップを固定ページにしているときはその固定ページ） | すべてのページ | `.log-view-top .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-view-list` | ページの種類：投稿の一覧（2ページ目以降・カテゴリ・タグ・検索・ブログ） | すべてのページ | `.log-view-list .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-view-post` | ページの種類：記事のページ | すべてのページ | `.log-view-post .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-view-page` | ページの種類：固定ページ（トップにしているものを除く） | すべてのページ | `.log-view-page .log-site-header { padding-block: 12px; }` | v0.16.0 |
+| `.log-slot` | 差し込み口の枠（部品があるときだけ出る。中身のない場所は何も出さない） | 投稿一覧・記事のページ・固定ページ | `.log-slot { gap: 20px; }` | v0.16.0 |
+| `.log-slot-post-top` | 差し込み口「記事のタイトルの下」 | 記事のページ・固定ページ | `.log-slot-post-top { margin-bottom: 28px; }` | v0.16.0 |
+| `.log-slot-post-bottom` | 差し込み口「記事の下（コメントの前）」 | 記事のページ・固定ページ | `.log-slot-post-bottom > * { border-width: 2px; }` | v0.16.0 |
+| `.log-slot-sidebar-top` | 差し込み口「サイドバーの上」 | 投稿一覧・記事のページ・固定ページ | `.log-slot-sidebar-top { margin-bottom: 24px; }` | v0.16.0 |
+| `.log-slot-footer-top` | 差し込み口「フッターの上」 | 投稿一覧・記事のページ・固定ページ | `.log-slot-footer-top { max-width: 1320px; }` | v0.16.0 |
+| `.log-slot-heading` | 広告枠・文章の部品の見出し | 投稿一覧・記事のページ・固定ページ | `.log-slot-heading { color: var(--log-accent); }` | v0.16.0 |
+| `.log-author-box` | 部品「この記事を書いた人」の枠 | 投稿一覧・記事のページ・固定ページ | `.log-author-box { border-color: var(--log-accent); }` | v0.16.0 |
+| `.log-author-heading` | 「この記事を書いた人」の見出し | 投稿一覧・記事のページ・固定ページ | `.log-author-heading { font-size: .9rem; }` | v0.16.0 |
+| `.log-author-avatar` | 「この記事を書いた人」のアイコン | 投稿一覧・記事のページ・固定ページ | `.log-site .log-author-avatar { width: 96px; height: 96px; }` | v0.16.0 |
+| `.log-author-name` | 「この記事を書いた人」の名前 | 投稿一覧・記事のページ・固定ページ | `.log-author-name { font-size: 1.2rem; }` | v0.16.0 |
+| `.log-author-bio` | 「この記事を書いた人」の自己紹介の文 | 投稿一覧・記事のページ・固定ページ | `.log-author-bio { color: var(--log-muted); }` | v0.16.0 |
+| `.log-author-links` | 「この記事を書いた人」のリンク（プロフィールとリンク集のもの） | 投稿一覧・記事のページ・固定ページ | `.log-author-links { gap: 12px; }` | v0.16.0 |
+| `.log-slot-ad` | 部品「広告枠」（画像＋リンク） | 投稿一覧・記事のページ・固定ページ | `.log-slot-ad img { border-radius: 0; }` | v0.16.0 |
+| `.log-slot-ad-label` | 広告枠の「広告」の表記 | 投稿一覧・記事のページ・固定ページ | `.log-slot-ad-label { float: right; }` | v0.16.0 |
+| `.log-slot-text` | 部品「文章（Markdown）」 | 投稿一覧・記事のページ・固定ページ | `.log-slot-text { font-size: .9rem; }` | v0.16.0 |
+| `.log-bg` | 背景の飾り専用の層（中身は空。z-index:-1 で本文より奥）。重なり順：これ -1・ページ・MENU 30・その背景 40・引き出し 50・図や埋め込みの拡大 220〜230・読み込み中の表示 1000 | 投稿一覧・記事のページ・固定ページ | `.log-bg { background: radial-gradient(circle at 20% 10%, #4f46e555, transparent 40%); }` | v0.16.0 |
+| `html[data-log-capture]` | 撮影の道具が付ける目印。画面の外の投稿も描く（自動の撮影で空にならないように） | 投稿一覧・記事のページ・固定ページ | `html[data-log-capture] .log-bg { display: none; }` | v0.16.0 |
+| `.log-sidebar-block--profile` | サイドバーの枠「プロフィールとリンク集」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--profile { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--search` | サイドバーの枠「検索」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--search { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--login` | サイドバーの枠「ログイン・管理ページ」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--login { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--calendar` | サイドバーの枠「カレンダー」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--calendar { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--latest` | サイドバーの枠「最新ポスト」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--latest { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--categories` | サイドバーの枠「カテゴリ」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--categories { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--hashtags` | サイドバーの枠「ハッシュタグ」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--hashtags { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--updated` | サイドバーの枠「最終更新日」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--updated { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--all` | サイドバーの枠「すべての投稿」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--all { margin-top: 8px; }` | v0.16.0 |
+| `.log-sidebar-block--custom` | サイドバーの枠「HTML枠」 | 投稿一覧・記事のページ・固定ページ | `.log-sidebar-block--custom { margin-top: 8px; }` | v0.16.0 |
 
 **CSS変数**
 
@@ -1302,11 +1302,11 @@ LOG用のバックアップZIPには、追加CSSと適用のオン・オフを�
 | `--log-radius` | 角の丸み | すべてのページ | `:root { --log-radius: 6px; }` | 初期一覧 |
 | `--log-shadow` | 投稿や枠の影 | すべてのページ | `:root { --log-shadow: none; }` | 初期一覧 |
 | `--log-text` | 文字の色 | すべてのページ | `:root { --log-text: #222; }` | 初期一覧 |
-| `--log-hero-height` | ヘッダー画像の高さ | 投稿一覧・固定ページ | `.log-hero { --log-hero-height: 480px; }` | 次のバージョン |
-| `--log-hero-radius` | ヘッダー画像の角丸 | 投稿一覧・固定ページ | `.log-hero { --log-hero-radius: 0; }` | 次のバージョン |
-| `--log-hero-scrim` | 見出しの下に敷く暗幕（背景の指定） | 投稿一覧・固定ページ | `.log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }` | 次のバージョン |
-| `--log-hero-ink` | 見出しと短い文の色 | 投稿一覧・固定ページ | `.log-hero { --log-hero-ink: #fff8e7; }` | 次のバージョン |
-| `--log-hero-gap` | ヘッダー画像の下の余白 | 投稿一覧・固定ページ | `.log-hero { --log-hero-gap: 40px; }` | 次のバージョン |
+| `--log-hero-height` | ヘッダー画像の高さ | 投稿一覧・固定ページ | `.log-hero { --log-hero-height: 480px; }` | v0.16.0 |
+| `--log-hero-radius` | ヘッダー画像の角丸 | 投稿一覧・固定ページ | `.log-hero { --log-hero-radius: 0; }` | v0.16.0 |
+| `--log-hero-scrim` | 見出しの下に敷く暗幕（背景の指定） | 投稿一覧・固定ページ | `.log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }` | v0.16.0 |
+| `--log-hero-ink` | 見出しと短い文の色 | 投稿一覧・固定ページ | `.log-hero { --log-hero-ink: #fff8e7; }` | v0.16.0 |
+| `--log-hero-gap` | ヘッダー画像の下の余白 | 投稿一覧・固定ページ | `.log-hero { --log-hero-gap: 40px; }` | v0.16.0 |
 
 <!-- css-catalog:end -->
 
@@ -1318,7 +1318,7 @@ GitLab CIとGitHub Actionsでも同じチェックを実行します。リリー
 
 ## 差し込み口と部品
 
-「設定 › LOG › 差し込み口と部品」で、決まった場所（差し込み口）に、用意された部品を置けます。PHPやHTMLは要りません。
+「設定 › LOG › 差し込み口と部品」で、決まった場所（差し込み口）に、用意された部品を置けます。PHPやHTMLは要りません（v0.16.0 以降）。
 
 | 差し込み口 | 出るページ |
 | --- | --- |
@@ -1602,7 +1602,7 @@ HTML枠を外して保存しても、リンク先や画像そのものは削除�
 
 ## トップのヘッダー画像
 
-「設定 → LOG → トップのヘッダー画像」で画像を選び、「ヘッダー画像を出す」をオンにすると、トップページの1ページ目で、サイト名の下に大きな画像を表示します。2枚以上にするとスライダーになります（8枚まで）。本文とサイドバーの枠の外に置くため、パソコンでもスマホでも、着せ替えや追加CSSで並びを変えても、サイト名のすぐ下に出ます。
+「設定 → LOG → トップのヘッダー画像」で画像を選び、「ヘッダー画像を出す」をオンにすると、トップページの1ページ目で、サイト名の下に大きな画像を表示します。2枚以上にするとスライダーになります（8枚まで。v0.16.0 以降）。本文とサイドバーの枠の外に置くため、パソコンでもスマホでも、着せ替えや追加CSSで並びを変えても、サイト名のすぐ下に出ます。
 
 「スライドの元」で「ピン留めした記事」を選ぶと、ピン留めの順に、記事の最初の画像・タイトル・日付をスライドにし、押すと記事へ移ります（8件まで）。鍵のかかった記事、閲覧注意の記事や画像、画像のない記事は出しません。記事は下の一覧にも残ります。「選んだ画像」の設定はそのまま取っておくので、いつでも戻せます。
 
@@ -2150,6 +2150,18 @@ python manga/dev/contrast_audit.py
 | コメント（`dev/log_comment_test.py`） | 83項目通過。スタンプと文章の表示・承認待ち・名前と印・返信の入れ子・管理人の返信、書き込み券（なし・2秒以内・古い券）・見えない入力欄・URLの禁止（全角・見えない文字を挟んだもの）・足し算の答え（なし・違う答え・数字でない・全角の数字）、1分・1日・承認待ち・スタンプの上限、鍵付きの記事、削除とバックアップ |
 | 管理メニュー（`dev/nav_fab_browser_test.py`） | 220項目通過。Chromium と WebKit（iPhone 13）で、コメントの数のバッジと並び順、パソコン幅とスマホ幅で横にはみ出さないこと |
 | 既存の試験 | 28本すべて通過（翻訳 4395 項目、LOG 223、セキュリティ 206 を含む） |
+
+2026年12月13日の v0.16.0（着せ替え・トップのヘッダー画像・差し込み口と部品・年齢と記念日・プラグインの安全装置）で、次を確認しました。
+
+| 検証 | 結果 |
+| --- | --- |
+| 着せ替え（`dev/log_outfit_test.py`） | 93項目通過。ZIPの読み込みと書き出し、PHP・JavaScript・外部のURLの拒否、切り替え、プレビュー（持ち主だけ・読者の表示・キャッシュしない）、色の区切りの読み書き、改名・廃止された名前の照合、バックアップからの復元（区切って進めること・上書きの確認・失敗したときの巻き戻し） |
+| ヘッダー画像（`dev/log_hero_test.py`・`dev/log_hero_browser_test.py`） | 64項目と23項目通過。1ページ目だけに出すこと、スライダーの操作、ピン留めした記事のスライド（鍵付き・閲覧注意・画像のない記事を出さないこと）、Chromium と WebKit（iPhone 13）での表示 |
+| 差し込み口と部品（`dev/log_slots_test.py`） | 39項目通過。4か所と3種類の部品、オフの場所を描かないこと、広告の画像の削除の保護と、保存に失敗したときの後始末 |
+| 年齢と記念日（`dev/log_dates_test.py`） | 37項目通過。年齢・年数・日数、2月29日、未来の日付、タイトルとコードの中で置き換えないこと、日付が変わったときのキャッシュの削除 |
+| プラグイン（`dev/log_plugins_test.py`） | 31項目通過。例外・文法の誤り・致命的なエラーで止めること、止めたページをキャッシュしないこと、`plugins/safe-mode.txt` |
+| 見た目の変わらなさ | 本体のCSSを`:where()`で弱める前と後で、7ページ × 6テーマ × パソコン・スマホの計算済みスタイルと、リンク・ボタン・入力欄に乗せたとき・フォーカスしたときのスタイルを比べ、差が0 |
+| 既存の試験 | 35本すべて通過（翻訳 5155 項目、LOG 226、セキュリティ 206 を含む） |
 
 ## 参照元と文章
 
