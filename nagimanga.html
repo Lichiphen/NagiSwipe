@@ -29,7 +29,7 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "NagiSeries", "item": "https://nagiswipe.pages.dev/"}, {"@type": "ListItem", "position": 2, "name": "NagiManga", "item": "https://nagiswipe.pages.dev/nagimanga.html"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareApplication", "name": "NagiManga", "url": "https://nagiswipe.pages.dev/nagimanga.html", "description": "タグを 1 つ貼るだけで開く漫画ビューアー NagiManga の設置・管理画面・機能の説明。", "inLanguage": "ja", "image": ["https://nagiswipe.pages.dev/img/logo/nagimanga-logo-1024.png?v=0d4d678151", "https://nagiswipe.pages.dev/img/logo/nagimanga-logo-512.png?v=1bee118866"], "applicationCategory": "MultimediaApplication", "operatingSystem": "Web (PHP 8.1 or later)", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"}, "isAccessibleForFree": true, "license": "https://opensource.org/licenses/MIT", "author": {"@type": "Person", "name": "Lichiphen", "url": "https://lichiphen.com/"}, "downloadUrl": "https://github.com/Lichiphen/NagiSwipe/releases/latest", "isPartOf": {"@type": "WebSite", "name": "NagiSeries", "url": "https://nagiswipe.pages.dev/"}, "softwareVersion": "0.15.8"}</script>
 <script src="NagiSwipe-main.js?v=b15997938f" defer></script>
-<script src="site/site.js?v=6bc8dd3f9a" data-index="site/search.json?v=e252113830" defer></script>
+<script src="site/site.js?v=6bc8dd3f9a" data-index="site/search.json?v=aea93ad0d6" defer></script>
 </head>
 <body class="page-nagimanga has-rail">
 <div class="read-progress" aria-hidden="true"><span data-progress></span></div>
@@ -164,6 +164,22 @@
 <p><code>nagimanga/plugins/</code> フォルダに PHP のプラグインを置くと、機能を足せます（置いたファイルだけが読み込まれます）。同梱のプラグインは次の 1 つです。</p>
 <p><strong><a href="https://github.com/Lichiphen/NagiSwipe/blob/main/manga/plugins/guest-mode.php" class="ext"><code>plugins/guest-mode.php</code></a>（ゲスト・閲覧のみ）</strong>: デモなどで、訪問者に管理画面の中を見せたいときに使います。このファイルを <code>nagimanga/plugins/</code> にコピーすると、<code>admin/index.php?guest</code> からゲストとして入れるようになります。</p>
 <ul><li>ゲストは作品・ページ・共有タグ・試し読みを見られますが、アップロード・並べ替え・削除・パスワード・小容量版・EPUB・バックアップ・設定の変更はすべて拒否されます。設定画面（ログイン URL・IP・ログ）と読者向けパスワードは表示されません。</li><li>この制限はプラグインではなく NagiManga 本体が行っています。プラグインが決めるのは「入口を開けるか」「合言葉」「案内の文」「終了後のリンク先」だけです。</li><li>あなた自身のログイン（秘密の URL ＋ パスワード ＋ IP 制限）は今までどおりです。</li><li>ファイルを消せば入口は閉じ、中にいたゲストも締め出されます。</li></ul>
+<h4 id="止める自動で止まる">止める・自動で止まる<a class="anchor" href="#止める自動で止まる" aria-label="この見出しへのリンク">#</a></h4>
+<ul><li>設定 → 「共通・安全」 → 「プラグイン」に、置いたプラグインの一覧が出ます。1つずつのスイッチと、「すべてのプラグインを止める」があります。</li><li>読み込みやフックの中でエラーを出したプラグイン（文法の誤りや、PHPが受け止められない致命的なエラーも）は、自動で止まります。理由は一覧に出ます。直したら、チェックを入れ直して保存すると、また動きます。止めた記録は <code>data/plugins-stopped.php</code> にあります。</li><li>管理画面が開かなくなったときは、FTPで <code>plugins/</code> に <code>safe-mode.txt</code> という名前のファイル（中身は空でよい）を置くと、消すまで、管理画面でも公開ページでも、どのプラグインも読みません。直し終えたら消してください。</li><li>プラグインは管理画面からは置けず、バックアップ・復元や着せ替えのZIPにも入りません（管理画面が乗っ取られても、PHPを置かせないため）。</li></ul>
+<h4 id="自作するときフック">自作するとき（フック）<a class="anchor" href="#自作するときフック" aria-label="この見出しへのリンク">#</a></h4>
+<p>ファイルの先頭のコメントに、次の行を書けます（どれも省けます）。</p>
+<div class="table-wrap"><table><thead><tr><th>行</th><th>意味</th></tr></thead><tbody><tr><td><code>Name:</code></td><td>一覧に出す名前</td></tr><tr><td><code>Description:</code></td><td>一覧に出す説明</td></tr><tr><td><code>Version:</code></td><td>プラグインの版</td></tr><tr><td><code>Where:</code></td><td>動く場所。<code>admin</code>（管理画面・省いたとき）・<code>public</code>（公開ページ）・<code>both</code>（両方）。管理画面は <code>public</code> のプラグインを読まないので、公開ページ用のプラグインが壊れても管理画面は開きます</td></tr><tr><td><code>Hooks-Version:</code></td><td>必要なフックの版。NagiMangaのフックの版（今は 1）より新しければ読みません</td></tr></tbody></table></div>
+<p><code>nm_add_filter(&#x27;フックの名前&#x27;, 関数)</code> で、値を受け取って返す関数を登録します。フックは次の4つです。公開ページのCSP（読み込めるスクリプトの決まり）は、フックから変えられません。</p>
+<div class="table-wrap"><table><thead><tr><th>フック</th><th>場所</th><th>受け取るもの</th><th>返すもの</th></tr></thead><tbody><tr><td><code>guest_mode</code></td><td>管理画面</td><td><code>null</code></td><td>ゲストの入口の設定（<a href="https://github.com/Lichiphen/NagiSwipe/blob/main/manga/plugins/guest-mode.php" class="ext"><code>plugins/guest-mode.php</code></a>）</td></tr><tr><td><code>log_head</code></td><td>公開ページ</td><td><code>&#x27;&#x27;</code></td><td>head の終わりに足すHTML</td></tr><tr><td><code>log_slot</code></td><td>公開ページ</td><td>部品のHTML・差し込み口の名前（<code>post_top</code> など）・ページの種類（<code>post</code>・<code>page</code>・<code>other</code>）</td><td>その差し込み口のHTML。場所のスイッチがオフのとき・その場所が出ないページでは呼びません</td></tr><tr><td><code>log_post_body</code></td><td>公開ページ</td><td>記事の本文のHTML・記事</td><td>本文のHTML</td></tr></tbody></table></div>
+<pre><code class="language-php">&lt;?php
+/*
+ * Name: お知らせの一行
+ * Where: public
+ */
+if (!defined(&#x27;NAGIMANGA&#x27;)) { http_response_code(404); exit; }
+nm_add_filter(&#x27;log_slot&#x27;, function (string $html, string $slot, string $where): string {
+    return $slot === &#x27;post_bottom&#x27; ? $html . &#x27;&lt;p&gt;読んでくれてありがとう。&lt;/p&gt;&#x27; : $html;
+});</code></pre>
 </div></details><details class="sec" open><summary><h3 id="二段階認証v091-以降任意">二段階認証（v0.9.1 以降・任意）<a class="anchor" href="#二段階認証v091-以降任意" aria-label="この見出しへのリンク">#</a></h3><span class="sec-hint">ログインのときに、パスワードに加えて、スマホの認証アプリに表示される 6 桁の確認コードを入力するようにできます。パスワードが知られても、ス…</span></summary><div class="sec-body">
 <p>ログインのときに、パスワードに加えて、スマホの認証アプリに表示される 6 桁の確認コードを入力するようにできます。パスワードが知られても、スマホがなければログインできません。初期設定はオフです。</p>
 <ol><li><p>設定 → 「共通・安全」 → 「二段階認証を設定する」を開きます。</p></li><li><p>認証アプリで、画面の QR コードを読み込みます。iPhone は標準の「パスワード」アプリ（iOS 18 以降。iOS 17 以前は「設定」→「パスワード」）、ほかに Google Authenticator・Microsoft Authenticator・1Password などが使えます。</p>
