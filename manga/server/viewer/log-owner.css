@@ -995,3 +995,48 @@ a.log-sidebar-row-title:hover { color:var(--log-accent); text-decoration:underli
 .log-sort-edit-hint { display:grid; place-items:center; flex-shrink:0; color:var(--log-muted); opacity:.7; pointer-events:none; }
 .log-sort-edit-hint .log-ui-icon { width:15px; height:15px; }
 .log-sort-rename:focus-within .log-sort-edit-hint { display:none; }
+/* Outfits (lib/log-outfit.php): the list and the editor's pictures. */
+.log-outfit-list { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:14px; margin-top:14px; }
+.log-outfit-card { padding:14px 16px; border:1px solid var(--log-line); border-radius:12px; background:var(--log-card); }
+.log-outfit-card.is-active { border-color:var(--log-accent); box-shadow:0 0 0 2px color-mix(in srgb,var(--log-accent) 30%,transparent); }
+.log-outfit-head { display:flex; align-items:center; gap:12px; }
+.log-outfit-head h2 { margin:0; font-size:1.05rem; }
+.log-outfit-head .note { margin:2px 0 0; }
+.log-outfit-desc { margin:10px 0 0; font-size:.92rem; }
+.log-outfit-actions { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:12px; }
+.log-outfit-actions form { margin:0; }
+.log-outfit-images { display:grid; gap:10px; margin:0 0 14px; padding:0; list-style:none; }
+.log-outfit-image { display:grid; grid-template-columns:96px minmax(0,1fr) auto; align-items:center; gap:12px; }
+.log-outfit-image img { width:96px; height:64px; object-fit:cover; border:1px solid var(--log-line); border-radius:6px; background:var(--log-bg); }
+.log-outfit-image strong,.log-outfit-image code,.log-outfit-image .note { display:block; overflow-wrap:anywhere; }
+.log-outfit-image code { font-size:12px; }
+.log-outfit-themes { display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:10px; margin:10px 0 18px; padding:0; list-style:none; }
+.log-outfit-theme { display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--log-line); border-radius:10px; background:var(--log-card); }
+.log-outfit-theme > span:not(.log-theme-swatch):not(.badge) { flex:1; min-width:0; white-space:nowrap; }
+.log-outfit-theme.is-active { border-color:var(--log-accent); }
+.log-outfit-theme form { margin:0; }
+.log-outfit-theme .log-theme-swatch { padding:6px; }
+.log-outfit-theme .log-theme-swatch span { width:12px; height:20px; }
+/* Dates in the text (lib/log-dates.php): a mark the owner should fix, and the settings rows. */
+.log-date-missing { padding:0 3px; border-bottom:2px dashed var(--danger); border-radius:3px; background:var(--warn-bg); }
+.log-dates-row { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto; align-items:end; gap:10px; }
+.log-dates-row .note { margin:0 0 10px; white-space:nowrap; }
+@media(max-width:600px) { .log-dates-row { grid-template-columns:1fr 1fr; } .log-dates-row .note { grid-column:1 / -1; margin-top:-6px; } }
+/* Slots and parts (lib/log-slots.php): one fieldset per part; only the chosen part's fields show. */
+.log-slot-edit { margin:0 0 12px; border:1px solid var(--line); border-radius:10px; background:var(--card); }
+.log-slot-edit > summary { padding:12px 14px; font-weight:700; cursor:pointer; }
+.log-slot-edit > summary .note { margin-left:6px; font-weight:400; }
+.log-slot-edit-body { display:grid; gap:12px; padding:0 14px 14px; }
+.log-slot-edit-item { display:grid; gap:10px; margin:0; padding:12px; border:1px solid var(--line); border-radius:8px; }
+.log-slot-edit-item > legend { padding:0 6px; color:var(--muted); font-size:.85rem; }
+.log-slot-edit-head { display:flex; flex-wrap:wrap; align-items:end; gap:10px 16px; }
+.log-slot-edit-head select { min-width:14em; }
+.log-slot-edit-order input { width:5em; }
+.log-slot-edit-fields { display:grid; gap:10px; }
+.log-slot-for-ad { display:grid; gap:10px; }
+.log-slot-edit-thumb { display:block; max-width:240px; max-height:120px; border:1px solid var(--line); border-radius:6px; object-fit:contain; }
+.log-slot-edit-item:has(select[data-slot-part-select] option[value=""]:checked) .log-slot-edit-fields { display:none; }
+.log-slot-edit-item:not(:has(select[data-slot-part-select] option[value="ad"]:checked)) .log-slot-for-ad { display:none; }
+.log-slot-edit-item:not(:has(select[data-slot-part-select] option[value="author"]:checked)):not(:has(select[data-slot-part-select] option[value="text"]:checked)) label.log-slot-for-author { display:none; }
+.log-slot-edit-item:not(:has(select[data-slot-part-select] option[value="author"]:checked)) p.log-slot-for-author { display:none; }
+.log-slot-edit-item:not(:has(select[data-slot-part-select] option[value="text"]:checked)) p.log-slot-for-text { display:none; }

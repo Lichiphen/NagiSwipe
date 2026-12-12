@@ -26,6 +26,9 @@ a.log-hero-link:hover .log-hero-button { filter:brightness(1.08); }
 .log-hero.is-slider { position:relative; }
 .log-hero-track { display:flex; overflow-x:auto; overflow-y:hidden; scroll-snap-type:x mandatory; overscroll-behavior-x:contain; scrollbar-width:none; border-radius:var(--log-hero-radius); box-shadow:var(--log-shadow); }
 .log-hero-track::-webkit-scrollbar { display:none; }
+/* log.css gives every element a themed scrollbar (html[data-log-theme] *): the slider's row must stay without one. */
+html[data-log-theme] .log-hero-track { scrollbar-width:none; }
+html[data-log-theme] .log-hero-track::-webkit-scrollbar { display:none; width:0; height:0; }
 .log-hero-track:focus-visible { outline:3px solid var(--log-accent); outline-offset:3px; }
 .log-hero-track > .log-hero-slide { flex:0 0 100%; scroll-snap-align:start; scroll-snap-stop:always; border-radius:0; box-shadow:none; }
 @media(pointer:fine) { .log-hero-track { cursor:grab; } .log-hero.is-dragging .log-hero-track { cursor:grabbing; scroll-snap-type:none; } .log-hero.is-dragging .log-hero-track * { pointer-events:none; } }

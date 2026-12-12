@@ -1,0 +1,34 @@
+/* Slots and their parts (lib/log-slots.php): who wrote this, an ad, a note. Loaded only on pages that show one (lib/log-public.php nl_feature_css_files). MIT License (c) 2026 Lichiphen. */
+.log-slot { display:grid; gap:14px; }
+.log-slot-post-top { margin:4px 0 20px; }
+.log-slot-post-bottom { margin:0 0 16px; }
+.log-slot-sidebar-top { margin:0 0 16px; }
+.log-slot-footer-top { max-width:1060px; margin:16px auto 0; padding:0 24px; }
+/* Outside an article a part stands on its own card, like a post. */
+.log-slot-post-bottom > *,.log-slot-sidebar-top > *,.log-slot-footer-top > * { margin:0; padding:20px 22px; border:1px solid var(--log-line); border-radius:var(--log-radius); background:var(--log-card); box-shadow:var(--log-shadow); }
+.log-slot-post-top > * { margin:0; padding:14px 16px; border:1px solid var(--log-line); border-radius:calc(var(--log-radius) * .6); }
+.log-slot-heading,.log-author-heading { margin:0 0 10px; color:var(--log-muted); font-size:.78rem; font-weight:700; letter-spacing:.08em; }
+/* Who wrote this */
+.log-author-box { overflow-wrap:anywhere; }
+.log-author-body { display:flex; align-items:flex-start; gap:18px; }
+.log-author-icon { flex-shrink:0; }
+.log-site .log-author-avatar { width:72px; height:72px; font-size:32px; box-shadow:0 0 0 3px var(--log-bg),0 0 0 5px var(--log-accent); }
+.log-author-main { flex:1; min-width:0; }
+.log-author-name { margin:0; font-size:1.05rem; font-weight:750; }
+.log-author-bio { margin:6px 0 0; color:var(--log-text); font-size:.9rem; line-height:1.75; overflow-wrap:anywhere; }
+.log-author-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
+.log-site .log-author-links .log-link-button { width:auto; min-height:36px; padding:6px 12px; gap:8px; font-size:13px; }
+.log-author-links .log-link-icon { width:18px; height:18px; }
+.log-slot-sidebar-top .log-author-body { flex-direction:column; align-items:center; text-align:center; }
+.log-slot-sidebar-top .log-author-links { justify-content:center; }
+@media(max-width:600px) { .log-author-body { flex-direction:column; align-items:center; text-align:center; } .log-author-links { justify-content:center; } }
+/* An ad: a picture with a link, marked as one. */
+.log-slot-ad { position:relative; }
+.log-slot-ad-link { display:block; line-height:0; }
+.log-slot-ad img { display:block; width:100%; max-width:100%; height:auto; border-radius:calc(var(--log-radius) * .5); }
+.log-slot-ad-label { display:inline-block; margin-top:6px; padding:0 6px; border:1px solid var(--log-line); border-radius:4px; color:var(--log-muted); font-size:.68rem; line-height:1.6; }
+/* A note in Markdown */
+.log-slot-text { overflow-wrap:anywhere; }
+.log-slot-text-body > :first-child { margin-top:0; }
+.log-slot-text-body > :last-child { margin-bottom:0; }
+@media(max-width:900px) { .log-site .log-slot-post-bottom > * { border-radius:0; border-left:0; border-right:0; box-shadow:none; } }

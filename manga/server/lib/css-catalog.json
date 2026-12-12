@@ -1,2021 +1,2322 @@
 {
- "_note": "Selectors for the additional CSS. Edit by hand with each release; manga/dev/css_catalog_check.py checks it. since: \"initial\" = in the list from the start (existed in v0.6.0; earlier history is not recorded), \"next\" = the coming release.",
- "schema": 1,
- "selectors": [
-  {
-   "name": "html[data-log-theme]",
-   "purpose": {
-    "ja": "テーマの切り替え。値はテーマ名（light-blue・dark-navy など）",
-    "en": "The theme in use; the value is its name (light-blue, dark-navy and so on)"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": "html[data-log-theme=\"dark-navy\"] { --log-accent: #7dd3fc; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site",
-   "purpose": {
-    "ja": "公開ページのbody",
-    "en": "The body of every public page"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site { letter-spacing: .02em; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-header",
-   "purpose": {
-    "ja": "サイト名・ロゴ・紹介文の見出し部分",
-    "en": "The header with the site name, logo and description"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site-header { padding-block: 32px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-title",
-   "purpose": {
-    "ja": "サイト名（一覧ではh1、記事ではp）",
-    "en": "The site name (h1 on lists, p on a post)"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site-title a { color: var(--log-accent); }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-logo",
-   "purpose": {
-    "ja": "タイトルロゴの画像",
-    "en": "The title logo image"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site-logo { max-height: 56px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-avatar",
-   "purpose": {
-    "ja": "サイト名の横のアイコン",
-    "en": "The icon beside the site name"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site-avatar { border-radius: 12px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-description",
-   "purpose": {
-    "ja": "サイト名の下の紹介文",
-    "en": "The description under the site name"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site-description { font-size: 13px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-topmenu",
-   "purpose": {
-    "ja": "トップメニュー",
-    "en": "The top menu"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-topmenu { border-bottom: 1px solid var(--log-line); }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-menu-toggle",
-   "purpose": {
-    "ja": "スマホのMENUボタン",
-    "en": "The MENU button on phones"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-menu-toggle { background: var(--log-accent); }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-grid",
-   "purpose": {
-    "ja": "本文とサイドバーを並べる枠",
-    "en": "The grid holding the main column and the sidebar"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site-grid { max-width: 1200px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-main",
-   "purpose": {
-    "ja": "本文の列（投稿一覧・記事・固定ページ）",
-    "en": "The main column (lists, posts, fixed pages)"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ".log-site-main { gap: 32px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-breadcrumb",
-   "purpose": {
-    "ja": "パンくずリスト",
-    "en": "The breadcrumb trail"
-   },
-   "pages": [
-    "list",
-    "post",
-    "page"
-   ],
-   "example": ".log-breadcrumb { font-size: 12px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-archive-head",
-   "purpose": {
-    "ja": "カテゴリ・タグ・日付・検索の一覧の見出し部分",
-    "en": "The heading row of a category, tag, date or search list"
-   },
-   "pages": [
-    "list"
-   ],
-   "example": ".log-archive-head { margin-bottom: 24px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-archive-title",
-   "purpose": {
-    "ja": "上の見出しの文字",
-    "en": "The title in that row"
-   },
-   "pages": [
-    "list"
-   ],
-   "example": ".log-archive-title { font-size: 22px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-post",
-   "purpose": {
-    "ja": "1件の投稿（ミニブログ表示・記事のページ）",
-    "en": "One post (mini blog lists and the post page)"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-post { border-radius: 4px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-post.is-pinned",
-   "purpose": {
-    "ja": "ピン留めした投稿",
-    "en": "A pinned post"
-   },
-   "pages": [
-    "list"
-   ],
-   "example": ".log-post.is-pinned { outline: 2px solid var(--log-accent); }",
-   "since": "0.7.0"
-  },
-  {
-   "name": ".log-post-meta",
-   "purpose": {
-    "ja": "投稿のアイコン・名前・日付の行",
-    "en": "The row with the icon, name and date of a post"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-post-meta time { font-weight: 700; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-pin-badge",
-   "purpose": {
-    "ja": "ピン留めの印",
-    "en": "The pinned mark"
-   },
-   "pages": [
-    "list"
-   ],
-   "example": ".log-pin-badge { color: var(--log-accent); }",
-   "since": "0.7.0"
-  },
-  {
-   "name": ".log-body",
-   "purpose": {
-    "ja": "投稿の本文",
-    "en": "The text of a post"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-body { line-height: 2; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-figure",
-   "purpose": {
-    "ja": "本文の画像1枚",
-    "en": "One picture in a post"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-figure img { border-radius: 0; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-gallery",
-   "purpose": {
-    "ja": "続けて並べた画像のまとまり",
-    "en": "A row of pictures posted together"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-gallery { gap: 2px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-categories",
-   "purpose": {
-    "ja": "投稿の下のカテゴリ",
-    "en": "The categories under a post"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-categories { font-size: 12px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-share",
-   "purpose": {
-    "ja": "投稿の下の共有・いいねの行",
-    "en": "The share and like row under a post"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-share { justify-content: flex-end; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-like",
-   "purpose": {
-    "ja": "いいねボタン",
-    "en": "The like button"
-   },
-   "pages": [
-    "list",
-    "post"
-   ],
-   "example": ".log-like { color: #e0245e; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-lock-form",
-   "purpose": {
-    "ja": "鍵付きの投稿・固定ページのパスワード入力欄",
-    "en": "The password form of a locked post or page"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-lock-form { max-width: 420px; }",
-   "since": "0.7.0"
-  },
-  {
-   "name": ".log-tiles",
-   "purpose": {
-    "ja": "タイル表示の一覧",
-    "en": "The tile list"
-   },
-   "pages": [
-    "tiles"
-   ],
-   "example": ".log-tiles { gap: 8px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-tile",
-   "purpose": {
-    "ja": "タイル1枚",
-    "en": "One tile"
-   },
-   "pages": [
-    "tiles"
-   ],
-   "example": ".log-tile { border-radius: 0; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-tile-title",
-   "purpose": {
-    "ja": "タイルの題名",
-    "en": "The title on a tile"
-   },
-   "pages": [
-    "tiles"
-   ],
-   "example": ".log-tile-title { font-size: 13px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-page",
-   "purpose": {
-    "ja": "固定ページの本体",
-    "en": "The article of a fixed page"
-   },
-   "pages": [
-    "page"
-   ],
-   "example": ".log-page h1 { text-align: center; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-page-body",
-   "purpose": {
-    "ja": "固定ページの本文",
-    "en": "The text of a fixed page"
-   },
-   "pages": [
-    "page"
-   ],
-   "example": ".log-page-body { line-height: 1.9; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-layout-wide",
-   "purpose": {
-    "ja": "幅広レイアウトの固定ページ（bodyに付きます）",
-    "en": "A fixed page with the wide layout (on body)"
-   },
-   "pages": [
-    "page"
-   ],
-   "example": ".log-layout-wide .log-page { max-width: none; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-layout-narrow",
-   "purpose": {
-    "ja": "狭いレイアウトの固定ページ（bodyに付きます）",
-    "en": "A fixed page with the narrow layout (on body)"
-   },
-   "pages": [
-    "page"
-   ],
-   "example": ".log-layout-narrow .log-page { max-width: 640px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-md-table",
-   "purpose": {
-    "ja": "固定ページの表",
-    "en": "A table on a fixed page"
-   },
-   "pages": [
-    "page"
-   ],
-   "example": ".log-md-table th { background: var(--log-field); }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-pager",
-   "purpose": {
-    "ja": "一覧のページ送り",
-    "en": "The page navigation of a list"
-   },
-   "pages": [
-    "list"
-   ],
-   "example": ".log-pager { margin-top: 40px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-post-nav",
-   "purpose": {
-    "ja": "記事の下の前後の記事へのリンク",
-    "en": "Links to the previous and next post"
-   },
-   "pages": [
-    "post"
-   ],
-   "example": ".log-post-nav { gap: 8px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-related",
-   "purpose": {
-    "ja": "記事の下の関連記事",
-    "en": "Related posts under a post"
-   },
-   "pages": [
-    "post"
-   ],
-   "example": ".log-related h2 { font-size: 16px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-empty",
-   "purpose": {
-    "ja": "記録がないときの文",
-    "en": "The text shown when a list is empty"
-   },
-   "pages": [
-    "list"
-   ],
-   "example": ".log-empty { text-align: center; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-sidebar",
-   "purpose": {
-    "ja": "サイドバー",
-    "en": "The sidebar"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-sidebar { font-size: 14px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-sidebar-block",
-   "purpose": {
-    "ja": "サイドバーの各項目。data-sidebar-id で項目を選べます（例：[data-sidebar-id=\"calendar\"]）",
-    "en": "Each sidebar block; data-sidebar-id picks one (e.g. [data-sidebar-id=\"calendar\"])"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-sidebar-block[data-sidebar-id=\"calendar\"] { display: none; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-widget",
-   "purpose": {
-    "ja": "枠付きのサイドバー項目",
-    "en": "A framed sidebar block"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-widget { box-shadow: none; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-profile-links",
-   "purpose": {
-    "ja": "プロフィールとリンク集",
-    "en": "The profile and links"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-profile-links { padding-top: 0; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-profile-icon",
-   "purpose": {
-    "ja": "プロフィールのアイコン",
-    "en": "The profile icon"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-profile-icon img { border-radius: 16px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-profile-name",
-   "purpose": {
-    "ja": "アイコンの下の名前",
-    "en": "The name under the profile icon"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-profile-name { font-size: 18px; }",
-   "since": "0.7.0"
-  },
-  {
-   "name": ".log-profile-message",
-   "purpose": {
-    "ja": "リンクの上のメッセージ（吹き出し）",
-    "en": "The message balloon above the links"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-profile-message { text-align: left; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-link-buttons",
-   "purpose": {
-    "ja": "リンクボタンの並び",
-    "en": "The list of link buttons"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-link-buttons { gap: 6px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-link-button",
-   "purpose": {
-    "ja": "リンクボタン1つ",
-    "en": "One link button"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-link-button { border-radius: 999px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-search",
-   "purpose": {
-    "ja": "サイドバーの検索欄",
-    "en": "The search box in the sidebar"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-search input { border-radius: 999px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-calendar",
-   "purpose": {
-    "ja": "カレンダー",
-    "en": "The calendar"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-calendar td { font-size: 12px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-tag-cloud",
-   "purpose": {
-    "ja": "ハッシュタグの一覧",
-    "en": "The hashtag list"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-tag-cloud a { font-size: 12px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-custom-block",
-   "purpose": {
-    "ja": "自分で追加したHTML枠",
-    "en": "An HTML box you added to the sidebar"
-   },
-   "pages": [
-    "sidebar"
-   ],
-   "example": ".log-custom-block { text-align: center; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-site-footer",
-   "purpose": {
-    "ja": "サイト下部",
-    "en": "The site footer"
-   },
-   "pages": [
-    "footer"
-   ],
-   "example": ".log-site-footer { padding-block: 40px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-footer-nav",
-   "purpose": {
-    "ja": "フッターのリンク",
-    "en": "The footer links"
-   },
-   "pages": [
-    "footer"
-   ],
-   "example": ".log-footer-nav a { color: inherit; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-footer-text",
-   "purpose": {
-    "ja": "サイト下部の表記",
-    "en": "The footer text"
-   },
-   "pages": [
-    "footer"
-   ],
-   "example": ".log-footer-text { font-size: 11px; }",
-   "since": "initial"
-  },
-  {
-   "name": ".log-toc",
-   "purpose": {
-    "ja": "記事・固定ページの目次（見出しが4つ以上のとき、最初の見出し２の上）",
-    "en": "The table of contents of an article or page (four or more headings, above the first level-2 heading)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-toc { background: var(--log-card); }",
-   "since": "0.8.0"
-  },
-  {
-   "name": ".log-toc-list",
-   "purpose": {
-    "ja": "目次の項目のリスト（.log-toc-2〜4 が見出しの大きさ）",
-    "en": "The list of entries in the table of contents (.log-toc-2 to 4 follow the heading level)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-toc-list .log-toc-3 { padding-left: 2em; }",
-   "since": "0.8.0"
-  },
-  {
-   "name": ".log-toc-rail",
-   "purpose": {
-    "ja": "記事の左に付いてくる目次（広い画面）",
-    "en": "The table of contents that follows beside the article (wide screens)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-toc-rail-card { border-radius: 12px; }",
-   "since": "0.8.0"
-  },
-  {
-   "name": ".log-toc-fab",
-   "purpose": {
-    "ja": "目次のボタン（狭い画面の右下。読んだ割合をリングで表示）",
-    "en": "The table of contents button (bottom right on narrower screens; its ring shows how much is read)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-toc-fab { color: var(--log-cyan); }",
-   "since": "0.8.0"
-  },
-  {
-   "name": ".log-toc-sheet",
-   "purpose": {
-    "ja": "目次のボタンで開くシート",
-    "en": "The sheet the table of contents button opens"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-toc-sheet { border-radius: 16px 16px 0 0; }",
-   "since": "0.8.0"
-  },
-  {
-   "name": ".log-code-block",
-   "purpose": {
-    "ja": "記事・固定ページのコードブロックの枠。中に pre.log-md-code と COPY ボタン",
-    "en": "The frame of a code block in an article or page; holds pre.log-md-code and the COPY button"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-code-block pre { font-size: 13px; }",
-   "since": "0.8.2"
-  },
-  {
-   "name": ".log-code-copy",
-   "purpose": {
-    "ja": "コードブロックの右上の COPY ボタン（コピーしたあとは .is-copied）",
-    "en": "The COPY button on the top right corner of a code block (.is-copied after copying)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-code-copy { color: var(--log-accent); }",
-   "since": "0.8.2"
-  },
-  {
-   "name": ".markdown-alert",
-   "purpose": {
-    "ja": "注意書きの箱（> [!NOTE] など。GitHubと同じクラス名）",
-    "en": "An alert box (> [!NOTE] and the rest, with GitHub's class names)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".markdown-alert { border-radius: 4px; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".markdown-alert-note",
-   "purpose": {
-    "ja": "補足（NOTE）の箱",
-    "en": "The NOTE box"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".markdown-alert-note { --alert: #0969da; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".markdown-alert-tip",
-   "purpose": {
-    "ja": "ヒント（TIP）の箱",
-    "en": "The TIP box"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".markdown-alert-tip { --alert: #1a7f37; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".markdown-alert-important",
-   "purpose": {
-    "ja": "重要（IMPORTANT）の箱",
-    "en": "The IMPORTANT box"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".markdown-alert-important { --alert: #8250df; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".markdown-alert-warning",
-   "purpose": {
-    "ja": "注意（WARNING）の箱",
-    "en": "The WARNING box"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".markdown-alert-warning { --alert: #9a6700; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".markdown-alert-caution",
-   "purpose": {
-    "ja": "警告（CAUTION）の箱",
-    "en": "The CAUTION box"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".markdown-alert-caution { --alert: #d1242f; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".markdown-alert-title",
-   "purpose": {
-    "ja": "注意書きの見出し（アイコンと「補足」などの文字）",
-    "en": "The title of an alert box (its icon and name)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".markdown-alert-title { font-size: 15px; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-mermaid",
-   "purpose": {
-    "ja": "図の枠（```mermaid で書いたフローチャート・シーケンス図）",
-    "en": "The frame of a diagram (a flowchart or sequence diagram written in ```mermaid)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-mermaid { background: var(--log-bg); }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-mermaid-zoom",
-   "purpose": {
-    "ja": "図の右上の「拡大」ボタン",
-    "en": "The Enlarge button on the top right corner of a diagram"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-mermaid-zoom { color: var(--log-accent); }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-mermaid-sheet",
-   "purpose": {
-    "ja": "「拡大」で開く、画面いっぱいの図",
-    "en": "The diagram over the whole screen, opened by Enlarge"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-mermaid-sheet { background: var(--log-card); }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-dg",
-   "purpose": {
-    "ja": "描いた図（SVG）。--dg-edge（枠と矢印の色）・--dg-line（線の色）・--dg-box（箱の色）・--dg-ink（文字の色）で色を変えられます",
-    "en": "A drawn diagram (SVG). Its colors follow --dg-edge (frames and strong arrows), --dg-line (lines), --dg-box (boxes) and --dg-ink (words)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-dg { --dg-edge: #e0607e; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-frame",
-   "purpose": {
-    "ja": "ページ埋込（[ページ埋込]URL[/ページ埋込]）の全体。--frame-width で枠の幅を変えられます",
-    "en": "A page embed ([Embed]URL[/Embed]) as a whole. --frame-width sets the width of its frame"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-frame { --frame-width: 100%; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-frame-stage",
-   "purpose": {
-    "ja": "ページ埋込の枠（読み込む前は表紙、押すとページ）",
-    "en": "The frame of a page embed (its cover, then the page once pressed)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-frame-stage { border-radius: 0; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-frame-play",
-   "purpose": {
-    "ja": "ページ埋込の表紙の「ページを読み込む」ステッカー",
-    "en": "The Load the page sticker on a page embed’s cover"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-frame-play { transform: none; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-frame-bar",
-   "purpose": {
-    "ja": "ページ埋込の下の行（別のタブで開くリンクと「全画面」ボタン）",
-    "en": "The row under a page embed (the link to open it in a new tab and the Full screen button)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-frame-bar { font-size: 13px; }",
-   "since": "0.11.0"
-  },
-  {
-   "name": ".log-button",
-   "purpose": {
-    "ja": "ボタン（[[文字]](URL)）。--button で色、--button-ink でアイコンの色を変えられます",
-    "en": "A button ([[words]](URL)). --button sets its color and --button-ink the icon color on it"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button { border-radius: 10px; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-icon",
-   "purpose": {
-    "ja": "ボタンの左の丸いアイコン",
-    "en": "The round icon on the left of a button"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-icon { width: 26px; height: 26px; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-label",
-   "purpose": {
-    "ja": "ボタンの文字",
-    "en": "The words of a button"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-label { letter-spacing: 0; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-solid",
-   "purpose": {
-    "ja": "塗りのボタン（solid）",
-    "en": "A filled button (solid)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-solid { box-shadow: none; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-blue",
-   "purpose": {
-    "ja": "青のボタン（blue）",
-    "en": "The blue button (blue)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-blue { --button: #0969da; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-green",
-   "purpose": {
-    "ja": "緑のボタン（green）",
-    "en": "The green button (green)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-green { --button: #1a7f37; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-orange",
-   "purpose": {
-    "ja": "橙のボタン（orange）",
-    "en": "The orange button (orange)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-orange { --button: #bc4c00; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-red",
-   "purpose": {
-    "ja": "赤のボタン（red）",
-    "en": "The red button (red)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-red { --button: #cf222e; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-purple",
-   "purpose": {
-    "ja": "紫のボタン（purple）",
-    "en": "The purple button (purple)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-purple { --button: #8250df; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-pink",
-   "purpose": {
-    "ja": "ピンクのボタン（pink）",
-    "en": "The pink button (pink)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-pink { --button: #bf3989; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-button-gray",
-   "purpose": {
-    "ja": "灰色のボタン（gray）",
-    "en": "The gray button (gray)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-button-gray { --button: #57606a; }",
-   "since": "0.14.2"
-  },
-  {
-   "name": ".log-comments",
-   "purpose": {
-    "ja": "記事・固定ページの下のコメント欄（見出し・一覧・書き込み欄）",
-    "en": "The comment block under a post or fixed page (heading, list and form)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-comments { border-radius: 0; }",
-   "since": "0.15.0"
-  },
-  {
-   "name": ".log-comment",
-   "purpose": {
-    "ja": "コメント1件（アイコン・ID・日時・スタンプ・文章）",
-    "en": "One comment (icon, ID, time, stamp and text)"
-   },
-   "pages": [
-    "post",
-    "page"
-   ],
-   "example": ".log-comment { padding: 12px 0; }",
-   "since": "0.15.0"
-  },
-  {
-   "name": ".log-hero",
-   "purpose": {
-    "ja": "トップのヘッダー画像の枠（トップの1ページ目だけ）",
-    "en": "The header image on the top page (its first page only)"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero { max-width: 1320px; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-short",
-   "purpose": {
-    "ja": "ヘッダー画像の高さ「低め」",
-    "en": ".log-hero with the height set to low"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-short { --log-hero-height: 200px; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-tall",
-   "purpose": {
-    "ja": "ヘッダー画像の高さ「高め」",
-    "en": ".log-hero with the height set to tall"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-tall { --log-hero-height: 70vh; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-slide",
-   "purpose": {
-    "ja": "ヘッダー画像の1枚（角丸と影の付く箱）",
-    "en": "One slide of the header image (the rounded, shadowed box)"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-slide { border: 1px solid var(--log-accent); }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-link",
-   "purpose": {
-    "ja": "画像と文字を包むリンク（リンク先がないときは div）",
-    "en": "The link around the picture and the text (a div when there is no link)"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": "a.log-hero-link:hover { filter: brightness(1.05); }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-img",
-   "purpose": {
-    "ja": "ヘッダー画像の img",
-    "en": "The header image’s img"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-img { object-position: center top; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-caption",
-   "purpose": {
-    "ja": "見出しと短い文を重ねる帯",
-    "en": "The band over the picture with the title and the short text"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-caption { text-align: right; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-title",
-   "purpose": {
-    "ja": "ヘッダー画像の見出し",
-    "en": "The header image’s title"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-title { letter-spacing: .1em; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-text",
-   "purpose": {
-    "ja": "ヘッダー画像の短い文",
-    "en": "The header image’s short text"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-text { font-style: italic; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-has-hero",
-   "purpose": {
-    "ja": "ヘッダー画像を出しているページの body",
-    "en": "The body of a page that shows the header image"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-has-hero .log-site-header { padding-bottom: 12px; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-track",
-   "purpose": {
-    "ja": "スライダーの横に流れる箱（2枚以上のとき）",
-    "en": "The row of slides that scrolls sideways (two or more slides)"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-track { border-radius: 0; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-controls",
-   "purpose": {
-    "ja": "スライダーのボタンと点の目印の帯（スマホでは画像の下）",
-    "en": "The band with the slider’s buttons and dots (under the picture on phones)"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-controls { background: #0008; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-pause",
-   "purpose": {
-    "ja": "自動送りの一時停止・再開ボタン",
-    "en": "The button that pauses and resumes the automatic advance"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-pause { color: var(--log-accent); }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-dots",
-   "purpose": {
-    "ja": "点の目印の並び",
-    "en": "The row of dots"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-dots { gap: 10px; }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-dot",
-   "purpose": {
-    "ja": "点の目印のボタン（今のスライドは aria-current=\"true\"）",
-    "en": "A dot button (the current slide has aria-current=\"true\")"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-dot[aria-current=\"true\"]::before { background: var(--log-accent); }",
-   "since": "next"
-  },
-  {
-   "name": ".log-hero-button",
-   "purpose": {
-    "ja": "スライドの上のボタン（「リンク先へ移動」でボタンの文字を入れたとき）",
-    "en": "The button on a slide (when it links somewhere and has button text)"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero-button { border-radius: 4px; }",
-   "since": "next"
-  }
- ],
- "variables": [
-  {
-   "name": "--log-accent",
-   "purpose": {
-    "ja": "テーマの強調色（ボタン・リンク・フチ）",
-    "en": "The theme accent (buttons, links, rims)"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-accent: #e85d75; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-bg",
-   "purpose": {
-    "ja": "ページの背景色",
-    "en": "The page background"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-bg: #fffaf3; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-card",
-   "purpose": {
-    "ja": "投稿や枠の背景色",
-    "en": "The background of posts and boxes"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-card: #ffffff; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-cyan",
-   "purpose": {
-    "ja": "アイコンの文字などの補助色",
-    "en": "A second color (icon letters and so on)"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-cyan: #0e7490; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-field",
-   "purpose": {
-    "ja": "入力欄やチップの背景色",
-    "en": "The background of fields and chips"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-field: #f3f4f6; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-line",
-   "purpose": {
-    "ja": "線・区切りの色",
-    "en": "Lines and borders"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-line: #e5e7eb; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-muted",
-   "purpose": {
-    "ja": "薄い文字の色（日付・補足）",
-    "en": "Muted text (dates, notes)"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-muted: #6b7280; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-on-accent",
-   "purpose": {
-    "ja": "強調色の上の文字の色",
-    "en": "Text on the accent color"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-on-accent: #fff; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-radius",
-   "purpose": {
-    "ja": "角の丸み",
-    "en": "The corner radius"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-radius: 6px; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-shadow",
-   "purpose": {
-    "ja": "投稿や枠の影",
-    "en": "The shadow of posts and boxes"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-shadow: none; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-text",
-   "purpose": {
-    "ja": "文字の色",
-    "en": "The text color"
-   },
-   "pages": [
-    "all"
-   ],
-   "example": ":root { --log-text: #222; }",
-   "since": "initial"
-  },
-  {
-   "name": "--log-hero-height",
-   "purpose": {
-    "ja": "ヘッダー画像の高さ",
-    "en": "The header image’s height"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero { --log-hero-height: 480px; }",
-   "since": "next"
-  },
-  {
-   "name": "--log-hero-radius",
-   "purpose": {
-    "ja": "ヘッダー画像の角丸",
-    "en": "The header image’s corner radius"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero { --log-hero-radius: 0; }",
-   "since": "next"
-  },
-  {
-   "name": "--log-hero-scrim",
-   "purpose": {
-    "ja": "見出しの下に敷く暗幕（背景の指定）",
-    "en": "The dark layer under the title (a background value)"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }",
-   "since": "next"
-  },
-  {
-   "name": "--log-hero-ink",
-   "purpose": {
-    "ja": "見出しと短い文の色",
-    "en": "The colour of the title and the short text"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero { --log-hero-ink: #fff8e7; }",
-   "since": "next"
-  },
-  {
-   "name": "--log-hero-gap",
-   "purpose": {
-    "ja": "ヘッダー画像の下の余白",
-    "en": "The space under the header image"
-   },
-   "pages": [
-    "list",
-    "page"
-   ],
-   "example": ".log-hero { --log-hero-gap: 40px; }",
-   "since": "next"
-  }
- ],
- "state": [
-  "can-next",
-  "can-prev",
-  "has-cover",
-  "has-logo",
-  "is-active",
-  "is-auto",
-  "is-awake",
-  "is-beat",
-  "is-center",
-  "is-copied",
-  "is-empty",
-  "is-error",
-  "is-full",
-  "is-hinting",
-  "is-holding",
-  "is-liked",
-  "is-locked",
-  "is-muted",
-  "is-newer",
-  "is-next",
-  "is-numbers",
-  "is-older",
-  "is-on",
-  "is-owner",
-  "is-past",
-  "is-pinned",
-  "is-post",
-  "is-plain",
-  "is-playing",
-  "is-preparing",
-  "is-prev",
-  "is-rated",
-  "is-ready",
-  "is-right",
-  "is-shown",
-  "is-simple",
-  "is-started",
-  "is-teaser",
-  "is-toc-target",
-  "is-single",
-  "is-touched",
-  "is-two",
-  "is-veiled",
-  "is-yes",
-  "selected",
-  "today",
-  "log-mermaid-open",
-  "is-actor",
-  "is-dashed",
-  "is-small",
-  "is-tag",
-  "is-number",
-  "is-strong",
-  "is-rect",
-  "is-box",
-  "is-circle",
-  "is-diamond",
-  "is-stadium",
-  "is-dotted",
-  "is-thick",
-  "is-full",
-  "is-cover",
-  "log-frame-covered",
-  "is-4x3",
-  "is-3x2",
-  "is-1x1",
-  "is-2x3",
-  "is-3x4",
-  "is-9x16",
-  "is-21x9",
-  "is-blocked",
-  "is-waiting",
-  "is-slider",
-  "is-paused",
-  "is-dragging"
- ],
- "internal": [
-  "btn",
-  "embeddedamazonmusic",
-  "embeddedapplemusic",
-  "embeddedaudiomack",
-  "embeddedbandcamp",
-  "embeddedbluesky",
-  "embeddedcodepen",
-  "embeddedfacebook",
-  "embeddedgigaviewer",
-  "embeddedinstagram",
-  "embeddedmastodon",
-  "embeddedmixcloud",
-  "embeddednicovideo",
-  "embeddednote",
-  "embeddedsoundcloud",
-  "embeddedspotify",
-  "embeddedsteam",
-  "embeddedthreads",
-  "embeddedtiktok",
-  "embeddedtweet",
-  "embeddedtwitch",
-  "embeddedvimeo",
-  "embeddedvoicy",
-  "embeddedyoutube",
-  "instagram-media",
-  "log-age-actions",
-  "log-age-dialog",
-  "log-all-chip",
-  "log-all-count",
-  "log-all-icon",
-  "log-all-link",
-  "log-archive-count",
-  "log-audio",
-  "log-avatar",
-  "log-banner",
-  "log-banner-link",
-  "log-calendar-nav",
-  "log-card",
-  "log-card-image",
-  "log-card-site",
-  "log-card-text",
-  "log-cat-icon",
-  "log-cat-list",
-  "log-cat-sep",
-  "log-categories-label",
-  "log-category-picker",
-  "log-code-icon-copy",
-  "log-code-icon-done",
-  "log-crumb",
-  "log-crumb-home",
-  "log-crumb-sep",
-  "log-delete-form",
-  "log-delete-link",
-  "log-edit-link",
-  "log-embed",
-  "log-embed-song",
-  "log-embed-source",
-  "log-embed-tall",
-  "log-embed-video",
-  "log-feed",
-  "log-figure-badge",
-  "log-footer-home",
-  "log-heading-2",
-  "log-heading-3",
-  "log-heading-4",
-  "log-latest",
-  "log-like-heart",
-  "log-like-pop",
-  "log-like-ready",
-  "log-link-grid",
-  "log-link-grid-1",
-  "log-link-icon",
-  "log-lock",
-  "log-lock-badge",
-  "log-lock-badge-icon",
-  "log-lock-error",
-  "log-lock-field",
-  "log-lock-icon",
-  "log-lock-input",
-  "log-lock-note",
-  "log-lock-open",
-  "log-lock-show",
-  "log-lock-submit",
-  "log-lock-submit-icon",
-  "log-lock-title",
-  "log-login-icon",
-  "log-login-link",
-  "log-mail-actions",
-  "log-mail-address",
-  "log-mail-body",
-  "log-mail-close",
-  "log-mail-dialog",
-  "log-mail-primary",
-  "log-mail-send",
-  "log-mail-status",
-  "log-manga",
-  "log-md-image",
-  "log-menu-backdrop",
-  "log-menu-close",
-  "log-menu-label",
-  "log-menu-open",
-  "log-nav-drop",
-  "log-nav-wait",
-  "log-navigating",
-  "log-pager-added",
-  "log-pager-arrow",
-  "log-pager-back",
-  "log-pager-end",
-  "log-pager-gap",
-  "log-pager-jump",
-  "log-pager-more",
-  "log-pager-num",
-  "log-pager-of",
-  "log-pager-pages",
-  "log-pager-row",
-  "log-pager-status",
-  "log-pager-step",
-  "log-pagination",
-  "log-pin-icon",
-  "log-player",
-  "log-player-caption",
-  "log-player-cover",
-  "log-player-length",
-  "log-player-loop",
-  "log-player-play",
-  "log-player-row",
-  "log-player-time",
-  "log-player-title",
-  "log-player-wave",
-  "log-post-nav-body",
-  "log-post-nav-kicker",
-  "log-post-nav-link",
-  "log-post-nav-tab",
-  "log-post-nav-title",
-  "log-post-new",
-  "log-private-note",
-  "log-profile-icon-framed",
-  "log-related-list",
-  "log-settings-avatar",
-  "log-share-btn",
-  "log-share-close",
-  "log-share-copy",
-  "log-share-dialog",
-  "log-share-dialog-body",
-  "log-share-icon",
-  "log-share-icon-copy",
-  "log-share-icon-done",
-  "log-share-open",
-  "log-share-preview",
-  "log-share-ready",
-  "log-share-service",
-  "log-share-services",
-  "log-share-status",
-  "log-sidebar-head",
-  "log-tile-badge",
-  "log-tile-blank",
-  "log-tile-body",
-  "log-tile-pin",
-  "log-tile-thumb",
-  "log-tile-veil",
-  "log-title-long",
-  "log-toc-2",
-  "log-toc-3",
-  "log-toc-4",
-  "log-toc-fab-done",
-  "log-toc-fab-icon",
-  "log-toc-fab-label",
-  "log-toc-fab-ring",
-  "log-toc-marker",
-  "log-toc-progress",
-  "log-toc-rail-card",
-  "log-toc-rail-title",
-  "log-toc-sheet-close",
-  "log-toc-sheet-head",
-  "log-topmenu-arrow",
-  "log-topmenu-inner",
-  "log-topmenu-links",
-  "log-topmenu-scroller",
-  "log-ui-icon",
-  "log-ui-icon-grip",
-  "log-veil",
-  "log-veil-badge",
-  "log-veil-cover",
-  "log-veil-icon",
-  "log-veil-image",
-  "log-veil-label",
-  "log-veil-media",
-  "log-veil-note",
-  "log-veil-offer",
-  "log-veil-post",
-  "log-veil-reset",
-  "log-veil-shade",
-  "log-veil-show",
-  "log-video",
-  "log-video-bar",
-  "log-video-big",
-  "log-video-done",
-  "log-video-loaded",
-  "log-video-screen",
-  "log-video-tool",
-  "log-video-track",
-  "log-video-unmute",
-  "log-video-volume",
-  "note",
-  "sr-only",
-  "twitter-tweet",
-  "markdown-alert-icon",
-  "log-mermaid-view",
-  "log-mermaid-source",
-  "log-mermaid-error",
-  "log-mermaid-icon",
-  "log-mermaid-sheet-bar",
-  "log-mermaid-sheet-tools",
-  "log-mermaid-sheet-close",
-  "log-mermaid-level",
-  "log-mermaid-stage",
-  "log-mermaid-figure",
-  "log-dg-actor",
-  "log-dg-edge",
-  "log-dg-edge-label",
-  "log-dg-frame",
-  "log-dg-frame-split",
-  "log-dg-frame-tag",
-  "log-dg-head",
-  "log-dg-head-open",
-  "log-dg-head-ring",
-  "log-dg-life",
-  "log-dg-line",
-  "log-dg-message",
-  "log-dg-node",
-  "log-dg-note",
-  "log-dg-number",
-  "log-dg-text",
-  "log-frame-start",
-  "log-frame-text",
-  "log-frame-icon",
-  "log-frame-open",
-  "log-frame-full",
-  "log-frame-close",
-  "log-frame-note",
-  "log-comments-title",
-  "log-comments-icon",
-  "log-comments-count",
-  "log-comments-note",
-  "log-comment-list",
-  "log-comment-icon",
-  "log-comment-body",
-  "log-comment-meta",
-  "log-comment-id",
-  "log-comment-me",
-  "log-comment-stamp",
-  "log-comment-text",
-  "log-comment-wait",
-  "log-comment-form",
-  "log-comment-icons",
-  "log-comment-icon-pick",
-  "log-comment-stamps",
-  "log-comment-stamp-btn",
-  "log-comment-text-label",
-  "log-comment-counter",
-  "log-comment-foot",
-  "log-comment-who",
-  "log-comment-send",
-  "log-comment-status",
-  "log-comment-stamp-set",
-  "log-comment-legend",
-  "log-comment-hint",
-  "log-comment-link",
-  "log-comment-link-icon",
-  "log-comment-thread",
-  "log-comment-replies",
-  "log-comment-name",
-  "log-comment-owner",
-  "log-comment-owner-icon",
-  "log-comment-to",
-  "log-comment-reply-btn",
-  "log-comment-replying",
-  "log-comment-cancel",
-  "log-comment-name-label",
-  "log-comments-form",
-  "log-comments-write",
-  "log-comments-write-icon",
-  "log-comment-trap",
-  "log-comment-quiz",
-  "log-comment-quiz-row",
-  "log-comment-quiz-sum"
- ],
- "dynamic": [
-  "is-box",
-  "is-center",
-  "is-circle",
-  "is-diamond",
-  "is-dotted",
-  "is-numbers",
-  "is-rect",
-  "is-right",
-  "is-simple",
-  "is-stadium",
-  "is-thick",
-  "log-layout-narrow",
-  "log-layout-wide",
-  "markdown-alert-caution",
-  "markdown-alert-important",
-  "markdown-alert-note",
-  "markdown-alert-tip",
-  "markdown-alert-warning",
-  "is-4x3",
-  "is-3x2",
-  "is-1x1",
-  "is-2x3",
-  "is-3x4",
-  "is-9x16",
-  "is-21x9",
-  "log-button-blue",
-  "log-button-green",
-  "log-button-orange",
-  "log-button-red",
-  "log-button-purple",
-  "log-button-pink",
-  "log-button-gray",
-  "log-button-solid",
-  "log-hero-short",
-  "log-hero-tall"
- ],
- "history": [
-  {
-   "version": "initial",
-   "note": {
-    "ja": "v0.6.0 の時点の一覧（それより前の追加時期は記録していません）",
-    "en": "The list as of v0.6.0 (earlier additions are not dated)"
-   }
-  },
-  {
-   "version": "0.7.0",
-   "added": [
-    ".log-post.is-pinned",
-    ".log-pin-badge",
-    ".log-lock-form",
-    ".log-profile-name"
-   ]
-  },
-  {
-   "version": "0.8.0",
-   "added": [
-    ".log-toc",
-    ".log-toc-list",
-    ".log-toc-rail",
-    ".log-toc-fab",
-    ".log-toc-sheet"
-   ]
-  },
-  {
-   "version": "0.8.2",
-   "added": [
-    ".log-code-block",
-    ".log-code-copy"
-   ]
-  },
-  {
-   "version": "0.11.0",
-   "added": [
-    ".markdown-alert",
-    ".markdown-alert-note",
-    ".markdown-alert-tip",
-    ".markdown-alert-important",
-    ".markdown-alert-warning",
-    ".markdown-alert-caution",
-    ".markdown-alert-title",
-    ".log-mermaid",
-    ".log-mermaid-zoom",
-    ".log-mermaid-sheet",
-    ".log-dg",
-    ".log-frame",
-    ".log-frame-stage",
-    ".log-frame-play",
-    ".log-frame-bar"
-   ]
-  },
-  {
-   "version": "0.14.2",
-   "added": [
-    ".log-button",
-    ".log-button-icon",
-    ".log-button-label",
-    ".log-button-solid",
-    ".log-button-blue",
-    ".log-button-green",
-    ".log-button-orange",
-    ".log-button-red",
-    ".log-button-purple",
-    ".log-button-pink",
-    ".log-button-gray"
-   ]
-  },
-  {
-   "version": "0.15.0",
-   "added": [
-    ".log-comments",
-    ".log-comment"
-   ]
-  },
-  {
-   "version": "next",
-   "added": [
-    ".log-hero",
-    ".log-hero-short",
-    ".log-hero-tall",
-    ".log-hero-slide",
-    ".log-hero-link",
-    ".log-hero-img",
-    ".log-hero-caption",
-    ".log-hero-title",
-    ".log-hero-text",
-    ".log-has-hero",
-    "--log-hero-height",
-    "--log-hero-radius",
-    "--log-hero-scrim",
-    "--log-hero-ink",
-    "--log-hero-gap",
-    ".log-hero-track",
-    ".log-hero-controls",
-    ".log-hero-pause",
-    ".log-hero-dots",
-    ".log-hero-dot",
-    ".log-hero-button"
-   ]
-  }
- ]
+  "_note": "Selectors for the additional CSS. Edit by hand with each release; manga/dev/css_catalog_check.py checks it. since: \"initial\" = in the list from the start (existed in v0.6.0; earlier history is not recorded), \"next\" = the coming release.",
+  "schema": 1,
+  "selectors": [
+    {
+      "name": "html[data-log-theme]",
+      "purpose": {
+        "ja": "テーマの切り替え。値はテーマ名（light-blue・dark-navy など）",
+        "en": "The theme in use; the value is its name (light-blue, dark-navy and so on)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": "html[data-log-theme=\"dark-navy\"] { --log-accent: #7dd3fc; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site",
+      "purpose": {
+        "ja": "公開ページのbody",
+        "en": "The body of every public page"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site { letter-spacing: .02em; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-header",
+      "purpose": {
+        "ja": "サイト名・ロゴ・紹介文の見出し部分",
+        "en": "The header with the site name, logo and description"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site-header { padding-block: 32px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-title",
+      "purpose": {
+        "ja": "サイト名（一覧ではh1、記事ではp）",
+        "en": "The site name (h1 on lists, p on a post)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site-title a { color: var(--log-accent); }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-logo",
+      "purpose": {
+        "ja": "タイトルロゴの画像",
+        "en": "The title logo image"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site-logo { max-height: 56px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-avatar",
+      "purpose": {
+        "ja": "サイト名の横のアイコン",
+        "en": "The icon beside the site name"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site-avatar { border-radius: 12px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-description",
+      "purpose": {
+        "ja": "サイト名の下の紹介文",
+        "en": "The description under the site name"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site-description { font-size: 13px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-topmenu",
+      "purpose": {
+        "ja": "トップメニュー",
+        "en": "The top menu"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-topmenu { border-bottom: 1px solid var(--log-line); }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-menu-toggle",
+      "purpose": {
+        "ja": "スマホのMENUボタン",
+        "en": "The MENU button on phones"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-menu-toggle { background: var(--log-accent); }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-grid",
+      "purpose": {
+        "ja": "本文とサイドバーを並べる枠",
+        "en": "The grid holding the main column and the sidebar"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site-grid { max-width: 1200px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-main",
+      "purpose": {
+        "ja": "本文の列（投稿一覧・記事・固定ページ）",
+        "en": "The main column (lists, posts, fixed pages)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-site-main { gap: 32px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-breadcrumb",
+      "purpose": {
+        "ja": "パンくずリスト",
+        "en": "The breadcrumb trail"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-breadcrumb { font-size: 12px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-archive-head",
+      "purpose": {
+        "ja": "カテゴリ・タグ・日付・検索の一覧の見出し部分",
+        "en": "The heading row of a category, tag, date or search list"
+      },
+      "pages": [
+        "list"
+      ],
+      "example": ".log-archive-head { margin-bottom: 24px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-archive-title",
+      "purpose": {
+        "ja": "上の見出しの文字",
+        "en": "The title in that row"
+      },
+      "pages": [
+        "list"
+      ],
+      "example": ".log-archive-title { font-size: 22px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-post",
+      "purpose": {
+        "ja": "1件の投稿（ミニブログ表示・記事のページ）",
+        "en": "One post (mini blog lists and the post page)"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-post { border-radius: 4px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-post.is-pinned",
+      "purpose": {
+        "ja": "ピン留めした投稿",
+        "en": "A pinned post"
+      },
+      "pages": [
+        "list"
+      ],
+      "example": ".log-post.is-pinned { outline: 2px solid var(--log-accent); }",
+      "since": "0.7.0"
+    },
+    {
+      "name": ".log-post-meta",
+      "purpose": {
+        "ja": "投稿のアイコン・名前・日付の行",
+        "en": "The row with the icon, name and date of a post"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-post-meta time { font-weight: 700; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-pin-badge",
+      "purpose": {
+        "ja": "ピン留めの印",
+        "en": "The pinned mark"
+      },
+      "pages": [
+        "list"
+      ],
+      "example": ".log-pin-badge { color: var(--log-accent); }",
+      "since": "0.7.0"
+    },
+    {
+      "name": ".log-body",
+      "purpose": {
+        "ja": "投稿の本文",
+        "en": "The text of a post"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-body { line-height: 2; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-figure",
+      "purpose": {
+        "ja": "本文の画像1枚",
+        "en": "One picture in a post"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-figure img { border-radius: 0; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-gallery",
+      "purpose": {
+        "ja": "続けて並べた画像のまとまり",
+        "en": "A row of pictures posted together"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-gallery { gap: 2px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-categories",
+      "purpose": {
+        "ja": "投稿の下のカテゴリ",
+        "en": "The categories under a post"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-categories { font-size: 12px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-share",
+      "purpose": {
+        "ja": "投稿の下の共有・いいねの行",
+        "en": "The share and like row under a post"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-share { justify-content: flex-end; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-like",
+      "purpose": {
+        "ja": "いいねボタン",
+        "en": "The like button"
+      },
+      "pages": [
+        "list",
+        "post"
+      ],
+      "example": ".log-like { color: #e0245e; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-lock-form",
+      "purpose": {
+        "ja": "鍵付きの投稿・固定ページのパスワード入力欄",
+        "en": "The password form of a locked post or page"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-lock-form { max-width: 420px; }",
+      "since": "0.7.0"
+    },
+    {
+      "name": ".log-tiles",
+      "purpose": {
+        "ja": "タイル表示の一覧",
+        "en": "The tile list"
+      },
+      "pages": [
+        "tiles"
+      ],
+      "example": ".log-tiles { gap: 8px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-tile",
+      "purpose": {
+        "ja": "タイル1枚",
+        "en": "One tile"
+      },
+      "pages": [
+        "tiles"
+      ],
+      "example": ".log-tile { border-radius: 0; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-tile-title",
+      "purpose": {
+        "ja": "タイルの題名",
+        "en": "The title on a tile"
+      },
+      "pages": [
+        "tiles"
+      ],
+      "example": ".log-tile-title { font-size: 13px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-page",
+      "purpose": {
+        "ja": "固定ページの本体",
+        "en": "The article of a fixed page"
+      },
+      "pages": [
+        "page"
+      ],
+      "example": ".log-page h1 { text-align: center; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-page-body",
+      "purpose": {
+        "ja": "固定ページの本文",
+        "en": "The text of a fixed page"
+      },
+      "pages": [
+        "page"
+      ],
+      "example": ".log-page-body { line-height: 1.9; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-layout-wide",
+      "purpose": {
+        "ja": "幅広レイアウトの固定ページ（bodyに付きます）",
+        "en": "A fixed page with the wide layout (on body)"
+      },
+      "pages": [
+        "page"
+      ],
+      "example": ".log-layout-wide .log-page { max-width: none; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-layout-narrow",
+      "purpose": {
+        "ja": "狭いレイアウトの固定ページ（bodyに付きます）",
+        "en": "A fixed page with the narrow layout (on body)"
+      },
+      "pages": [
+        "page"
+      ],
+      "example": ".log-layout-narrow .log-page { max-width: 640px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-md-table",
+      "purpose": {
+        "ja": "固定ページの表",
+        "en": "A table on a fixed page"
+      },
+      "pages": [
+        "page"
+      ],
+      "example": ".log-md-table th { background: var(--log-field); }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-pager",
+      "purpose": {
+        "ja": "一覧のページ送り",
+        "en": "The page navigation of a list"
+      },
+      "pages": [
+        "list"
+      ],
+      "example": ".log-pager { margin-top: 40px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-post-nav",
+      "purpose": {
+        "ja": "記事の下の前後の記事へのリンク",
+        "en": "Links to the previous and next post"
+      },
+      "pages": [
+        "post"
+      ],
+      "example": ".log-post-nav { gap: 8px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-related",
+      "purpose": {
+        "ja": "記事の下の関連記事",
+        "en": "Related posts under a post"
+      },
+      "pages": [
+        "post"
+      ],
+      "example": ".log-related h2 { font-size: 16px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-empty",
+      "purpose": {
+        "ja": "記録がないときの文",
+        "en": "The text shown when a list is empty"
+      },
+      "pages": [
+        "list"
+      ],
+      "example": ".log-empty { text-align: center; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-sidebar",
+      "purpose": {
+        "ja": "サイドバー",
+        "en": "The sidebar"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-sidebar { font-size: 14px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-sidebar-block",
+      "purpose": {
+        "ja": "サイドバーの各項目。data-sidebar-id で項目を選べます（例：[data-sidebar-id=\"calendar\"]）",
+        "en": "Each sidebar block; data-sidebar-id picks one (e.g. [data-sidebar-id=\"calendar\"])"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-sidebar-block[data-sidebar-id=\"calendar\"] { display: none; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-widget",
+      "purpose": {
+        "ja": "枠付きのサイドバー項目",
+        "en": "A framed sidebar block"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-widget { box-shadow: none; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-profile-links",
+      "purpose": {
+        "ja": "プロフィールとリンク集",
+        "en": "The profile and links"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-profile-links { padding-top: 0; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-profile-icon",
+      "purpose": {
+        "ja": "プロフィールのアイコン",
+        "en": "The profile icon"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-profile-icon img { border-radius: 16px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-profile-name",
+      "purpose": {
+        "ja": "アイコンの下の名前",
+        "en": "The name under the profile icon"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-profile-name { font-size: 18px; }",
+      "since": "0.7.0"
+    },
+    {
+      "name": ".log-profile-message",
+      "purpose": {
+        "ja": "リンクの上のメッセージ（吹き出し）",
+        "en": "The message balloon above the links"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-profile-message { text-align: left; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-link-buttons",
+      "purpose": {
+        "ja": "リンクボタンの並び",
+        "en": "The list of link buttons"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-link-buttons { gap: 6px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-link-button",
+      "purpose": {
+        "ja": "リンクボタン1つ",
+        "en": "One link button"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-link-button { border-radius: 999px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-search",
+      "purpose": {
+        "ja": "サイドバーの検索欄",
+        "en": "The search box in the sidebar"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-search input { border-radius: 999px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-calendar",
+      "purpose": {
+        "ja": "カレンダー",
+        "en": "The calendar"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-calendar td { font-size: 12px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-tag-cloud",
+      "purpose": {
+        "ja": "ハッシュタグの一覧",
+        "en": "The hashtag list"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-tag-cloud a { font-size: 12px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-custom-block",
+      "purpose": {
+        "ja": "自分で追加したHTML枠",
+        "en": "An HTML box you added to the sidebar"
+      },
+      "pages": [
+        "sidebar"
+      ],
+      "example": ".log-custom-block { text-align: center; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-site-footer",
+      "purpose": {
+        "ja": "サイト下部",
+        "en": "The site footer"
+      },
+      "pages": [
+        "footer"
+      ],
+      "example": ".log-site-footer { padding-block: 40px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-footer-nav",
+      "purpose": {
+        "ja": "フッターのリンク",
+        "en": "The footer links"
+      },
+      "pages": [
+        "footer"
+      ],
+      "example": ".log-footer-nav a { color: inherit; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-footer-text",
+      "purpose": {
+        "ja": "サイト下部の表記",
+        "en": "The footer text"
+      },
+      "pages": [
+        "footer"
+      ],
+      "example": ".log-footer-text { font-size: 11px; }",
+      "since": "initial"
+    },
+    {
+      "name": ".log-toc",
+      "purpose": {
+        "ja": "記事・固定ページの目次（見出しが4つ以上のとき、最初の見出し２の上）",
+        "en": "The table of contents of an article or page (four or more headings, above the first level-2 heading)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-toc { background: var(--log-card); }",
+      "since": "0.8.0"
+    },
+    {
+      "name": ".log-toc-list",
+      "purpose": {
+        "ja": "目次の項目のリスト（.log-toc-2〜4 が見出しの大きさ）",
+        "en": "The list of entries in the table of contents (.log-toc-2 to 4 follow the heading level)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-toc-list .log-toc-3 { padding-left: 2em; }",
+      "since": "0.8.0"
+    },
+    {
+      "name": ".log-toc-rail",
+      "purpose": {
+        "ja": "記事の左に付いてくる目次（広い画面）",
+        "en": "The table of contents that follows beside the article (wide screens)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-toc-rail-card { border-radius: 12px; }",
+      "since": "0.8.0"
+    },
+    {
+      "name": ".log-toc-fab",
+      "purpose": {
+        "ja": "目次のボタン（狭い画面の右下。読んだ割合をリングで表示）",
+        "en": "The table of contents button (bottom right on narrower screens; its ring shows how much is read)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-toc-fab { color: var(--log-cyan); }",
+      "since": "0.8.0"
+    },
+    {
+      "name": ".log-toc-sheet",
+      "purpose": {
+        "ja": "目次のボタンで開くシート",
+        "en": "The sheet the table of contents button opens"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-toc-sheet { border-radius: 16px 16px 0 0; }",
+      "since": "0.8.0"
+    },
+    {
+      "name": ".log-code-block",
+      "purpose": {
+        "ja": "記事・固定ページのコードブロックの枠。中に pre.log-md-code と COPY ボタン",
+        "en": "The frame of a code block in an article or page; holds pre.log-md-code and the COPY button"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-code-block pre { font-size: 13px; }",
+      "since": "0.8.2"
+    },
+    {
+      "name": ".log-code-copy",
+      "purpose": {
+        "ja": "コードブロックの右上の COPY ボタン（コピーしたあとは .is-copied）",
+        "en": "The COPY button on the top right corner of a code block (.is-copied after copying)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-code-copy { color: var(--log-accent); }",
+      "since": "0.8.2"
+    },
+    {
+      "name": ".markdown-alert",
+      "purpose": {
+        "ja": "注意書きの箱（> [!NOTE] など。GitHubと同じクラス名）",
+        "en": "An alert box (> [!NOTE] and the rest, with GitHub's class names)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".markdown-alert { border-radius: 4px; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".markdown-alert-note",
+      "purpose": {
+        "ja": "補足（NOTE）の箱",
+        "en": "The NOTE box"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".markdown-alert-note { --alert: #0969da; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".markdown-alert-tip",
+      "purpose": {
+        "ja": "ヒント（TIP）の箱",
+        "en": "The TIP box"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".markdown-alert-tip { --alert: #1a7f37; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".markdown-alert-important",
+      "purpose": {
+        "ja": "重要（IMPORTANT）の箱",
+        "en": "The IMPORTANT box"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".markdown-alert-important { --alert: #8250df; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".markdown-alert-warning",
+      "purpose": {
+        "ja": "注意（WARNING）の箱",
+        "en": "The WARNING box"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".markdown-alert-warning { --alert: #9a6700; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".markdown-alert-caution",
+      "purpose": {
+        "ja": "警告（CAUTION）の箱",
+        "en": "The CAUTION box"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".markdown-alert-caution { --alert: #d1242f; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".markdown-alert-title",
+      "purpose": {
+        "ja": "注意書きの見出し（アイコンと「補足」などの文字）",
+        "en": "The title of an alert box (its icon and name)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".markdown-alert-title { font-size: 15px; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-mermaid",
+      "purpose": {
+        "ja": "図の枠（```mermaid で書いたフローチャート・シーケンス図）",
+        "en": "The frame of a diagram (a flowchart or sequence diagram written in ```mermaid)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-mermaid { background: var(--log-bg); }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-mermaid-zoom",
+      "purpose": {
+        "ja": "図の右上の「拡大」ボタン",
+        "en": "The Enlarge button on the top right corner of a diagram"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-mermaid-zoom { color: var(--log-accent); }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-mermaid-sheet",
+      "purpose": {
+        "ja": "「拡大」で開く、画面いっぱいの図",
+        "en": "The diagram over the whole screen, opened by Enlarge"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-mermaid-sheet { background: var(--log-card); }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-dg",
+      "purpose": {
+        "ja": "描いた図（SVG）。--dg-edge（枠と矢印の色）・--dg-line（線の色）・--dg-box（箱の色）・--dg-ink（文字の色）で色を変えられます",
+        "en": "A drawn diagram (SVG). Its colors follow --dg-edge (frames and strong arrows), --dg-line (lines), --dg-box (boxes) and --dg-ink (words)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-dg { --dg-edge: #e0607e; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-frame",
+      "purpose": {
+        "ja": "ページ埋込（[ページ埋込]URL[/ページ埋込]）の全体。--frame-width で枠の幅を変えられます",
+        "en": "A page embed ([Embed]URL[/Embed]) as a whole. --frame-width sets the width of its frame"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-frame { --frame-width: 100%; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-frame-stage",
+      "purpose": {
+        "ja": "ページ埋込の枠（読み込む前は表紙、押すとページ）",
+        "en": "The frame of a page embed (its cover, then the page once pressed)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-frame-stage { border-radius: 0; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-frame-play",
+      "purpose": {
+        "ja": "ページ埋込の表紙の「ページを読み込む」ステッカー",
+        "en": "The Load the page sticker on a page embed’s cover"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-frame-play { transform: none; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-frame-bar",
+      "purpose": {
+        "ja": "ページ埋込の下の行（別のタブで開くリンクと「全画面」ボタン）",
+        "en": "The row under a page embed (the link to open it in a new tab and the Full screen button)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-frame-bar { font-size: 13px; }",
+      "since": "0.11.0"
+    },
+    {
+      "name": ".log-button",
+      "purpose": {
+        "ja": "ボタン（[[文字]](URL)）。--button で色、--button-ink でアイコンの色を変えられます",
+        "en": "A button ([[words]](URL)). --button sets its color and --button-ink the icon color on it"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button { border-radius: 10px; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-icon",
+      "purpose": {
+        "ja": "ボタンの左の丸いアイコン",
+        "en": "The round icon on the left of a button"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-icon { width: 26px; height: 26px; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-label",
+      "purpose": {
+        "ja": "ボタンの文字",
+        "en": "The words of a button"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-label { letter-spacing: 0; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-solid",
+      "purpose": {
+        "ja": "塗りのボタン（solid）",
+        "en": "A filled button (solid)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-solid { box-shadow: none; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-blue",
+      "purpose": {
+        "ja": "青のボタン（blue）",
+        "en": "The blue button (blue)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-blue { --button: #0969da; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-green",
+      "purpose": {
+        "ja": "緑のボタン（green）",
+        "en": "The green button (green)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-green { --button: #1a7f37; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-orange",
+      "purpose": {
+        "ja": "橙のボタン（orange）",
+        "en": "The orange button (orange)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-orange { --button: #bc4c00; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-red",
+      "purpose": {
+        "ja": "赤のボタン（red）",
+        "en": "The red button (red)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-red { --button: #cf222e; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-purple",
+      "purpose": {
+        "ja": "紫のボタン（purple）",
+        "en": "The purple button (purple)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-purple { --button: #8250df; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-pink",
+      "purpose": {
+        "ja": "ピンクのボタン（pink）",
+        "en": "The pink button (pink)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-pink { --button: #bf3989; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-button-gray",
+      "purpose": {
+        "ja": "灰色のボタン（gray）",
+        "en": "The gray button (gray)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-button-gray { --button: #57606a; }",
+      "since": "0.14.2"
+    },
+    {
+      "name": ".log-comments",
+      "purpose": {
+        "ja": "記事・固定ページの下のコメント欄（見出し・一覧・書き込み欄）",
+        "en": "The comment block under a post or fixed page (heading, list and form)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-comments { border-radius: 0; }",
+      "since": "0.15.0"
+    },
+    {
+      "name": ".log-comment",
+      "purpose": {
+        "ja": "コメント1件（アイコン・ID・日時・スタンプ・文章）",
+        "en": "One comment (icon, ID, time, stamp and text)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-comment { padding: 12px 0; }",
+      "since": "0.15.0"
+    },
+    {
+      "name": ".log-hero",
+      "purpose": {
+        "ja": "トップのヘッダー画像の枠（トップの1ページ目だけ）",
+        "en": "The header image on the top page (its first page only)"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero { max-width: 1320px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-short",
+      "purpose": {
+        "ja": "ヘッダー画像の高さ「低め」",
+        "en": ".log-hero with the height set to low"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-short { --log-hero-height: 200px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-tall",
+      "purpose": {
+        "ja": "ヘッダー画像の高さ「高め」",
+        "en": ".log-hero with the height set to tall"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-tall { --log-hero-height: 70vh; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-slide",
+      "purpose": {
+        "ja": "ヘッダー画像の1枚（角丸と影の付く箱）",
+        "en": "One slide of the header image (the rounded, shadowed box)"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-slide { border: 1px solid var(--log-accent); }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-link",
+      "purpose": {
+        "ja": "画像と文字を包むリンク（リンク先がないときは div）",
+        "en": "The link around the picture and the text (a div when there is no link)"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": "a.log-hero-link:hover { filter: brightness(1.05); }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-img",
+      "purpose": {
+        "ja": "ヘッダー画像の img",
+        "en": "The header image’s img"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-img { object-position: center top; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-caption",
+      "purpose": {
+        "ja": "見出しと短い文を重ねる帯",
+        "en": "The band over the picture with the title and the short text"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-caption { text-align: right; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-title",
+      "purpose": {
+        "ja": "ヘッダー画像の見出し",
+        "en": "The header image’s title"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-title { letter-spacing: .1em; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-text",
+      "purpose": {
+        "ja": "ヘッダー画像の短い文",
+        "en": "The header image’s short text"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-text { font-style: italic; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-has-hero",
+      "purpose": {
+        "ja": "ヘッダー画像を出しているページの body",
+        "en": "The body of a page that shows the header image"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-has-hero .log-site-header { padding-bottom: 12px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-track",
+      "purpose": {
+        "ja": "スライダーの横に流れる箱（2枚以上のとき）",
+        "en": "The row of slides that scrolls sideways (two or more slides)"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-track { border-radius: 0; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-controls",
+      "purpose": {
+        "ja": "スライダーのボタンと点の目印の帯（スマホでは画像の下）",
+        "en": "The band with the slider’s buttons and dots (under the picture on phones)"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-controls { background: #0008; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-pause",
+      "purpose": {
+        "ja": "自動送りの一時停止・再開ボタン",
+        "en": "The button that pauses and resumes the automatic advance"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-pause { color: var(--log-accent); }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-dots",
+      "purpose": {
+        "ja": "点の目印の並び",
+        "en": "The row of dots"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-dots { gap: 10px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-dot",
+      "purpose": {
+        "ja": "点の目印のボタン（今のスライドは aria-current=\"true\"）",
+        "en": "A dot button (the current slide has aria-current=\"true\")"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-dot[aria-current=\"true\"]::before { background: var(--log-accent); }",
+      "since": "next"
+    },
+    {
+      "name": ".log-hero-button",
+      "purpose": {
+        "ja": "スライドの上のボタン（「リンク先へ移動」でボタンの文字を入れたとき）",
+        "en": "The button on a slide (when it links somewhere and has button text)"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero-button { border-radius: 4px; }",
+      "since": "next"
+    },
+    {
+      "name": "html[data-log-outfit]",
+      "purpose": {
+        "ja": "使っている着せ替え。値は着せ替えのslug（着せ替えのCSSの中や追加CSSで、着せ替えごとに書き分けるとき）",
+        "en": "The outfit in use; the value is its slug (to write CSS for one outfit, in the additional CSS for example)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": "html[data-log-outfit=\"neon-galaxy\"] .log-post { border-radius: 0; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-view-top",
+      "purpose": {
+        "ja": "ページの種類：トップの1ページ目（トップを固定ページにしているときはその固定ページ）",
+        "en": "Page kind: The top's first page (the fixed page when the top is one)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-view-top .log-site-header { padding-block: 12px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-view-list",
+      "purpose": {
+        "ja": "ページの種類：投稿の一覧（2ページ目以降・カテゴリ・タグ・検索・ブログ）",
+        "en": "Page kind: Post lists (page 2 and after, categories, tags, search, the blog)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-view-list .log-site-header { padding-block: 12px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-view-post",
+      "purpose": {
+        "ja": "ページの種類：記事のページ",
+        "en": "Page kind: A post page"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-view-post .log-site-header { padding-block: 12px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-view-page",
+      "purpose": {
+        "ja": "ページの種類：固定ページ（トップにしているものを除く）",
+        "en": "Page kind: A fixed page (other than one used as the top)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ".log-view-page .log-site-header { padding-block: 12px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot",
+      "purpose": {
+        "ja": "差し込み口の枠（部品があるときだけ出る。中身のない場所は何も出さない）",
+        "en": "A slot (printed only when it has parts; an empty one prints nothing)"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-slot { gap: 20px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-post-top",
+      "purpose": {
+        "ja": "差し込み口「記事のタイトルの下」",
+        "en": "The slot under the title of a post"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-post-top { margin-bottom: 28px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-post-bottom",
+      "purpose": {
+        "ja": "差し込み口「記事の下（コメントの前）」",
+        "en": "The slot under a post (before the comments)"
+      },
+      "pages": [
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-post-bottom > * { border-width: 2px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-sidebar-top",
+      "purpose": {
+        "ja": "差し込み口「サイドバーの上」",
+        "en": "The slot at the top of the sidebar"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-sidebar-top { margin-bottom: 24px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-footer-top",
+      "purpose": {
+        "ja": "差し込み口「フッターの上」",
+        "en": "The slot above the footer"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-footer-top { max-width: 1320px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-heading",
+      "purpose": {
+        "ja": "広告枠・文章の部品の見出し",
+        "en": "The heading of an ad or note part"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-heading { color: var(--log-accent); }",
+      "since": "next"
+    },
+    {
+      "name": ".log-author-box",
+      "purpose": {
+        "ja": "部品「この記事を書いた人」の枠",
+        "en": "The who-wrote-this part"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-author-box { border-color: var(--log-accent); }",
+      "since": "next"
+    },
+    {
+      "name": ".log-author-heading",
+      "purpose": {
+        "ja": "「この記事を書いた人」の見出し",
+        "en": "The heading of the who-wrote-this part"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-author-heading { font-size: .9rem; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-author-avatar",
+      "purpose": {
+        "ja": "「この記事を書いた人」のアイコン",
+        "en": "The icon in the who-wrote-this part"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-site .log-author-avatar { width: 96px; height: 96px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-author-name",
+      "purpose": {
+        "ja": "「この記事を書いた人」の名前",
+        "en": "The name in the who-wrote-this part"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-author-name { font-size: 1.2rem; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-author-bio",
+      "purpose": {
+        "ja": "「この記事を書いた人」の自己紹介の文",
+        "en": "The introduction in the who-wrote-this part"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-author-bio { color: var(--log-muted); }",
+      "since": "next"
+    },
+    {
+      "name": ".log-author-links",
+      "purpose": {
+        "ja": "「この記事を書いた人」のリンク（プロフィールとリンク集のもの）",
+        "en": "The links in the who-wrote-this part (those of the profile and links block)"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-author-links { gap: 12px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-ad",
+      "purpose": {
+        "ja": "部品「広告枠」（画像＋リンク）",
+        "en": "The ad part (a picture with a link)"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-ad img { border-radius: 0; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-ad-label",
+      "purpose": {
+        "ja": "広告枠の「広告」の表記",
+        "en": "The ad mark of the ad part"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-ad-label { float: right; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-slot-text",
+      "purpose": {
+        "ja": "部品「文章（Markdown）」",
+        "en": "The note part (Markdown)"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-slot-text { font-size: .9rem; }",
+      "since": "next"
+    }
+  ],
+  "variables": [
+    {
+      "name": "--log-accent",
+      "purpose": {
+        "ja": "テーマの強調色（ボタン・リンク・フチ）",
+        "en": "The theme accent (buttons, links, rims)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-accent: #e85d75; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-bg",
+      "purpose": {
+        "ja": "ページの背景色",
+        "en": "The page background"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-bg: #fffaf3; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-card",
+      "purpose": {
+        "ja": "投稿や枠の背景色",
+        "en": "The background of posts and boxes"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-card: #ffffff; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-cyan",
+      "purpose": {
+        "ja": "アイコンの文字などの補助色",
+        "en": "A second color (icon letters and so on)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-cyan: #0e7490; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-field",
+      "purpose": {
+        "ja": "入力欄やチップの背景色",
+        "en": "The background of fields and chips"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-field: #f3f4f6; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-line",
+      "purpose": {
+        "ja": "線・区切りの色",
+        "en": "Lines and borders"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-line: #e5e7eb; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-muted",
+      "purpose": {
+        "ja": "薄い文字の色（日付・補足）",
+        "en": "Muted text (dates, notes)"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-muted: #6b7280; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-on-accent",
+      "purpose": {
+        "ja": "強調色の上の文字の色",
+        "en": "Text on the accent color"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-on-accent: #fff; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-radius",
+      "purpose": {
+        "ja": "角の丸み",
+        "en": "The corner radius"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-radius: 6px; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-shadow",
+      "purpose": {
+        "ja": "投稿や枠の影",
+        "en": "The shadow of posts and boxes"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-shadow: none; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-text",
+      "purpose": {
+        "ja": "文字の色",
+        "en": "The text color"
+      },
+      "pages": [
+        "all"
+      ],
+      "example": ":root { --log-text: #222; }",
+      "since": "initial"
+    },
+    {
+      "name": "--log-hero-height",
+      "purpose": {
+        "ja": "ヘッダー画像の高さ",
+        "en": "The header image’s height"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero { --log-hero-height: 480px; }",
+      "since": "next"
+    },
+    {
+      "name": "--log-hero-radius",
+      "purpose": {
+        "ja": "ヘッダー画像の角丸",
+        "en": "The header image’s corner radius"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero { --log-hero-radius: 0; }",
+      "since": "next"
+    },
+    {
+      "name": "--log-hero-scrim",
+      "purpose": {
+        "ja": "見出しの下に敷く暗幕（背景の指定）",
+        "en": "The dark layer under the title (a background value)"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero { --log-hero-scrim: linear-gradient(to top, #0009, transparent); }",
+      "since": "next"
+    },
+    {
+      "name": "--log-hero-ink",
+      "purpose": {
+        "ja": "見出しと短い文の色",
+        "en": "The colour of the title and the short text"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero { --log-hero-ink: #fff8e7; }",
+      "since": "next"
+    },
+    {
+      "name": "--log-hero-gap",
+      "purpose": {
+        "ja": "ヘッダー画像の下の余白",
+        "en": "The space under the header image"
+      },
+      "pages": [
+        "list",
+        "page"
+      ],
+      "example": ".log-hero { --log-hero-gap: 40px; }",
+      "since": "next"
+    }
+  ],
+  "state": [
+    "can-next",
+    "can-prev",
+    "has-cover",
+    "has-logo",
+    "is-active",
+    "is-auto",
+    "is-awake",
+    "is-beat",
+    "is-center",
+    "is-copied",
+    "is-empty",
+    "is-error",
+    "is-full",
+    "is-hinting",
+    "is-holding",
+    "is-liked",
+    "is-locked",
+    "is-muted",
+    "is-newer",
+    "is-next",
+    "is-numbers",
+    "is-older",
+    "is-on",
+    "is-owner",
+    "is-past",
+    "is-pinned",
+    "is-post",
+    "is-plain",
+    "is-playing",
+    "is-preparing",
+    "is-prev",
+    "is-rated",
+    "is-ready",
+    "is-right",
+    "is-shown",
+    "is-simple",
+    "is-started",
+    "is-teaser",
+    "is-toc-target",
+    "is-single",
+    "is-touched",
+    "is-two",
+    "is-veiled",
+    "is-yes",
+    "selected",
+    "today",
+    "log-mermaid-open",
+    "is-actor",
+    "is-dashed",
+    "is-small",
+    "is-tag",
+    "is-number",
+    "is-strong",
+    "is-rect",
+    "is-box",
+    "is-circle",
+    "is-diamond",
+    "is-stadium",
+    "is-dotted",
+    "is-thick",
+    "is-full",
+    "is-cover",
+    "log-frame-covered",
+    "is-4x3",
+    "is-3x2",
+    "is-1x1",
+    "is-2x3",
+    "is-3x4",
+    "is-9x16",
+    "is-21x9",
+    "is-blocked",
+    "is-waiting",
+    "is-slider",
+    "is-paused",
+    "is-dragging"
+  ],
+  "internal": [
+    "btn",
+    "embeddedamazonmusic",
+    "embeddedapplemusic",
+    "embeddedaudiomack",
+    "embeddedbandcamp",
+    "embeddedbluesky",
+    "embeddedcodepen",
+    "embeddedfacebook",
+    "embeddedgigaviewer",
+    "embeddedinstagram",
+    "embeddedmastodon",
+    "embeddedmixcloud",
+    "embeddednicovideo",
+    "embeddednote",
+    "embeddedsoundcloud",
+    "embeddedspotify",
+    "embeddedsteam",
+    "embeddedthreads",
+    "embeddedtiktok",
+    "embeddedtweet",
+    "embeddedtwitch",
+    "embeddedvimeo",
+    "embeddedvoicy",
+    "embeddedyoutube",
+    "instagram-media",
+    "log-age-actions",
+    "log-age-dialog",
+    "log-all-chip",
+    "log-all-count",
+    "log-all-icon",
+    "log-all-link",
+    "log-archive-count",
+    "log-audio",
+    "log-avatar",
+    "log-banner",
+    "log-banner-link",
+    "log-calendar-nav",
+    "log-card",
+    "log-card-image",
+    "log-card-site",
+    "log-card-text",
+    "log-cat-icon",
+    "log-cat-list",
+    "log-cat-sep",
+    "log-categories-label",
+    "log-category-picker",
+    "log-code-icon-copy",
+    "log-code-icon-done",
+    "log-crumb",
+    "log-crumb-home",
+    "log-crumb-sep",
+    "log-delete-form",
+    "log-delete-link",
+    "log-edit-link",
+    "log-embed",
+    "log-embed-song",
+    "log-embed-source",
+    "log-embed-tall",
+    "log-embed-video",
+    "log-feed",
+    "log-figure-badge",
+    "log-footer-home",
+    "log-heading-2",
+    "log-heading-3",
+    "log-heading-4",
+    "log-latest",
+    "log-like-heart",
+    "log-like-pop",
+    "log-like-ready",
+    "log-link-grid",
+    "log-link-grid-1",
+    "log-link-icon",
+    "log-lock",
+    "log-lock-badge",
+    "log-lock-badge-icon",
+    "log-lock-error",
+    "log-lock-field",
+    "log-lock-icon",
+    "log-lock-input",
+    "log-lock-note",
+    "log-lock-open",
+    "log-lock-show",
+    "log-lock-submit",
+    "log-lock-submit-icon",
+    "log-lock-title",
+    "log-login-icon",
+    "log-login-link",
+    "log-mail-actions",
+    "log-mail-address",
+    "log-mail-body",
+    "log-mail-close",
+    "log-mail-dialog",
+    "log-mail-primary",
+    "log-mail-send",
+    "log-mail-status",
+    "log-manga",
+    "log-md-image",
+    "log-menu-backdrop",
+    "log-menu-close",
+    "log-menu-label",
+    "log-menu-open",
+    "log-nav-drop",
+    "log-nav-wait",
+    "log-navigating",
+    "log-pager-added",
+    "log-pager-arrow",
+    "log-pager-back",
+    "log-pager-end",
+    "log-pager-gap",
+    "log-pager-jump",
+    "log-pager-more",
+    "log-pager-num",
+    "log-pager-of",
+    "log-pager-pages",
+    "log-pager-row",
+    "log-pager-status",
+    "log-pager-step",
+    "log-pagination",
+    "log-pin-icon",
+    "log-player",
+    "log-player-caption",
+    "log-player-cover",
+    "log-player-length",
+    "log-player-loop",
+    "log-player-play",
+    "log-player-row",
+    "log-player-time",
+    "log-player-title",
+    "log-player-wave",
+    "log-post-nav-body",
+    "log-post-nav-kicker",
+    "log-post-nav-link",
+    "log-post-nav-tab",
+    "log-post-nav-title",
+    "log-post-new",
+    "log-private-note",
+    "log-profile-icon-framed",
+    "log-related-list",
+    "log-settings-avatar",
+    "log-share-btn",
+    "log-share-close",
+    "log-share-copy",
+    "log-share-dialog",
+    "log-share-dialog-body",
+    "log-share-icon",
+    "log-share-icon-copy",
+    "log-share-icon-done",
+    "log-share-open",
+    "log-share-preview",
+    "log-share-ready",
+    "log-share-service",
+    "log-share-services",
+    "log-share-status",
+    "log-sidebar-head",
+    "log-tile-badge",
+    "log-tile-blank",
+    "log-tile-body",
+    "log-tile-pin",
+    "log-tile-thumb",
+    "log-tile-veil",
+    "log-title-long",
+    "log-toc-2",
+    "log-toc-3",
+    "log-toc-4",
+    "log-toc-fab-done",
+    "log-toc-fab-icon",
+    "log-toc-fab-label",
+    "log-toc-fab-ring",
+    "log-toc-marker",
+    "log-toc-progress",
+    "log-toc-rail-card",
+    "log-toc-rail-title",
+    "log-toc-sheet-close",
+    "log-toc-sheet-head",
+    "log-topmenu-arrow",
+    "log-topmenu-inner",
+    "log-topmenu-links",
+    "log-topmenu-scroller",
+    "log-ui-icon",
+    "log-ui-icon-grip",
+    "log-veil",
+    "log-veil-badge",
+    "log-veil-cover",
+    "log-veil-icon",
+    "log-veil-image",
+    "log-veil-label",
+    "log-veil-media",
+    "log-veil-note",
+    "log-veil-offer",
+    "log-veil-post",
+    "log-veil-reset",
+    "log-veil-shade",
+    "log-veil-show",
+    "log-video",
+    "log-video-bar",
+    "log-video-big",
+    "log-video-done",
+    "log-video-loaded",
+    "log-video-screen",
+    "log-video-tool",
+    "log-video-track",
+    "log-video-unmute",
+    "log-video-volume",
+    "note",
+    "sr-only",
+    "twitter-tweet",
+    "markdown-alert-icon",
+    "log-mermaid-view",
+    "log-mermaid-source",
+    "log-mermaid-error",
+    "log-mermaid-icon",
+    "log-mermaid-sheet-bar",
+    "log-mermaid-sheet-tools",
+    "log-mermaid-sheet-close",
+    "log-mermaid-level",
+    "log-mermaid-stage",
+    "log-mermaid-figure",
+    "log-dg-actor",
+    "log-dg-edge",
+    "log-dg-edge-label",
+    "log-dg-frame",
+    "log-dg-frame-split",
+    "log-dg-frame-tag",
+    "log-dg-head",
+    "log-dg-head-open",
+    "log-dg-head-ring",
+    "log-dg-life",
+    "log-dg-line",
+    "log-dg-message",
+    "log-dg-node",
+    "log-dg-note",
+    "log-dg-number",
+    "log-dg-text",
+    "log-frame-start",
+    "log-frame-text",
+    "log-frame-icon",
+    "log-frame-open",
+    "log-frame-full",
+    "log-frame-close",
+    "log-frame-note",
+    "log-comments-title",
+    "log-comments-icon",
+    "log-comments-count",
+    "log-comments-note",
+    "log-comment-list",
+    "log-comment-icon",
+    "log-comment-body",
+    "log-comment-meta",
+    "log-comment-id",
+    "log-comment-me",
+    "log-comment-stamp",
+    "log-comment-text",
+    "log-comment-wait",
+    "log-comment-form",
+    "log-comment-icons",
+    "log-comment-icon-pick",
+    "log-comment-stamps",
+    "log-comment-stamp-btn",
+    "log-comment-text-label",
+    "log-comment-counter",
+    "log-comment-foot",
+    "log-comment-who",
+    "log-comment-send",
+    "log-comment-status",
+    "log-comment-stamp-set",
+    "log-comment-legend",
+    "log-comment-hint",
+    "log-comment-link",
+    "log-comment-link-icon",
+    "log-comment-thread",
+    "log-comment-replies",
+    "log-comment-name",
+    "log-comment-owner",
+    "log-comment-owner-icon",
+    "log-comment-to",
+    "log-comment-reply-btn",
+    "log-comment-replying",
+    "log-comment-cancel",
+    "log-comment-name-label",
+    "log-comments-form",
+    "log-comments-write",
+    "log-comments-write-icon",
+    "log-comment-trap",
+    "log-comment-quiz",
+    "log-comment-quiz-row",
+    "log-comment-quiz-sum",
+    "log-author-main",
+    "log-slot-ad-link",
+    "log-slot-text-body",
+    "log-author-body",
+    "log-author-icon"
+  ],
+  "dynamic": [
+    "is-box",
+    "is-center",
+    "is-circle",
+    "is-diamond",
+    "is-dotted",
+    "is-numbers",
+    "is-rect",
+    "is-right",
+    "is-simple",
+    "is-stadium",
+    "is-thick",
+    "log-layout-narrow",
+    "log-layout-wide",
+    "markdown-alert-caution",
+    "markdown-alert-important",
+    "markdown-alert-note",
+    "markdown-alert-tip",
+    "markdown-alert-warning",
+    "is-4x3",
+    "is-3x2",
+    "is-1x1",
+    "is-2x3",
+    "is-3x4",
+    "is-9x16",
+    "is-21x9",
+    "log-button-blue",
+    "log-button-green",
+    "log-button-orange",
+    "log-button-red",
+    "log-button-purple",
+    "log-button-pink",
+    "log-button-gray",
+    "log-button-solid",
+    "log-hero-short",
+    "log-hero-tall",
+    "log-view-top",
+    "log-view-list",
+    "log-view-post",
+    "log-view-page",
+    "log-slot-post-top",
+    "log-slot-post-bottom",
+    "log-slot-sidebar-top",
+    "log-slot-footer-top"
+  ],
+  "history": [
+    {
+      "version": "initial",
+      "note": {
+        "ja": "v0.6.0 の時点の一覧（それより前の追加時期は記録していません）",
+        "en": "The list as of v0.6.0 (earlier additions are not dated)"
+      }
+    },
+    {
+      "version": "0.7.0",
+      "added": [
+        ".log-post.is-pinned",
+        ".log-pin-badge",
+        ".log-lock-form",
+        ".log-profile-name"
+      ]
+    },
+    {
+      "version": "0.8.0",
+      "added": [
+        ".log-toc",
+        ".log-toc-list",
+        ".log-toc-rail",
+        ".log-toc-fab",
+        ".log-toc-sheet"
+      ]
+    },
+    {
+      "version": "0.8.2",
+      "added": [
+        ".log-code-block",
+        ".log-code-copy"
+      ]
+    },
+    {
+      "version": "0.11.0",
+      "added": [
+        ".markdown-alert",
+        ".markdown-alert-note",
+        ".markdown-alert-tip",
+        ".markdown-alert-important",
+        ".markdown-alert-warning",
+        ".markdown-alert-caution",
+        ".markdown-alert-title",
+        ".log-mermaid",
+        ".log-mermaid-zoom",
+        ".log-mermaid-sheet",
+        ".log-dg",
+        ".log-frame",
+        ".log-frame-stage",
+        ".log-frame-play",
+        ".log-frame-bar"
+      ]
+    },
+    {
+      "version": "0.14.2",
+      "added": [
+        ".log-button",
+        ".log-button-icon",
+        ".log-button-label",
+        ".log-button-solid",
+        ".log-button-blue",
+        ".log-button-green",
+        ".log-button-orange",
+        ".log-button-red",
+        ".log-button-purple",
+        ".log-button-pink",
+        ".log-button-gray"
+      ]
+    },
+    {
+      "version": "0.15.0",
+      "added": [
+        ".log-comments",
+        ".log-comment"
+      ]
+    },
+    {
+      "version": "next",
+      "added": [
+        ".log-hero",
+        ".log-hero-short",
+        ".log-hero-tall",
+        ".log-hero-slide",
+        ".log-hero-link",
+        ".log-hero-img",
+        ".log-hero-caption",
+        ".log-hero-title",
+        ".log-hero-text",
+        ".log-has-hero",
+        "--log-hero-height",
+        "--log-hero-radius",
+        "--log-hero-scrim",
+        "--log-hero-ink",
+        "--log-hero-gap",
+        ".log-hero-track",
+        ".log-hero-controls",
+        ".log-hero-pause",
+        ".log-hero-dots",
+        ".log-hero-dot",
+        ".log-hero-button",
+        "html[data-log-outfit]",
+        ".log-view-top",
+        ".log-view-list",
+        ".log-view-post",
+        ".log-view-page",
+        ".log-slot",
+        ".log-slot-post-top",
+        ".log-slot-post-bottom",
+        ".log-slot-sidebar-top",
+        ".log-slot-footer-top",
+        ".log-slot-heading",
+        ".log-author-box",
+        ".log-author-heading",
+        ".log-author-avatar",
+        ".log-author-name",
+        ".log-author-bio",
+        ".log-author-links",
+        ".log-slot-ad",
+        ".log-slot-ad-label",
+        ".log-slot-text"
+      ]
+    }
+  ]
 }

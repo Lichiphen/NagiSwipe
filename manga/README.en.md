@@ -359,6 +359,46 @@ PHP plugins placed in `nagimanga/plugins/` add features (only the files placed t
 - Your own login (secret URL + password + IP restriction) is unchanged.
 - Deleting the file closes the entrance and locks out guests who are inside.
 
+#### Stopping, and stopping by itself
+
+- Settings › Common and security › Plugins lists the plugins placed, with a switch for each and Stop all plugins.
+- A plugin that fails while loading or inside a hook (a syntax error, or a fatal error PHP cannot catch, too) stops by itself, and the list says why. Once fixed, tick it again and save to run it again. The record is in `data/plugins-stopped.php`.
+- When the admin pages do not open, put a file named `safe-mode.txt` (it can be empty) in `plugins/` over FTP: until it is deleted, no plugin is loaded, on the admin pages or the public ones. Delete it once things are fixed.
+- Plugins cannot be placed from the admin pages and are not part of backups, restores or outfit ZIP files (so a hijacked admin cannot place PHP).
+
+#### Writing one (hooks)
+
+The comment at the top of the file can carry these lines (all optional).
+
+| Line | Meaning |
+| --- | --- |
+| `Name:` | The name in the list |
+| `Description:` | The description in the list |
+| `Version:` | The plugin's version |
+| `Where:` | Where it runs: `admin` (the admin pages, when left out), `public` (public pages) or `both`. The admin pages never load a `public` plugin, so a broken public plugin cannot keep them from opening |
+| `Hooks-Version:` | The hook version it needs. A plugin asking for a newer one than NagiManga's (1 for now) is not loaded |
+
+`nm_add_filter('hook name', function)` registers a function that receives a value and returns one. There are four hooks. No hook can change the CSP of public pages (the rule for which scripts may load).
+
+| Hook | Where | Receives | Returns |
+| --- | --- | --- | --- |
+| `guest_mode` | Admin | `null` | The guest entrance settings ([`plugins/guest-mode.php`](plugins/guest-mode.php)) |
+| `log_head` | Public | `''` | HTML added at the end of the head |
+| `log_slot` | Public | The parts' HTML, the slot name (`post_top` and so on), the page kind (`post`, `page`, `other`) | The slot's HTML. Not asked when the place is switched off or not shown on that page |
+| `log_post_body` | Public | The HTML of a post body, the post | The body HTML |
+
+```php
+<?php
+/*
+ * Name: A thank-you line
+ * Where: public
+ */
+if (!defined('NAGIMANGA')) { http_response_code(404); exit; }
+nm_add_filter('log_slot', function (string $html, string $slot, string $where): string {
+    return $slot === 'post_bottom' ? $html . '<p>Thanks for reading.</p>' : $html;
+});
+```
+
 ### Two-step login (v0.9.1 and later, optional)
 
 Logging in can ask for the 6-digit verification code from an authenticator app on your phone as well as the password. Someone who learns the password still cannot log in without your phone. It is off by default.

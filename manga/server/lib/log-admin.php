@@ -68,6 +68,7 @@ function nl_input_post(): array
 function nl_handle_post(string $do): never
 {
     if (str_starts_with($do, 'log_css_')) nl_css_handle_post($do);
+    if (str_starts_with($do, 'log_outfit_')) nl_outfit_handle_post($do);
     try {
         switch ($do) {
             case 'log_save':
@@ -163,6 +164,7 @@ function nl_handle_post(string $do): never
                     if (nl_settings()['og_image'] === $id) throw new UnexpectedValueException(nm_t('OGPで使っている画像は削除できません'));
                     if (nl_settings()['logo'] === $id) throw new UnexpectedValueException(nm_t('タイトルロゴで使っている画像は削除できません'));
                     if (in_array($id, nl_hero_media_ids(nl_settings()), true)) throw new UnexpectedValueException(nm_t('ヘッダー画像で使っている画像は削除できません'));
+                    if (in_array($id, nl_slots_media_ids(nl_settings()), true)) throw new UnexpectedValueException(nm_t('差し込み口の部品で使っている画像は削除できません'));
                     if (in_array($id, nl_pages_media_ids(), true)) throw new UnexpectedValueException(nm_t('固定ページで使っている画像は削除できません'));
                     if (in_array($id, nl_sidebar_media_ids(), true)) throw new UnexpectedValueException(nm_t('サイドバーで使っている画像は削除できません'));
                     foreach (nl_post_summaries(false) as $summary) {
@@ -248,7 +250,7 @@ function nl_handle_post(string $do): never
                 $body = is_string($_POST['body'] ?? null) ? $_POST['body'] : '';
                 if (strlen($body) > NL_PAGE_BODY_MAX || !mb_check_encoding($body, 'UTF-8')) throw new UnexpectedValueException(nm_t('本文は200KB以内にしてください'));
                 nl_cards_prepare($body);
-                nm_json(['html' => '<h1>' . h(trim(nm_str($_POST, 'title', 1000)) ?: nm_t('（タイトル）')) . '</h1>' . nl_toc(nl_markdown($body, true))]);
+                nm_json(['html' => '<h1>' . h(trim(nm_str($_POST, 'title', 1000)) ?: nm_t('（タイトル）')) . '</h1>' . nl_dates_mark(nl_toc(nl_markdown(nl_dates_expand_md($body, true), true)), true)]);
             case 'log_page_delete':
                 nl_page_delete(nm_str($_POST, 'page_id', 14), nl_revision_input());
                 nm_flash('ok', nm_t('固定ページを削除しました'));
@@ -742,7 +744,8 @@ function nl_view_media(): void
     $sidebarImages = nl_sidebar_media_ids();
     $pageImages = nl_pages_media_ids();
     $heroImages = nl_hero_media_ids(nl_settings());
-    $places = static fn($id) => array_values(array_filter([$id === $icon ? nm_t('アイコン') : '', $id === $logo ? nm_t('タイトルロゴ') : '', $id === $ogImage ? nm_t('共通OGP') : '', in_array($id, $heroImages, true) ? nm_t('ヘッダー画像') : '', in_array($id, $sidebarImages, true) ? nm_t('サイドバー') : '', in_array($id, $pageImages, true) ? nm_t('固定ページ') : '']));
+    $slotImages = nl_slots_media_ids(nl_settings());
+    $places = static fn($id) => array_values(array_filter([$id === $icon ? nm_t('アイコン') : '', $id === $logo ? nm_t('タイトルロゴ') : '', $id === $ogImage ? nm_t('共通OGP') : '', in_array($id, $heroImages, true) ? nm_t('ヘッダー画像') : '', in_array($id, $slotImages, true) ? nm_t('差し込み口') : '', in_array($id, $sidebarImages, true) ? nm_t('サイドバー') : '', in_array($id, $pageImages, true) ? nm_t('固定ページ') : '']));
     $filters = nl_media_filters($_GET);
     $q = $filters['q'] ?? ''; $use = $filters['use'] ?? ''; $rating = $filters['rating'] ?? '';
     $terms = nl_search_terms($q);
@@ -964,7 +967,9 @@ function nl_settings_panel(): string
         . '<h3>' . nm_t('タイトルロゴ') . '</h3><p class="note">' . nm_t('サイト名の代わりに、画像のロゴを表示します。トップや一覧のページでは見出し（h1）になり、画像の説明（alt）にはサイト名を入れます。横長のバナー（例：200×40px）が向いています。SVGも使えます。高さはPCで64px・スマホで44pxまでに縮めて表示します。') . '</p><div class="log-logo-preview">' . (($logo = nl_load_media($s['logo'])) ? '<img src="' . h('../' . nl_media_url($logo)) . '" alt="' . h($s['title']) . '">' : '<span class="note">' . nm_t('未設定（アイコンとサイト名を表示しています）') . '</span>') . '</div>'
         . '<label>' . nm_t('ロゴの画像') . '<input type="file" name="logo" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,image/svg+xml,.svg"></label>'
         . ($s['logo'] !== '' ? '<label class="check"><input type="checkbox" name="remove_logo" value="1">' . nm_t('ロゴを外して、アイコンとサイト名に戻す') . '</label>' : '')
-        . '<h3>' . nm_t('デザイン') . '</h3><p class="note">' . nm_t('色を選ぶと、この画面で見比べられます。保存すると公開サイトにも反映されます。') . '</p>' . $choices
+        . '<h3>' . nm_t('デザイン') . '</h3><p class="note">' . nm_t('色を選ぶと、この画面で見比べられます。保存すると公開サイトにも反映されます。') . '</p>'
+        . (($outfit = nl_outfit_state()['active'] !== '' ? nl_outfit_load(nl_outfit_state()['active']) : null) ? '<p class="warn">' . nm_t('今は着せ替え「{name}」を使っているため、公開ページは着せ替えのテーマ（{theme}）で表示しています。ここで選んだテーマは、着せ替えを止めると使われます。', ['name' => h($outfit['name']), 'theme' => h(nm_t(NL_THEMES[$outfit['theme']]))]) . ' <a href="index.php?p=outfits">' . nm_t('着せ替えを開く') . '</a></p>' : '<p class="note">' . nm_t('テーマの上に重ねる「着せ替え」もあります。') . ' <a href="index.php?p=outfits">' . nm_t('着せ替えを開く') . '</a></p>')
+        . $choices
         . '<h3>' . nm_t('アイコン') . '</h3><div class="log-icon-preview">' . nl_icon_html($s, '../', 'log-settings-avatar') . '</div><label>' . nm_t('新しいアイコン') . '<input type="file" name="icon" accept="image/jpeg,image/png,image/webp,image/gif,image/avif,image/bmp,image/svg+xml,.svg"></label>'
         . '<p class="note">' . nm_t('サイト名の横・投稿者表示・サイドバーのプロフィール・ログイン画面で使います。画像は丸く表示します。') . '</p>'
         . ($s['icon'] !== '' ? '<label class="check"><input type="checkbox" name="remove_icon" value="1">' . nm_t('今のアイコンを外す') . '</label>' : '')

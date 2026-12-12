@@ -40,10 +40,17 @@ if (isset($_GET['favicon']) && in_array($method, ['GET', 'HEAD'], true)) { nm_ls
 if (!$s['public'] && !$owner) nm_not_found();
 // The owner's additional CSS (./?css=<hash>), served as text/css apart from the pages.
 if (isset($_GET['css']) && in_array($method, ['GET', 'HEAD'], true)) { nm_lscache_header(false, false); nl_css_serve(nm_str($_GET, 'css', 16), $s['public']); }
+// The outfit's stylesheet and pictures (lib/log-outfit.php): the one in use for everyone, any other for the owner only.
+if (isset($_GET['outfit_css']) && in_array($method, ['GET', 'HEAD'], true)) { nm_lscache_header(false, false); nl_outfit_serve_css(nm_str($_GET, 'outfit_css', 16), nm_str($_GET, 'o', 40), $owner, $s['public']); }
+if (isset($_GET['outfit_asset']) && in_array($method, ['GET', 'HEAD'], true)) { nm_lscache_header(false, false); nl_outfit_serve_asset(nm_str($_GET, 'outfit_asset', 40), nm_str($_GET, 'f', 80), nm_str($_GET, 'v', 12), $owner, $s['public']); }
 // The password form of a locked post or page.
 if ($method === 'POST' && isset($_POST['nl_unlock'])) nl_unlock_request();
 // LiteSpeed caches only what a visitor without the login cookie sees on a public LOG; images stay with PHP (BOT guard).
 $file = isset($_GET['media']) || isset($_GET['card']) || isset($_GET['ogimage']);
+// [年齢:名前] and the like change with the day: the first page of a new day clears the page cache (lib/log-dates.php).
+if (!$file) nl_dates_new_day();
+// The owner's plugins that run on the public pages (lib/plugins.php): never for pictures and files.
+if (!$file) nm_load_plugins('public');
 nm_lscache_header(!$owner && $s['public'] && !isset($_COOKIE['nm_admin']) && !$file, !$file);
 if (!in_array($method, ['GET', 'HEAD'], true)) nm_not_found();
 // Turned away from search engines: images say so too (image search).
@@ -141,9 +148,13 @@ if ($owner && !headers_sent()) {
     if ($fixed && isset($fixed['body']) && microtime(true) < $embedDeadline) $embedResolved += nl_embeds_prepare((string)$fixed['body'], $embedDeadline);
     if ($embedResolved > 0) nm_lscache_purge();
 }
+// Parts the owner placed in the fixed places (lib/log-slots.php); each is '' when its place is off or empty.
+$slotWhere = $single ? 'post' : ($fixed ? 'page' : 'other');
+$slotPostTop = nl_slot_html('post_top', $s, $slotWhere, $owner);
+$slotPostBottom = nl_slot_html('post_bottom', $s, $slotWhere, $owner);
 $postsHtml = '';
 if ($fixed) $postsHtml = '<article class="log-post log-page">' . ($owner ? '<div class="log-post-meta">' . ($fixed['status'] !== 'published' ? '<span class="badge">' . nm_t('下書き（ログイン中だけ表示）') . '</span>' : (is_array($fixed['draft'] ?? null) ? '<span class="badge">' . nm_t('未公開の下書きあり') . '</span>' : '')) . (nl_is_locked($fixed) ? nl_lock_badge() : '') . '<a class="log-edit-link" href="admin/index.php?p=log_page&amp;id=' . h($fixed['id']) . '">' . nl_ui_icon() . '<span>' . nm_t(is_array($fixed['draft'] ?? null) ? '下書きを編集' : '編集') . '</span></a></div>' : '')
-    . '<h1>' . h($fixed['title']) . '</h1>' . ($closed ? nl_lock_form($fixed, true, $lockState) : '<div class="log-page-body">' . nl_toc(nl_markdown($fixed['body'])) . '</div>') . '</article>';
+    . '<h1>' . h($fixed['title']) . '</h1>' . $slotPostTop . ($closed ? nl_lock_form($fixed, true, $lockState) : '<div class="log-page-body">' . nl_dates_mark(nl_toc(nl_markdown(nl_dates_expand_md($fixed['body'], $owner)))) . '</div>') . '</article>';
 elseif ($grid && !$single) $postsHtml = nl_tiles($posts, $s, $pins);
 else foreach ($posts as $p) {
     // A locked post shows its title; its content waits behind the password (the form on its own page).
@@ -154,17 +165,27 @@ else foreach ($posts as $p) {
         . ($owner ? '<a class="log-edit-link" href="admin/index.php?p=log_edit&id=' . h($p['id']) . '">' . nl_ui_icon() . '<span>' . nm_t(is_array($p['draft'] ?? null) ? '下書きを編集' : '編集') . '</span></a>'
             . '<form class="log-delete-form" method="post" action="admin/index.php" data-log-delete><input type="hidden" name="csrf" value="' . h(nm_csrf_token()) . '"><input type="hidden" name="do" value="log_delete"><input type="hidden" name="post_id" value="' . h($p['id']) . '"><input type="hidden" name="revision" value="' . (int)$p['revision'] . '"><input type="hidden" name="back" value="public">'
             . '<button class="log-delete-link" type="submit" title="' . nm_t('この記事を削除') . '">' . nl_ui_icon('delete') . '<span>' . nm_t('削除') . '</span></button></form>' : '') . "</div>\n"
-        . ($single ? '<h1>' . nl_post_title_html($p) . '</h1>' : '<h2><a href="' . h(nl_post_url($p['id'])) . '">' . nl_post_title_html($p) . '</a></h2>')
+        . ($single ? '<h1>' . nl_post_title_html($p) . '</h1>' . $slotPostTop : '<h2><a href="' . h(nl_post_url($p['id'])) . '">' . nl_post_title_html($p) . '</a></h2>')
         . ($open ? nl_render_body($p, false, $single) : ($single ? nl_lock_form($p, false, $lockState) : nl_lock_teaser($p))) . nl_category_links($p) . ($s['public'] ? nl_share_row($p) : '') . '</article>';
 }
 $relatedHtml = $single && $s['public'] ? nl_related_html($summaries, $post, $s) : '';
-$sidebarHtml = nl_sidebar($summaries, $filter, $s, $owner);
+$slotSidebarTop = nl_slot_html('sidebar_top', $s, $slotWhere, $owner);
+$sidebarHtml = nl_sidebar($summaries, $filter, $s, $owner, $slotSidebarTop);
+$slotFooterTop = nl_slot_html('footer_top', $s, $slotWhere, $owner);
+// The parts outside the posts' HTML, for the checks below that look for pictures, code and diagrams.
+$slotsOutside = $slotPostBottom . $slotFooterTop . $slotSidebarTop;
 // The page shown, for the menus' current link.
 $here = ['pg' => $fixed['slug'] ?? null, 'category' => $filter['category'] !== '' ? $filter['category'] : null, 'tag' => $filter['tag'] !== '' ? $filter['tag'] : null, 'id' => $single ? $post['id'] : null,
     'top' => $front !== null || ($blogSlug === '' && !$single && !$fixed && $filter['query'] === ''), 'blog' => $blog && $filter['query'] === ''];
 $topmenuHtml = nl_topmenu_html($here);
 // The header image (lib/log-hero.php): the first page of the top only, under the header and outside the posts and the sidebar.
 $heroHtml = nl_hero_html($s, $here['top'] && $page === 1);
+// What kind of page this is, for outfits and the additional CSS: the top's first page, a list, a post or a fixed page.
+$view = $here['top'] && $page === 1 ? 'top' : ($single ? 'post' : ($fixed ? 'page' : 'list'));
+// The outfit this page wears (lib/log-outfit.php): it brings its own theme. A preview (?outfit_preview=, the owner only) is never cached.
+$outfit = nl_outfit_current($owner);
+if ($outfit && $outfit['preview']) header('Cache-Control: private, no-store');
+$theme = $outfit['theme'] ?? $s['theme'];
 // Access analytics count visitors only, not the owner's own visits.
 $analytics = nm_analytics_csp(!$owner);
 // NagiScope: what this page is, for viewer/scope.js (null: off, the owner, or a private Memo).
@@ -175,7 +196,7 @@ if ($scope !== null && $scope['k'] === 'l') {
 }
 // The existing viewers set styles dynamically and use data/blob placeholders.
 // Embeds: frames only for the known services; their scripts are loaded by viewer/log-embed.js. A fixed page adds the hosts of its outside pictures.
-header("Content-Security-Policy: default-src 'self'; script-src 'self' " . nl_embed_script_src() . $jsonHash . $analytics['script'] . "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: " . implode(' ', NL_THUMB_ORIGINS) . nl_sidebar_image_origins() . ($fixed ? nl_md_image_origins($postsHtml) : '') . $analytics['img'] . "; frame-src " . nl_embed_frame_src() . "; media-src 'self' blob: https:; connect-src 'self'" . $analytics['connect'] . "; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' " . nl_embed_script_src() . $jsonHash . $analytics['script'] . "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: " . implode(' ', NL_THUMB_ORIGINS) . nl_sidebar_image_origins() . nl_md_image_origins(($fixed ? $postsHtml : '') . $slotsOutside . ($single ? $slotPostTop : '')) . $analytics['img'] . "; frame-src " . nl_embed_frame_src() . "; media-src 'self' blob: https:; connect-src 'self'" . $analytics['connect'] . "; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
 // The site title (logo or icon and name) is the page's h1 on the lists; a post or a fixed page has its own title as h1.
 $logo = nl_load_media($s['logo']);
 $brand = $logo ? '<img class="log-site-logo" src="' . h(nl_media_url($logo)) . '" width="' . (int)$logo['w'] . '" height="' . (int)$logo['h'] . '" alt="' . h($s['title']) . '">'
@@ -187,7 +208,7 @@ $titleTag = !$single && !$fixed ? 'h1' : 'p';
 $commentItem = $single ? $post : $fixed;
 $commentsHtml = $commentItem && !$closed && nl_comments_open($commentItem) ? nl_comments_section($commentItem) : '';
 $more = !$single && !$fixed && $s['pager'] === 'more' && $page * $perPage < count($all);
-$swipe = $owner || $more || nl_has_image_links($postsHtml . $sidebarHtml . $heroHtml);
+$swipe = $owner || $more || nl_has_image_links($postsHtml . $sidebarHtml . $slotsOutside . $heroHtml);
 $shareRows = $s['public'] && $posts && (!$grid || $single);
 $manga = $owner || $more || str_contains($postsHtml, 'data-nagimanga=');
 // The table of contents again, beside the article on wide screens (viewer/log-toc.js adds the floating button on narrower ones).
@@ -208,7 +229,7 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
     return str_replace('<!--nl-feature-css-->', $css, $html);
 });
 ?><!DOCTYPE html>
-<html lang="<?= nm_lang() ?>" data-icons="<?= h(nm_icon_url()) ?>" data-log-theme="<?= h($s['theme']) ?>"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="<?= nm_lang() ?>" data-icons="<?= h(nm_icon_url()) ?>" data-log-theme="<?= h($theme) ?>"<?= $outfit ? ' data-log-outfit="' . h($outfit['slug']) . '"' : '' ?>><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title><?= h($single || ($fixed && !$front) ? $title . nm_t('｜') . $s['title'] : $title) ?></title>
 <meta name="description" content="<?= h($desc) ?>"><meta name="robots" content="<?= $robots ?>">
 <link rel="canonical" href="<?= h($canonical) ?>"><meta property="og:url" content="<?= h($canonical) ?>">
@@ -218,7 +239,7 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?php if (($favicon = nl_favicon_links()) !== ''): ?><?= $favicon ?><?php else: ?><link rel="icon" href="<?= ($icon = nl_load_media($s['icon'])) ? h(nl_media_url($icon, true)) : nl_public_asset('viewer/favicon.svg') ?>"><?php endif; ?><link rel="stylesheet" href="<?= nl_public_asset('viewer/log.css') ?>"><!--nl-feature-css--><?php if ($owner): ?><link rel="stylesheet" href="<?= nl_public_asset('viewer/log-owner.css') ?>"><link rel="stylesheet" href="<?= nl_public_asset('viewer/admin-menu.css') ?>"><script src="<?= nl_public_asset('viewer/admin-menu.js') ?>" defer></script><?php endif; ?>
 <?php if ($swipe): ?><?php if (!$inlineCss): ?><link rel="stylesheet" href="<?= nl_public_asset('viewer/NagiSwipe-main.css') ?>"><?php endif; ?>
 <script src="<?= nl_public_asset('viewer/NagiSwipe-main.js') ?>" defer></script><?php endif; ?>
-<?= nl_css_link() ?>
+<?= nl_outfit_link($outfit) ?><?= nl_css_link() ?>
 <?php if ($manga): ?><script src="<?= nl_public_asset('viewer/NagiManga.js') ?>" defer></script><?php endif; ?>
 <script src="<?= nl_public_asset('viewer/log-menu.js') ?>" defer></script>
 <script src="<?= nl_public_asset('viewer/log-loading.js') ?>" defer></script>
@@ -231,11 +252,11 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?php if (str_contains($relatedHtml, 'data-related-random')): ?><script src="<?= nl_public_asset('viewer/log-related.js') ?>" defer></script><?php endif; ?>
 <?php if ($s['public']): ?><link rel="alternate" type="application/rss+xml" title="<?= h($s['title']) ?>" href="<?= h(nl_feed_url()) ?>"><?php if (!$single && ($filter['category'] !== '' || $filter['tag'] !== '')): ?><link rel="alternate" type="application/rss+xml" title="<?= h($title) ?>" href="<?= h(nl_feed_url($filter['query'])) ?>"><?php endif; ?><?php endif; ?>
 <script src="<?= nl_public_asset('viewer/log-embed.js') ?>" defer></script>
-<?php if ($owner || str_contains($postsHtml, 'data-player=')): ?><script src="<?= nl_public_asset('viewer/log-player.js') ?>" defer></script><?php endif; ?>
+<?php if ($owner || str_contains($postsHtml . $slotsOutside, 'data-player=')): ?><script src="<?= nl_public_asset('viewer/log-player.js') ?>" defer></script><?php endif; ?>
 <?php if ($owner || $more || str_contains($postsHtml . $relatedHtml, 'data-veil=')): ?><script src="<?= nl_public_asset('viewer/log-veil.js') ?>" defer></script><?php endif; ?>
 <?php if ($tocRail !== ''): ?><script src="<?= nl_public_asset('viewer/log-toc.js') ?>" defer></script><?php endif; ?>
-<?php if ($owner || $more || str_contains($postsHtml, 'log-md-code')): ?><script src="<?= nl_public_asset('viewer/log-code.js') ?>" defer></script><?php endif; ?>
-<?php if ($owner || $more || str_contains($postsHtml, 'log-mermaid')): ?><script src="<?= nl_public_asset('viewer/log-mermaid.js') ?>" defer></script><?php endif; ?>
+<?php if ($owner || $more || str_contains($postsHtml . $slotsOutside, 'log-md-code')): ?><script src="<?= nl_public_asset('viewer/log-code.js') ?>" defer></script><?php endif; ?>
+<?php if ($owner || $more || str_contains($postsHtml . $slotsOutside, 'log-mermaid')): ?><script src="<?= nl_public_asset('viewer/log-mermaid.js') ?>" defer></script><?php endif; ?>
 <?php if (str_contains($postsHtml, 'data-new-until=')): ?><script src="<?= nl_public_asset('viewer/log-new.js') ?>" defer></script><?php endif; ?>
 <?php if (!$single && !$fixed && $s['pager'] === 'more'): ?><script src="<?= nl_public_asset('viewer/log-pager.js') ?>" defer></script><?php endif; ?>
 <?php if ($owner): ?><script src="<?= nl_public_asset('admin/log-av.js') ?>" defer></script><script src="<?= nl_public_asset('admin/log-editor.js') ?>" defer></script><?php endif; ?>
@@ -243,7 +264,8 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?php if ($breadcrumb !== ''): ?><script type="application/ld+json"><?= $breadcrumb ?></script><?php endif; ?>
 <?php if ($scope !== null): ?><script src="<?= nl_public_asset('viewer/scope.js') ?>" data-scope="<?= h(json_encode($scope, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>" defer></script><?php endif; ?>
 <?= nm_search_verify_meta() ?><?= nm_analytics_html(!$owner) ?>
-</head><body class="log-site<?= $fixed ? ' log-layout-' . h($fixed['layout']) : '' ?><?= $heroHtml !== '' ? ' log-has-hero' : '' ?>"><header class="log-site-header"><<?= $titleTag ?> class="log-site-title<?= $logo ? ' has-logo' : '' ?>"><a href="./"<?= $logo ? '' : nl_title_fit($s['title']) ?>><?= $brand ?></a></<?= $titleTag ?>><?php if ($s['show_description'] && $s['description'] !== ''): ?><p class="log-site-description"><?= h($s['description']) ?></p><?php endif; ?></header>
+<?= nm_filter_html('log_head', '') ?>
+</head><body class="log-site log-view-<?= $view ?><?= $fixed ? ' log-layout-' . h($fixed['layout']) : '' ?><?= $heroHtml !== '' ? ' log-has-hero' : '' ?>"><header class="log-site-header"><<?= $titleTag ?> class="log-site-title<?= $logo ? ' has-logo' : '' ?>"><a href="./"<?= $logo ? '' : nl_title_fit($s['title']) ?>><?= $brand ?></a></<?= $titleTag ?>><?php if ($s['show_description'] && $s['description'] !== ''): ?><p class="log-site-description"><?= h($s['description']) ?></p><?php endif; ?></header>
 <?= $topmenuHtml ?><?= $heroHtml ?><button class="log-menu-toggle" type="button" aria-controls="log-sidebar" aria-expanded="false" aria-label="<?= nm_t('メニューを開く') ?>"><?= nm_icon('menu') ?><span class="log-menu-label" aria-hidden="true">MENU</span></button>
 <div class="log-menu-backdrop" hidden></div><div class="log-site-grid"><?= $tocRail ?><main class="log-site-main" id="log-main">
 <?= $breadcrumbHtml ?>
@@ -251,5 +273,5 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?php if ($owner): ?><?php if (!$s['public']): ?><p class="log-private-note"><?= nm_t('自分専用Memo · 記事とLOGの画像はログイン時だけ表示されます。') ?></p><?php endif; ?><div class="log-compose-slot<?= $index ? '' : ' log-compose-collapsed' ?>" data-compose-slot><?= nl_editor(null, true) ?></div><?php endif; ?>
 <?= $postsHtml ?>
 <?php if (!$posts && !$fixed): ?><p class="log-empty"><?= nm_t($filter['search'] !== '' ? '見つかりませんでした。言葉を短くするか、別の言葉で探してみてください。' : ($filter['tag'] !== '' || $filter['category'] !== '' ? 'この分類の記録はありません。' : ($filter['query'] !== '' ? 'この日の記録はありません。' : 'まだ記録はありません。'))) ?></p><?php endif; ?>
-<?= $single ? $commentsHtml . $relatedHtml . ($s['post_nav'] ? nl_post_nav($summaries, $post) : '') : ($fixed ? $commentsHtml : nl_pager($s, $filter['query'], $page, count($all))) ?>
-</main><?= $sidebarHtml ?></div><?= $shareRows ? nl_share_dialog() : '' ?><?= nl_footer_html($s, $here) ?><?= $owner ? nm_menu_dialog('admin/', '', false, 'log') : '' ?></body></html>
+<?= $slotPostBottom ?><?= $single ? $commentsHtml . $relatedHtml . ($s['post_nav'] ? nl_post_nav($summaries, $post) : '') : ($fixed ? $commentsHtml : nl_pager($s, $filter['query'], $page, count($all))) ?>
+</main><?= $sidebarHtml ?></div><?= $shareRows ? nl_share_dialog() : '' ?><?= $slotFooterTop ?><?= nl_footer_html($s, $here) ?><?= $owner ? nm_menu_dialog('admin/', '', false, 'log') : '' ?></body></html>

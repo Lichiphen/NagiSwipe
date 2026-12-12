@@ -374,8 +374,8 @@ function nm_lscache_code_changed(): bool
     static $changed = null;
     if ($changed !== null) return $changed;
     $newest = 0;
-    foreach (array_merge(glob(NM_ROOT . '/*.php') ?: [], glob(NM_ROOT . '/lib/*.php') ?: [], glob(NM_ROOT . '/viewer/*.css') ?: [], glob(NM_ROOT . '/viewer/*.js') ?: []) as $file) $newest = max($newest, (int)@filemtime($file));
-    $stamp = NM_VERSION . ':' . $newest;
+    foreach (array_merge(glob(NM_ROOT . '/*.php') ?: [], glob(NM_ROOT . '/lib/*.php') ?: [], glob(NM_ROOT . '/viewer/*.css') ?: [], glob(NM_ROOT . '/viewer/*.js') ?: [], glob(NM_ROOT . '/plugins/*.php') ?: []) as $file) $newest = max($newest, (int)@filemtime($file));
+    $stamp = NM_VERSION . ':' . $newest . (function_exists('nm_plugins_safe_mode') && nm_plugins_safe_mode() ? ':safe' : '');
     $file = NM_DATA . '/lscache-code.txt';
     $changed = @file_get_contents($file) !== $stamp;
     if ($changed) @file_put_contents($file, $stamp, LOCK_EX);
@@ -389,12 +389,17 @@ function nm_lscache_code_changed(): bool
 function nm_lscache_header(bool $public, bool $page = true): void
 {
     if (headers_sent() || !nm_lscache_active()) return;
+    // A plugin failed while this page was made (lib/plugins.php): it is not kept.
+    if ($public && !empty($GLOBALS['nm_plugins_stopped_run'])) $public = false;
     if ($page && nm_lscache_code_changed()) header('X-LiteSpeed-Purge: tag=' . NM_LSCACHE_TAG);
     // Anyone holding the login cookie is looked up separately, so a cached visitor page is never shown to the owner.
     // Readers who opened locked posts (nl_keys) get their own copies too.
     header('X-LiteSpeed-Vary: cookie=nm_admin,cookie=nl_keys');
     if ($public) {
-        header('X-LiteSpeed-Cache-Control: public,max-age=' . NM_LSCACHE_TTL);
+        // Ages and days counted from today (lib/log-dates.php): a cached page ends at midnight, Japan time.
+        $ttl = NM_LSCACHE_TTL;
+        if (function_exists('nl_dates') && nl_dates()) $ttl = max(1, min($ttl, 86400 - (time() + 32400) % 86400));
+        header('X-LiteSpeed-Cache-Control: public,max-age=' . $ttl);
         header('X-LiteSpeed-Tag: ' . NM_LSCACHE_TAG);
     } else {
         header('X-LiteSpeed-Cache-Control: no-cache');
@@ -789,37 +794,8 @@ function nm_unseal(string $sealed): ?string
     return null;
 }
 
-// ---------------------------------------------------------------------------
-// Plugins: plugins/*.php, only the files the site owner put there
-// ---------------------------------------------------------------------------
-
-$GLOBALS['nm_filters'] = [];
-
-/** Plugins register filters; the core asks for a value through nm_filter(). */
-function nm_add_filter(string $name, callable $fn): void
-{
-    $GLOBALS['nm_filters'][$name][] = $fn;
-}
-
-function nm_filter(string $name, mixed $value, mixed ...$args): mixed
-{
-    foreach ($GLOBALS['nm_filters'][$name] ?? [] as $fn) {
-        $value = $fn($value, ...$args);
-    }
-    return $value;
-}
-
-function nm_load_plugins(): void
-{
-    static $done = false;
-    if ($done) return;
-    $done = true;
-    foreach (glob(NM_ROOT . '/plugins/*.php') ?: [] as $file) {
-        // Plain names only; never follow links placed there
-        if (!preg_match('/\A[a-z0-9][a-z0-9_-]*\.php\z/', basename($file)) || is_link($file)) continue;
-        require_once $file;
-    }
-}
+// Plugins: plugins/*.php, only the files the site owner put there (lib/plugins.php).
+require_once __DIR__ . '/plugins.php';
 
 function nm_work_is_locked(array $work): bool
 {

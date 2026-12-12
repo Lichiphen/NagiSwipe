@@ -193,7 +193,7 @@ const NL_MD_ITEM = '/\A( *)([-*+]|[0-9]{1,9}[.)])(?: +(.*))?\z/u';
 function nl_md_blocks(array $lines, bool $admin, int $depth, array &$ids, bool $post = false): string
 {
     $out = ''; $para = []; $mediaRun = []; $n = count($lines);
-    $dark = !$post && str_starts_with(nl_settings()['theme'], 'dark');
+    $dark = !$post && str_starts_with(nl_public_theme(), 'dark');
     // A post keeps its blank lines as line breaks; next to a heading, list or other block they would only add space.
     $after = false;
     $flushMedia = static function () use (&$mediaRun, &$out, $admin): void {
@@ -609,7 +609,7 @@ function nl_md_image_origins(string $html): string
 /** Plain text of a page for its description: Markdown marks and URLs removed. */
 function nl_page_excerpt(array $p, int $length = 120): string
 {
-    $text = (string)preg_replace([NL_MD_ALERT_MARK, NL_FRAME_MARK, '/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1/ms', '/\[Image:[a-f0-9]{16}\]/', '/!\[[^\]]*\]\([^)]*\)/u', NL_MD_BUTTON_PLAIN, '/\[([^\]]*)\]\([^)]*\)/u', '~https?://\S+~u', '/^ {0,3}(?:#{1,6}|>|[-*+]|[0-9]+[.)])[ \t]+/mu', '/^[\s|:-]+$/mu', '/[*_~`|]/u'], ['', '', '', '', '', '$1', '$1', '', '', '', ''], nl_ruby_plain($p['body']));
+    $text = (string)preg_replace([NL_MD_ALERT_MARK, NL_FRAME_MARK, '/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1/ms', '/\[Image:[a-f0-9]{16}\]/', '/!\[[^\]]*\]\([^)]*\)/u', NL_MD_BUTTON_PLAIN, '/\[([^\]]*)\]\([^)]*\)/u', '~https?://\S+~u', '/^ {0,3}(?:#{1,6}|>|[-*+]|[0-9]+[.)])[ \t]+/mu', '/^[\s|:-]+$/mu', '/[*_~`|]/u'], ['', '', '', '', '', '$1', '$1', '', '', '', ''], nl_dates_expand(nl_ruby_plain($p['body']), false, false));
     $text = trim((string)preg_replace('/\s+/u', ' ', $text));
     return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length - 1)) . '…' : $text;
 }

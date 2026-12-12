@@ -53,11 +53,13 @@ def press(page, selector):
 
 
 def pc(pw, target):
-    b = pw.chromium.launch()
+    # Classic scrollbars, as on Windows: an overlay scrollbar would hide a slider bar that should not be there.
+    b = pw.chromium.launch(args=['--disable-features=OverlayScrollbar'])
     page = b.new_page(viewport={'width': 1440, 'height': 900})
     errors = []; page.on('pageerror', lambda e: errors.append(str(e)))
     page.goto(URL, wait_until='networkidle'); settle(page)
     check('PC：ボタンが出る', page.locator('.log-hero-controls').is_visible())
+    check('PC：スライダーにスクロールバーを出さない', page.evaluate("(() => { const t = document.querySelector('.log-hero-track'); return t.offsetHeight - t.clientHeight; })()") == 0)
     check('PC：見えているスライドだけ操作できる（inert）', page.evaluate(OPEN) == '100' and page.evaluate(DOT) == 0)
     page.screenshot(path=str(SHOTS / 'pc.png'))
     page.click('.log-hero-next'); settle(page)

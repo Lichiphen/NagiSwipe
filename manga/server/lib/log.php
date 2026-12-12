@@ -35,6 +35,9 @@ require_once __DIR__ . '/log-favicon.php';
 require_once __DIR__ . '/log-css.php';
 require_once __DIR__ . '/log-front.php';
 require_once __DIR__ . '/log-hero.php';
+require_once __DIR__ . '/log-outfit.php';
+require_once __DIR__ . '/log-dates.php';
+require_once __DIR__ . '/log-slots.php';
 
 function nl_valid_post(string $id): bool { return (bool)preg_match(NL_POST_PATTERN, $id); }
 function nl_valid_media(string $id): bool { return (bool)preg_match(NL_MEDIA_PATTERN, $id); }
@@ -103,10 +106,10 @@ function nl_delete_media_files(string $dir, string $file): void
     @unlink("$dir/l_$file");
 }
 function nl_is_svg(?array $m): bool { return $m !== null && str_ends_with((string)$m['f'], '.svg'); }
-/** Pictures the settings use outside posts: icon, title logo, shared OGP image, the top's header image. */
+/** Pictures the settings use outside posts: icon, title logo, shared OGP image, the top's header image, the ads in the slots. */
 function nl_settings_media(array $s): array
 {
-    return array_values(array_unique([...array_filter([$s['icon'], $s['logo'], $s['og_image']], static fn($id) => $id !== ''), ...nl_hero_media_ids($s)]));
+    return array_values(array_unique([...array_filter([$s['icon'], $s['logo'], $s['og_image']], static fn($id) => $id !== ''), ...nl_hero_media_ids($s), ...nl_slots_media_ids($s)]));
 }
 function nl_post_summary(array $p): array
 {
@@ -308,7 +311,7 @@ function nl_settings(): array
 }
 function nl_read_settings(): array
 {
-    $s = array_replace(['title' => 'わたしのLOG', 'description' => '日々のメモと、絵と漫画。', 'name' => 'わたし', 'theme' => 'light-blue', 'headings' => ['h2', 'h3', 'h4'], 'toc' => 'closed', 'icon' => '', 'og_image' => '', 'public' => true, 'show_login' => true, 'posts_per_page' => 10, 'pager' => 'numbers', 'pager_status' => true, 'post_nav' => true, 'show_footer' => true, 'footer_text' => 'Powered by NagiLog＆NagiManga', 'layout' => 'stream', 'likes' => true, 'related' => true, 'related_by' => 'both', 'related_order' => 'random', 'new_days' => 7, 'new_label' => 'NEW', 'crumb_home' => 'home', 'crumb_label' => '', 'show_description' => true, 'logo' => '', 'footer_home' => true, 'warning_presets' => NL_WARNING_PRESETS, 'search_engines' => true, 'favicon' => '', 'front' => false, 'front_page' => '', 'blog_slug' => 'blog', 'blog_label' => '', 'blog_topmenu' => true, 'blog_footer' => true, 'comments' => false, 'comment_text' => true, 'comment_stamps' => NL_COMMENT_STAMPS, 'comment_icons_off' => [], 'hero' => nl_hero_default(), 'updated' => 0], nl_read_record(nl_root() . '/settings.php') ?? []);
+    $s = array_replace(['title' => 'わたしのLOG', 'description' => '日々のメモと、絵と漫画。', 'name' => 'わたし', 'theme' => 'light-blue', 'headings' => ['h2', 'h3', 'h4'], 'toc' => 'closed', 'icon' => '', 'og_image' => '', 'public' => true, 'show_login' => true, 'posts_per_page' => 10, 'pager' => 'numbers', 'pager_status' => true, 'post_nav' => true, 'show_footer' => true, 'footer_text' => 'Powered by NagiLog＆NagiManga', 'layout' => 'stream', 'likes' => true, 'related' => true, 'related_by' => 'both', 'related_order' => 'random', 'new_days' => 7, 'new_label' => 'NEW', 'crumb_home' => 'home', 'crumb_label' => '', 'show_description' => true, 'logo' => '', 'footer_home' => true, 'warning_presets' => NL_WARNING_PRESETS, 'search_engines' => true, 'favicon' => '', 'front' => false, 'front_page' => '', 'blog_slug' => 'blog', 'blog_label' => '', 'blog_topmenu' => true, 'blog_footer' => true, 'comments' => false, 'comment_text' => true, 'comment_stamps' => NL_COMMENT_STAMPS, 'comment_icons_off' => [], 'hero' => nl_hero_default(), 'dates' => [], 'slots' => nl_slots_default(), 'updated' => 0], nl_read_record(nl_root() . '/settings.php') ?? []);
     $s['public'] = $s['public'] === true;
     // Sites that saved the former default footer follow the new default; edited text is left alone.
     if ($s['footer_text'] === 'Powered by NagiManga / NagiSwipe') $s['footer_text'] = 'Powered by NagiLog＆NagiManga';
@@ -355,6 +358,10 @@ function nl_read_settings(): array
     $s['comment_icons_off'] = is_array($s['comment_icons_off']) ? array_values(array_filter($s['comment_icons_off'], static fn($k) => is_string($k) && (isset(NL_COMMENT_ICONS[$k]) || preg_match(NL_COMMENT_ICON_KEY, $k)))) : [];
     // The top's header image (lib/log-hero.php): off until the owner turns it on.
     $s['hero'] = nl_hero_clean($s['hero']);
+    // Names and dates for [年齢:名前] and the like (lib/log-dates.php).
+    $s['dates'] = nl_dates_clean($s['dates']);
+    // Parts placed in the fixed places of the public pages (lib/log-slots.php).
+    $s['slots'] = nl_slots_clean($s['slots']);
     return $s;
 }
 function nl_date(int $time, string $format = 'Y/m/d H:i'): string
@@ -698,7 +705,7 @@ function nl_excerpt(array $p, int $length = 120): string
 {
     // Markdown marks: alert marks and code blocks go, a link keeps its words, line marks (## - 1. >), table rules and emphasis marks are dropped.
     $text = (string)preg_replace([NL_MD_ALERT_MARK, NL_FRAME_MARK, '/^ {0,3}(`{3,}|~{3,}).*?^ {0,3}\1/ms', '/!\[[^\]]*\]\([^)]*\)/u', NL_MD_BUTTON_PLAIN, '/\[([^\]]*)\]\([^)]*\)/u', '/^ {0,3}(?:#{2,6}|>|[-*+]|[0-9]+[.)])[ \t]+/mu', '/^[ \t]*\|?[ \t:|-]*-[ \t:|-]*$/mu', '/^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/mu'], ['', '', '', '', '$1', '$1', '', '', ''], nl_ruby_plain(nl_post_parts($p)['body']));
-    $text = (string)preg_replace(['/\[Image:[a-f0-9]{16}\]/', '/\[Manga[^\]\r\n]{1,230}\]/u', '~https?://[^\s<>"\[\]]+~u'], '', $text);
+    $text = (string)preg_replace(['/\[Image:[a-f0-9]{16}\]/', '/\[Manga[^\]\r\n]{1,230}\]/u', '~https?://[^\s<>"\[\]]+~u'], '', nl_dates_expand($text, false, false));
     $text = str_replace(['**', '~~', '`', '*', '|'], ['', '', '', '', ' '], (string)preg_replace(NL_HASHTAG_PATTERN, '', $text));
     $text = trim((string)preg_replace('/\s+/u', ' ', $text));
     return mb_strlen($text) > $length ? rtrim(mb_substr($text, 0, $length - 1)) . '…' : $text;
@@ -748,7 +755,7 @@ function nl_search_text(array $p, array $categories): string
 }
 function nl_search_body(array $p): string
 {
-    return str_replace('**', '', (string)preg_replace(['/\[Image:[a-f0-9]{16}\]/', '/\[Manga([^\]\r\n]+)\]/u', NL_FRAME_MARK], ['', '$1', ' '], nl_ruby_plain((string)$p['body'])));
+    return str_replace('**', '', (string)preg_replace(['/\[Image:[a-f0-9]{16}\]/', '/\[Manga([^\]\r\n]+)\]/u', NL_FRAME_MARK], ['', '$1', ' '], nl_dates_strip(nl_ruby_plain((string)$p['body']))));
 }
 /** What search looks through: the body without ruby marks, then the readings (検索 is found by けんさく too). */
 function nl_search_hay(array $p): string
@@ -845,7 +852,7 @@ function nl_render_body(array $p, bool $admin = false, bool $toc = false): strin
 {
     $tokens = preg_split('/(^ {0,3}```[^\n]*\n(?s:.*?)^ {0,3}```[ \t]*$|^ {0,3}~~~[^\n]*\n(?s:.*?)^ {0,3}~~~[ \t]*$|\[Image:[a-f0-9]{16}\]|\[Manga[^\]\r\n]{1,230}\]|' . NL_EMBED_PATTERN . ')/imu', str_replace("\r\n", "\n", nl_post_parts($p)['body']), -1, PREG_SPLIT_DELIM_CAPTURE);
     $out = '';
-    $dark = str_starts_with(nl_settings()['theme'], 'dark');
+    $dark = str_starts_with(nl_public_theme(), 'dark');
     // The first picture of a public page is usually what the reader sees first: fetch it at once.
     static $firstImage = true;
     // Readers see a folded post (R-18 / R-18G) or veiled pictures (センシティブ); the owner sees a note and badges.
@@ -918,12 +925,13 @@ function nl_render_body(array $p, bool $admin = false, bool $toc = false): strin
             $cover = empty($w['password_hash']) && nm_work_page_public($w) ? $prefix . 'read.php?a=o&id=' . $w['id'] : $prefix . 'viewer/og.jpg';
             $out .= '<a class="log-manga" href="' . h($href) . '" data-nagimanga="' . h($w['id']) . '" data-endpoint="' . $prefix . 'read.php" data-direction="' . h($w['direction']) . '" data-view="auto" data-cover="1"><img src="' . h($cover) . '" alt="" loading="lazy"><span><strong>' . h($w['title']) . '</strong><small>' . (!empty($w['password_hash']) ? nm_t('パスワードを入れて読む') : nm_t('漫画を読む')) . '</small></span></a>';
             $block = true;
-        } else $md .= $token;
+        } else $md .= preg_match('/\A {0,3}(`{3,}|~{3,})/', $token) ? $token : nl_dates_expand($token, $admin);
     }
     $flush(); $text();
     // Headings link to themselves only on the post's own page (a list of posts would repeat the ids).
     $out = $toc ? nl_toc($out) : (string)preg_replace('/(<h[234]) id="[^"]*"/', '$1', $out);
-    $out = '<div class="log-body">' . $out . '</div>';
+    $out = '<div class="log-body">' . nl_dates_mark($out, $admin) . '</div>';
+    if (!$admin) $out = nm_filter_html('log_post_body', $out, $p);
     return $admin ? nl_veil_admin_note($p) . $out : ($fold !== '' ? nl_veil_post($fold, $warning, $out) : $out);
 }
 function nl_base_url(): string

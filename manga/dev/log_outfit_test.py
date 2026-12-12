@@ -1,0 +1,267 @@
+#!/usr/bin/env python3
+"""Outfits (lib/log-outfit.php) on fresh data: making and editing one, its CSS checks and pictures, switching with
+one click, the owner's preview, serving, and ZIPs both ways (including hostile ones).
+Usage: python manga/dev/log_outfit_test.py
+"""
+import argparse, io, json, re, secrets, socket, stat, sys, zipfile
+from pathlib import Path
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument('--port', type=int, default=5438)
+args = parser.parse_args()
+ROOT = next(p for p in Path(__file__).resolve().parents if (p / 'manga/server').is_dir())
+sys.path.insert(0, str(ROOT / 'manga/dev'))
+import attack_test as h
+import log_test as base
+checks = []
+def check(name, ok):
+    checks.append((name, bool(ok))); print(f"[{'PASS' if ok else 'FAIL'}] {name}", flush=True)
+
+
+def make_zip(files, wrap='', links=()):
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w') as z:
+        for name, data in files.items():
+            info = zipfile.ZipInfo((wrap + '/' if wrap else '') + name)
+            if name in links:
+                info.create_system = 3
+                info.external_attr = (stat.S_IFLNK | 0o777) << 16
+            z.writestr(info, data)
+    return buf.getvalue()
+
+
+def manifest(slug='neon-test', theme='dark-navy', **extra):
+    return json.dumps({'format': 1, 'slug': slug, 'name': 'テストの着せ替え', 'author': 'ジョン', 'version': '1.0.0', 'theme': theme, **extra}, ensure_ascii=False)
+
+
+def run(site, c, csrf):
+    pub = h.Client(args.port)
+    json_head = {'Accept': 'application/json'}
+    def post(data, files=None, headers=None): return c.post('/admin/index.php', {'csrf': csrf, **data}, files=files, headers=headers)
+    def saved(r):
+        try: return json.loads(r.text)
+        except ValueError: return {}
+    def save_css(slug, css, revision):
+        return post({'do': 'log_outfit_save', 'outfit': slug, 'revision': str(revision), 'css': css}, headers=json_head)
+    def flash():
+        return c.get('/admin/index.php?p=outfits').text
+    def outfit_page(slug): return c.get(f'/admin/index.php?p=outfit&id={slug}').text
+    def revision_of(slug): return int(re.search(r'name="do" value="log_outfit_meta">.*?name="revision" value="(\d+)"', outfit_page(slug), re.S).group(1))
+    def import_zip(data, **f): return post({'do': 'log_outfit_import', **f}, files={'zip': ('o.zip', data, 'application/zip')})
+    def slugs(): return re.findall(r'p=outfit&amp;id=([a-z0-9-]+)"', c.get('/admin/index.php?p=outfits').text)
+
+    post({'do': 'settings_save_all', 'tab': 'log', 'sections[]': 'log_preferences', 'visibility': 'public', 'posts_per_page': '10', 'pager_form': '1', 'pager': 'numbers', 'pager_status': '1', 'post_nav': '1'}, headers=json_head)
+    post(base.payload('ひとつめ\n本文'))
+
+    # --- The list and a new outfit -----------------------------------------------------------------
+    check('設定に着せ替えの枠', 'id="log-outfits"' in c.get('/admin/index.php?p=settings&section=log').text)
+    check('一覧のページ', '着せ替え' in flash() and 'name="do" value="log_outfit_import"' in flash())
+    r = post({'do': 'log_outfit_create', 'name': '夜のネオン'})
+    slug = re.search(r'id=(outfit-[a-f0-9]{6})', r.getheader('Location') or '').group(1)
+    check('新しく作ると編集ページへ', r.status == 303 and slug != '')
+    page = outfit_page(slug)
+    check('編集ページに追加CSSと同じ編集欄', 'data-css-editor data-save-do="log_outfit_save"' in page and 'css-editor.js' in page)
+
+    # --- CSS and its checks ----------------------------------------------------------------------------
+    r = save_css(slug, '.log-post { border-color: hotpink; }', 0)
+    check('CSSを保存', saved(r).get('ok') is True and saved(r).get('revision') == 1)
+    r = save_css(slug, '.x{}', 0)
+    check('古い版の番号での保存は衝突として返す', r.status == 409 and saved(r).get('conflict') is True)
+    bad = {
+        '外部のURL': '.a { background: url(https://example.com/x.png); }',
+        'data: のURL': '.a { background: url("data:image/svg+xml,<svg/>"); }',
+        '@import': '@import "x.css";',
+        'image-set()': '.a { background: image-set("https://example.com/x.png" 1x); }',
+        '文字列の外の\\': '.a { b\\61 ckground: u\\72l(https://example.com/x.png); }',
+        'ない画像': '.a { background: url(images/nothing.png); }',
+        '閉じていない url(': '.a { background: url(https://example.com/x.png }',
+        'フォントの外部URL': '@font-face { font-family: x; src: url(//example.com/f.woff2); }',
+        'src()': '.a { background: src("https://example.com/x.png"); }',
+    }
+    for label, css in bad.items():
+        r = save_css(slug, css, 1)
+        check(f'拒否：{label}', r.status == 422 and saved(r).get('diagnostics'))
+    r = save_css(slug, '/* url(https://example.com/x.png) */ .a { content: "url(https://example.com/x.png) \\201C"; }', 1)
+    check('コメントと文字列の中の url( は通す', saved(r).get('ok') is True)
+    css_revision = 2
+
+    # --- Pictures --------------------------------------------------------------------------------------
+    r = post({'do': 'log_outfit_images', 'outfit': slug, 'revision': str(revision_of(slug))}, files={'images[]': ('BG.PNG', h.png(64, 32, seed=3), 'image/png')})
+    check('画像を足す（名前は小文字にそろえる）', r.status == 303 and 'images/bg.png' in outfit_page(slug))
+    r = post({'do': 'log_outfit_images', 'outfit': slug, 'revision': str(revision_of(slug))}, files={'images[]': ('evil.png', b'<?php echo 1; ?>', 'image/png')})
+    check('画像でないものを拒否', r.status == 303 and 'url(images/evil.png)' not in outfit_page(slug))
+    r = post({'do': 'log_outfit_images', 'outfit': slug, 'revision': str(revision_of(slug))}, files={'images[]': ('a b.png', h.png(8, 8), 'image/png')})
+    check('使えない名前を拒否', 'url(images/a b.png)' not in outfit_page(slug))
+    r = save_css(slug, 'html[data-log-theme] { --log-accent: #ff2bd6; } .log-site { background: url(images/bg.png); } .log-post { background-image: url("images/bg.png"); }', css_revision)
+    check('自分の画像を指すCSSは通す', saved(r).get('ok') is True)
+    css_revision += 1
+    # nm_ensure_dir() puts an empty index.html in every folder it makes.
+    files = [f for f in (site / 'data/log/outfits' / slug / 'images').glob('*') if f.name != 'index.html']
+    check('画像は描き直して保存', [f.name for f in files] == ['bg.png'] and files[0].read_bytes().startswith(b'\x89PNG'))
+    post({'do': 'log_outfit_image_delete', 'outfit': slug, 'revision': str(revision_of(slug)), 'name': 'bg.png'})
+    check('CSSで使っている画像は削除できない', (site / 'data/log/outfits' / slug / 'images/bg.png').is_file())
+    # A url(images/…) inside a string must stay as it is when served: rewriting it would close the string (葵の点検 #1).
+    trap = '.a { content: "url(images/bg.png); background: \\75rl(https://example.com/x.png); --x: \\""; } .log-site { background: url(images/bg.png); }'
+    r = save_css(slug, trap, css_revision)
+    check('文字列の中の url(images/…) は通す（文字列のまま）', saved(r).get('ok') is True)
+    css_revision += 1
+
+    # --- Details --------------------------------------------------------------------------------------
+    rev = revision_of(slug)
+    r = post({'do': 'log_outfit_meta', 'outfit': slug, 'revision': str(rev), 'name': '夜のネオン', 'author': 'ジョン', 'version': '1.2.0', 'description': '説明です', 'theme': 'dark-plum'})
+    check('情報を保存', r.status == 303 and 'value="1.2.0"' in outfit_page(slug))
+    post({'do': 'log_outfit_meta', 'outfit': slug, 'revision': str(rev), 'name': '古い', 'author': '', 'version': '', 'description': '', 'theme': 'dark-plum'})
+    check('古い版の番号での情報の保存を拒否', '古い' not in outfit_page(slug))
+    post({'do': 'log_outfit_meta', 'outfit': slug, 'revision': str(revision_of(slug)), 'name': 'x', 'author': '', 'version': '', 'description': '', 'theme': 'rainbow'})
+    check('知らないテーマを拒否', 'value="x"' not in outfit_page(slug))
+
+    # --- Not in use: nobody but the owner sees it ------------------------------------------------------------
+    top = pub.get('/').text
+    check('使っていないうちは公開ページに出ない', 'data-nl-outfit' not in top and 'data-log-outfit' not in top and 'data-log-theme="light-blue"' in top)
+    link = re.search(r'href="(\./\?outfit_css=[a-f0-9]{16}&amp;o=' + slug + ')"', c.get('/?outfit_preview=' + slug).text)
+    check('持ち主のプレビューでは着せ替えを着る', link is not None and 'data-log-theme="dark-plum"' in c.get('/?outfit_preview=' + slug).text)
+    check('使っていない着せ替えのCSSは持ち主以外に出さない', pub.get(link.group(1).replace('&amp;', '&')[1:]).status == 404 if link else False)
+    check('他人の ?outfit_preview は無視', 'data-nl-outfit' not in pub.get('/?outfit_preview=' + slug).text)
+    check('使っていない着せ替えの画像も持ち主以外に出さない', pub.get(f'/?outfit_asset={slug}&f=bg.png').status == 404)
+
+    # --- One click to use it ---------------------------------------------------------------------------------
+    r = post({'do': 'log_outfit_use', 'outfit': slug})
+    top = pub.get('/').text
+    check('「使う」で切り替わる', r.status == 303 and f'data-log-outfit="{slug}"' in top and 'data-log-theme="dark-plum"' in top)
+    link = re.search(r'href="(\./\?outfit_css=([a-f0-9]{16})&amp;o=' + slug + ')"', top)
+    check('本体のCSSのあとに読み込む', link is not None and top.find('log.css') < top.find('data-nl-outfit') if 'log.css' in top else link is not None)
+    css = pub.get(link.group(1).replace('&amp;', '&')[1:]) if link else None
+    check('CSSを配る（長くキャッシュ）', css is not None and css.status == 200 and 'immutable' in (css.getheader('Cache-Control') or ''))
+    asset = re.search(r'url\("\./\?outfit_asset=' + slug + r'&f=bg\.png&v=([a-f0-9]{12})"\)', css.body.decode() if css else '')
+    body = css.body.decode() if css else ''
+    check('url(images/…) を画像のURLに書き換える', asset is not None)
+    check('文字列の中は書き換えない（引用符を閉じさせない）', '"url(images/bg.png); background: \\75rl(' in body and body.count('outfit_asset=') == 1)
+    img = pub.get(f'/?outfit_asset={slug}&f=bg.png&v={asset.group(1)}') if asset else None
+    check('画像を配る（今の版は長くキャッシュ）', img is not None and img.status == 200 and img.getheader('Content-Type') == 'image/png' and 'immutable' in (img.getheader('Cache-Control') or ''))
+    stale = pub.get(f'/?outfit_asset={slug}&f=bg.png&v=000000000000')
+    check('古い版のURLの画像は長くキャッシュさせない', stale.status == 200 and stale.getheader('Cache-Control') == 'no-cache')
+    old = pub.get(f'/?outfit_css=0000000000000000&o={slug}')
+    check('古いURLには今のCSSを短いキャッシュで', old.status == 200 and old.getheader('Cache-Control') == 'no-cache')
+    check('知らない名前の画像は404', pub.get(f'/?outfit_asset={slug}&f=../meta.php').status == 404)
+    check('管理画面には着せ替えを当てない', 'data-nl-outfit' not in c.get('/admin/index.php?p=settings').text)
+    post({'do': 'log_outfit_delete', 'outfit': slug, 'revision': str(revision_of(slug))})
+    check('使っている着せ替えは削除できない', slug in slugs())
+
+    # --- ZIP out and back in ------------------------------------------------------------------------------
+    out = c.get(f'/admin/index.php?p=outfit&id={slug}&download=1')
+    names = zipfile.ZipFile(io.BytesIO(out.body)).namelist() if out.body.startswith(b'PK') else []
+    check('ZIPで書き出す', sorted(names) == ['images/bg.png', 'outfit.json', 'style.css'])
+    m = json.loads(zipfile.ZipFile(io.BytesIO(out.body)).read('outfit.json')) if names else {}
+    check('outfit.json に名前・slug・テーマ', m.get('slug') == slug and m.get('theme') == 'dark-plum' and m.get('name') == '夜のネオン')
+    import_zip(out.body)
+    check('同じslugは置き換えにチェックしないと拒否', slugs().count(slug) == 1 and '同じslug' in flash())
+    r = import_zip(out.body, replace='1')
+    check('置き換えにチェックすると置き換える', r.status == 303 and slugs().count(slug) == 1)
+    z = zipfile.ZipFile(io.BytesIO(out.body))
+    copy = {n: z.read(n) for n in z.namelist()}
+    copy['outfit.json'] = manifest('copy-outfit').encode()
+    copy['evil.php'] = b'<?php echo 1;'
+    copy['README.txt'] = b'hello'
+    r = import_zip(make_zip(copy, wrap='copy-outfit'), use='1')
+    notice = flash()
+    check('入れなかったファイルの数を知らせる', '使わないファイルを2個' in notice)
+    check('フォルダに包んだZIPを読み込み、すぐに使う', 'copy-outfit' in slugs() and 'data-log-outfit="copy-outfit"' in pub.get('/').text)
+    check('使わないファイルは入れない', not any((site / 'data/log/outfits/copy-outfit').rglob('*.php')) or [p.name for p in (site / 'data/log/outfits/copy-outfit').rglob('*.php')] == ['meta.php'])
+    # The six themes are listed with the outfits: using one stops the outfit and sets the LOG's theme.
+    check('一覧に本体の6色のテーマ', c.get('/admin/index.php?p=outfits').text.count('name="do" value="log_outfit_theme"') >= 5)
+    check('設定のデザインの欄で、着せ替えが優先されていると知らせる', '着せ替え「' in c.get('/admin/index.php?p=settings&section=log').text)
+    r = post({'do': 'log_outfit_theme', 'theme': 'light-sage'})
+    top = pub.get('/').text
+    check('6色のテーマの「使う」で、着せ替えを止めてそのテーマに', r.status == 303 and 'data-log-outfit' not in top and 'data-log-theme="light-sage"' in top)
+    check('知らないテーマは拒否', post({'do': 'log_outfit_theme', 'theme': 'rainbow'}).status == 303 and 'data-log-theme="light-sage"' in pub.get('/').text)
+    post({'do': 'log_outfit_theme', 'theme': 'light-blue'})
+    check('body にページの種類のクラス', 'class="log-site log-view-top' in pub.get('/').text)
+    post({'do': 'log_outfit_use', 'outfit': 'copy-outfit'})
+    post({'do': 'log_outfit_stop'})
+    check('止めるとLOGのテーマに戻る', 'data-log-outfit' not in pub.get('/').text and 'data-log-theme="light-blue"' in pub.get('/').text)
+
+    # --- Hostile ZIPs ---------------------------------------------------------------------------------------
+    good_css = b'.a { color: red; }'
+    hostile = {
+        '../ で外へ出るファイル': make_zip({'outfit.json': manifest('evil-1'), '../evil.php': b'<?php'}),
+        '絶対パス': make_zip({'outfit.json': manifest('evil-2'), '/etc/evil.css': good_css}),
+        'リンク': make_zip({'outfit.json': manifest('evil-3'), 'style.css': b'/etc/passwd'}, links=('style.css',)),
+        '大文字小文字だけ違う画像': make_zip({'outfit.json': manifest('evil-4'), 'images/A.png': h.png(4, 4), 'images/a.png': h.png(4, 4)}),
+        'outfit.json がない': make_zip({'style.css': good_css}),
+        '壊れた outfit.json': make_zip({'outfit.json': b'{not json', 'style.css': good_css}),
+        '知らないテーマ': make_zip({'outfit.json': manifest('evil-5', theme='rainbow')}),
+        '使えない slug': make_zip({'outfit.json': manifest('../../x')}),
+        '外へ取りに行くCSS': make_zip({'outfit.json': manifest('evil-6'), 'style.css': b'.a{background:url(https://example.com/t.png)}'}),
+        '画像でない画像': make_zip({'outfit.json': manifest('evil-7'), 'images/x.png': b'<?php echo 1;'}),
+        '新しすぎる形式': make_zip({'outfit.json': manifest('evil-8', format=99)}),
+        'ZIPでないもの': b'not a zip',
+        'style.css が大文字小文字違いで2つ': make_zip({'outfit.json': manifest('evil-10'), 'style.css': good_css, 'STYLE.CSS': b'.b{}'}),
+        '大きすぎる画像': make_zip({'outfit.json': manifest('evil-9'), 'images/big.png': b'\x89PNG' + b'0' * (3 * 1024 * 1024)}),
+    }
+    before = sorted(slugs())
+    for label, data in hostile.items():
+        import_zip(data)
+        check(f'拒否：{label}', sorted(slugs()) == before)
+    check('外にファイルを書いていない', not (site / 'data/log/evil.php').exists() and not list((site / 'data').rglob('evil.php')))
+    check('作業用のフォルダを残さない', not [p for p in (site / 'data/log/outfits').iterdir() if p.name.startswith('.')])
+
+    # --- Limits ------------------------------------------------------------------------------------------------
+    for i in range(12): post({'do': 'log_outfit_create', 'name': f'数合わせ{i}'})
+    check('着せ替えは10個まで', len(slugs()) == 10)
+    post({'do': 'log_outfit_delete', 'outfit': 'copy-outfit', 'revision': str(revision_of('copy-outfit'))})
+    check('使っていない着せ替えは削除できる', 'copy-outfit' not in slugs() and not (site / 'data/log/outfits/copy-outfit').exists())
+    r = post({'do': 'log_outfit_duplicate', 'outfit': slug})
+    check('複製できる', r.status == 303 and len(slugs()) == 10)
+
+    # --- The LOG backup carries the outfits ------------------------------------------------------------------
+    def active(): return (re.search(r"'active' => '([a-z0-9-]*)'", (site / 'data/log/outfits/state.php').read_text(encoding='utf-8')) or re.search('()', '')).group(1)
+    def rezip(blob, edit):
+        src = zipfile.ZipFile(io.BytesIO(blob)); buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            for info in src.infolist():
+                data = edit(info.filename, src.read(info.filename))
+                if data is not None: z.writestr(info.filename, data)
+        return buf.getvalue()
+    def restore(blob, overwrite=True):
+        return post({'do': 'log_restore', **({'overwrite': '1'} if overwrite else {})}, files={'backup': ('log.zip', blob, 'application/zip')})
+    target = sorted(slugs())[0]
+    post({'do': 'log_outfit_use', 'outfit': target})
+    before = sorted(slugs()); was = active()
+    backup = post({'do': 'log_backup'}).body
+    names = zipfile.ZipFile(io.BytesIO(backup)).namelist()
+    mark = json.loads(zipfile.ZipFile(io.BytesIO(backup)).read('backup.json'))
+    check('バックアップに着せ替えのZIPが全部入る', sorted(n[8:-4] for n in names if n.startswith('outfits/')) == before and mark.get('outfit_active') == was == target)
+    inner = zipfile.ZipFile(io.BytesIO(zipfile.ZipFile(io.BytesIO(backup)).read(f'outfits/{target}.zip')))
+    check('中のZIPは書き出しと同じ形', 'outfit.json' in inner.namelist() and 'style.css' in inner.namelist())
+    gone = next(s for s in before if s != was)
+    post({'do': 'log_outfit_stop'}); post({'do': 'log_outfit_delete', 'outfit': gone, 'revision': str(revision_of(gone))})
+    r = restore(backup)
+    check('上書きの復元で着せ替えと選択が戻る', sorted(slugs()) == before and active() == was)
+    bad = rezip(backup, lambda n, d: (zipfile.ZipFile(io.BytesIO(d)) and make_zip({'outfit.json': manifest(target), 'style.css': b'.a{background:url(https://example.com/t.png)}'})) if n == f'outfits/{target}.zip' else d)
+    post({'do': 'log_outfit_stop'})
+    css_before = (site / f'data/log/outfits/{target}/style.css').read_bytes()
+    restore(bad)
+    check('壊れた着せ替えの入ったバックアップは、何も変えずに拒否', active() == '' and (site / f'data/log/outfits/{target}/style.css').read_bytes() == css_before)
+    restore(backup, overwrite=False)
+    check('上書きなしの復元：使っていなければ選択を戻す', active() == was)
+    legacy = rezip(backup, lambda n, d: None if n.startswith('outfits/') else (json.dumps({k: v for k, v in json.loads(d).items() if k != 'outfit_active'}).encode() if n == 'backup.json' else d))
+    restore(legacy)
+    check('着せ替えを持たない古いバックアップでも、今の着せ替えはそのまま', sorted(slugs()) == before and active() == was)
+
+
+def main():
+    with socket.socket() as sock: sock.bind((h.HOST, args.port))
+    temp = ROOT / 'manga/dev/results' / ('outfit-test-' + secrets.token_hex(4))
+    site = temp / 'site'
+    h.copy_server(site, ROOT / 'manga/server')
+    process = base.start(site, args.port)
+    try:
+        c, csrf, _ = base.install(args.port)
+        run(site, c, csrf)
+    finally:
+        process.terminate(); process.wait(timeout=10)
+    passed = sum(ok for _, ok in checks); print(f'\n{passed} / {len(checks)} passed')
+    (temp / 'report.json').write_text(json.dumps({'passed': passed, 'total': len(checks), 'checks': checks}, ensure_ascii=False, indent=2), encoding='utf-8')
+    raise SystemExit(0 if passed == len(checks) else 1)
+
+
+if __name__ == '__main__': main()

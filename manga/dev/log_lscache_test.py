@@ -60,6 +60,13 @@ def run(site,c,csrf,plain,pt):
     check('オンに戻すと再びキャッシュ',ls(pub.get('/')).get('x-litespeed-cache-control')=='public,max-age=3600')
     pub.get('/')
     check('プログラムを変えていなければキャッシュを消さない','x-litespeed-purge' not in ls(pub.get('/')))
+    # Ages counted from today (lib/log-dates.php): with a date registered, a cached page ends at midnight, Japan time.
+    post({'do':'settings_save_all','tab':'log','sections[]':'log_dates','dates[0][name]':'凪','dates[0][date]':'2001-03-15'})
+    import time as _t
+    left=86400-(int(_t.time())+32400)%86400
+    age=int(re.search(r'max-age=(\d+)',ls(pub.get('/')).get('x-litespeed-cache-control','')).group(1))
+    check('誕生日を登録すると、キャッシュは日本時間の0時まで',age<=min(3600,left) and age>=min(3600,left)-5)
+    post({'do':'settings_save_all','tab':'log','sections[]':'log_dates'})
     import time
     later=time.time()+5; os.utime(site/'lib/log.php',(later,later))
     first=ls(pub.get('/')); second=ls(pub.get('/'))

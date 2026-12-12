@@ -469,7 +469,9 @@
         const value = text.value;
         try {
             const data = new FormData();
-            data.set('do', 'log_css_save'); data.set('css', value); data.set('revision', String(force ?? revision));
+            // The outfit editor (lib/log-outfit.php) uses the same editor: its own action and the outfit's name come from the form.
+            for (const [key, field] of new FormData(form)) if (!['css', 'csrf', 'do', 'revision'].includes(key)) data.set(key, field);
+            data.set('do', root.dataset.saveDo || 'log_css_save'); data.set('css', value); data.set('revision', String(force ?? revision));
             const { response, body } = await send(data);
             if (response.ok && body.ok) {
                 saved = value;
@@ -496,8 +498,9 @@
             box = document.createElement('div');
             box.className = 'css-conflict';
             box.dataset.cssConflict = '';
-            box.innerHTML = '<p></p><button type="button" class="btn" data-css-overwrite></button> <a class="btn" href="index.php?p=css" data-css-reload></a>';
-            box.querySelector('p').textContent = t('別の画面（ほかのタブや端末）で、追加CSSが先に保存されました。どちらを残すか選んでください。');
+            box.innerHTML = '<p></p><button type="button" class="btn" data-css-overwrite></button> <a class="btn" data-css-reload></a>';
+            box.querySelector('[data-css-reload]').href = location.pathname + location.search;
+            box.querySelector('p').textContent = root.dataset.conflictText || t('別の画面（ほかのタブや端末）で、追加CSSが先に保存されました。どちらを残すか選んでください。');
             box.querySelector('[data-css-overwrite]').textContent = t('この画面の内容で上書き保存');
             box.querySelector('[data-css-reload]').textContent = t('保存された内容を開き直す');
             box.querySelector('[data-css-reload]').addEventListener('click', event => { if (dirty() && !window.confirm(t('この画面の未保存の内容は失われます。開き直しますか？'))) event.preventDefault(); else saved = text.value; });
@@ -513,14 +516,15 @@
     layoutsForm?.querySelectorAll('[data-css-layout]').forEach(box => { savedLayouts[box.value] = box.checked; });
     const layoutOn = () => !layoutsForm || savedLayouts[layoutsForm.dataset.current] !== false;
     function setEnabled(on) {
+        if (!enabledForm) return;
         const state = enabledForm.querySelector('[data-css-enabled-state]');
         state.textContent = !on ? t('適用を止めています') : (!hasCss ? t('保存すると公開ページに適用します') : (layoutOn() ? t('公開ページに適用中') : t('今の一覧の形では読み込みません')));
         enabledForm.dataset.on = on && hasCss && layoutOn() ? '1' : (on ? 'empty' : '0');
         enabledForm.querySelector('[data-css-enabled-value]').value = on ? '0' : '1';
         enabledForm.querySelector('[data-css-enabled-button]').textContent = on ? t('適用を止める') : t('公開ページに適用する');
     }
-    setEnabled(enabledForm.querySelector('[data-css-enabled-value]').value === '0');
-    enabledForm.addEventListener('submit', async event => {
+    if (enabledForm) setEnabled(enabledForm.querySelector('[data-css-enabled-value]').value === '0');
+    enabledForm?.addEventListener('submit', async event => {
         event.preventDefault();
         const button = enabledForm.querySelector('button');
         button.disabled = true;
@@ -540,7 +544,7 @@
         } catch (e) { say(t('通信できませんでした。時間をおいて、もう一度お試しください'), 'error'); }
         button.disabled = false;
     });
-    restoreForm.addEventListener('submit', async event => {
+    restoreForm?.addEventListener('submit', async event => {
         // admin.js asked first (form.js-confirm); a "no" there stops here too.
         if (event.defaultPrevented) return;
         event.preventDefault();

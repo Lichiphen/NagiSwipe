@@ -41,6 +41,8 @@ const NM_SETTINGS_SECTIONS = [
     'log_comments' => ['コメント', 'log'],
     'log_design' => ['LOGのデザイン・アイコン', 'log'],
     'log_hero' => ['トップのヘッダー画像', 'log'],
+    'log_dates' => ['誕生日・記念日', 'log'],
+    'log_slots' => ['差し込み口と部品', 'log'],
     'log_seo' => ['検索エンジンとサイトマップ', 'seo'],
     'search_verify' => ['検索エンジンの所有権の確認', 'seo'],
     'log_topmenu' => ['トップメニュー', 'log'],
@@ -59,6 +61,7 @@ const NM_SETTINGS_SECTIONS = [
     'analytics' => ['アクセス解析', 'seo'],
     'page' => ['NagiMANGAの作品ページ', 'manga'],
     'advanced' => ['上級者向けの設定', 'manga'],
+    'plugins' => ['プラグイン', 'common'],
 ];
 
 nm_admin_headers();
@@ -145,6 +148,8 @@ match ($page) {
     'twofactor' => nm_is_guest() ? nm_view_guest_denied(nm_t('二段階認証')) : nm_view_twofactor(),
     'passkeys' => nm_is_guest() ? nm_view_guest_denied(nm_t('パスキー')) : nm_view_passkeys(),
     'css' => nm_is_guest() ? nm_view_guest_denied(nm_t('追加CSS')) : nl_css_view(),
+    'outfits' => nm_is_guest() ? nm_view_guest_denied(nm_t('着せ替え')) : nl_outfit_list_view(),
+    'outfit' => nm_is_guest() ? nm_view_guest_denied(nm_t('着せ替え')) : nl_outfit_edit_view(nm_str($_GET, 'id', 40)),
     'embed' => nm_is_guest() ? nm_view_guest_denied(nm_t('設置用コード')) : nm_view_embed(),
     'update' => nm_is_guest() ? nm_view_guest_denied(nm_t('更新')) : nm_view_update($cfg),
     'scope' => nm_is_guest() ? nm_view_guest_denied('NagiScope') : ns_view(),
@@ -195,7 +200,7 @@ function nm_layout(string $title, string $body, bool $nav = true, string $head =
         $guest = nm_is_guest();
         $p = nm_str($_GET, 'p', 20);
         $isLog = str_starts_with($p, 'log');
-        $isSettings = $p === 'settings' || $p === 'css';
+        $isSettings = in_array($p, ['settings', 'css', 'outfits', 'outfit'], true);
         $isScope = $p === 'scope';
         [$menuMain, $menuMore] = nm_menu_entries('', $p === 'log_comments' ? 'comments' : ($isLog ? 'log' : ($isSettings ? 'settings' : ($isScope ? 'scope' : 'manga'))), $guest);
         $navHtml = '<nav class="nav workspace-nav" aria-label="' . h(nm_t('管理メニュー')) . '">' . $menuMain
@@ -206,7 +211,7 @@ function nm_layout(string $title, string $body, bool $nav = true, string $head =
     }
     if ($nav) $body .= nm_twofa_nudge();
     $logPage = $nav && !nm_is_guest() && str_starts_with(nm_str($_GET, 'p', 20), 'log');
-    $logUi = $logPage || (defined('NL_PUBLIC_LOGIN') && NL_PUBLIC_LOGIN) || ($nav && !nm_is_guest() && nm_str($_GET, 'p', 20) === 'settings');
+    $logUi = $logPage || (defined('NL_PUBLIC_LOGIN') && NL_PUBLIC_LOGIN) || ($nav && !nm_is_guest() && in_array(nm_str($_GET, 'p', 20), ['settings', 'outfits', 'outfit'], true));
     echo '<!DOCTYPE html><html lang="' . nm_lang() . '" data-icons="' . h(nm_icon_url()) . '"' . (nm_public_login() ? ' data-public-login="1"' : '') . ' data-log-theme="' . h(nl_settings()['theme']) . '"' . ($logUi ? ' data-embed-scripts="off"' : '') . '><head><meta charset="UTF-8">'
         . '<meta name="viewport" content="width=device-width, initial-scale=1">'
         . '<meta name="robots" content="noindex, nofollow">'
@@ -1062,7 +1067,7 @@ function nm_settings_save_all(array $cfg): never
     try {
         // 1. Check every block; nothing is written yet.
         $next = $cfg;
-        foreach (['admin_lang', 'lscache', 'login_days', 'login_entry', 'login_guard', 'access', 'general', 'search_verify', 'analytics', 'page', 'advanced'] as $key) {
+        foreach (['admin_lang', 'lscache', 'login_days', 'login_entry', 'login_guard', 'access', 'general', 'search_verify', 'analytics', 'page', 'advanced', 'plugins'] as $key) {
             if (!in_array($key, $sections, true)) continue;
             // Without LiteSpeed the switch is disabled and absent; keep the stored value.
             if ($key === 'lscache' && !nm_lscache_server()) continue;
@@ -1071,13 +1076,15 @@ function nm_settings_save_all(array $cfg): never
         }
         if (in_array('log_guard', $sections, true)) { $at = 'log_guard'; $next = nl_guard_input($next); }
         $changes = [];
-        foreach (['log_preferences' => 'nl_preferences_input', 'log_front' => 'nl_front_input', 'log_display' => 'nl_display_input', 'log_comments' => 'nl_comments_settings_input', 'log_seo' => 'nl_seo_input', 'log_footer' => 'nl_footer_input', 'log_warning' => 'nl_warning_presets_input'] as $key => $fn) {
+        foreach (['log_preferences' => 'nl_preferences_input', 'log_front' => 'nl_front_input', 'log_display' => 'nl_display_input', 'log_comments' => 'nl_comments_settings_input', 'log_seo' => 'nl_seo_input', 'log_footer' => 'nl_footer_input', 'log_dates' => 'nl_dates_input', 'log_warning' => 'nl_warning_presets_input'] as $key => $fn) {
             if (in_array($key, $sections, true)) { $at = $key; $changes[] = $fn(); }
         }
         $design = null;
         if (in_array('log_design', $sections, true)) { $at = 'log_design'; $design = nl_design_input(); }
         $hero = null;
         if (in_array('log_hero', $sections, true)) { $at = 'log_hero'; $hero = nl_hero_input(); }
+        $slots = null;
+        if (in_array('log_slots', $sections, true)) { $at = 'log_slots'; $slots = nl_slots_input(); }
         $sidebar = null;
         if (in_array('log_sidebar', $sections, true)) { $at = 'log_sidebar'; $sidebar = nl_sidebar_input(); }
         $topmenu = null;
@@ -1094,6 +1101,11 @@ function nm_settings_save_all(array $cfg): never
             $at = 'log_hero';
             $heroUploads = nl_hero_uploads($hero);
             $changes[] = static fn(array $s) => nl_hero_apply($s, $hero, $heroUploads);
+        }
+        if ($slots !== null) {
+            $at = 'log_slots';
+            $slotUploads = nl_slots_uploads($slots);
+            $changes[] = static fn(array $s) => nl_slots_apply($s, $slots, $slotUploads);
         }
         // 3. Write.
         $at = '';
@@ -1112,6 +1124,8 @@ function nm_settings_save_all(array $cfg): never
         nm_redirect('p=settings&section=' . (NM_SETTINGS_SECTIONS[$at][1] ?? (in_array($tab, NM_SETTINGS_TABS, true) ? $tab : 'log')));
     }
     if (in_array('login_days', $sections, true)) nm_session_keep();
+    // A plugin turned on again is no longer kept stopped for its last error.
+    if (in_array('plugins', $sections, true)) { try { nm_plugins_unstop($GLOBALS['nm_plugins_turned_on'] ?? []); } catch (Throwable) {} }
     nm_settings_logged($next, $sections);
     $labels = array_map(static fn($k) => nm_t(NM_SETTINGS_SECTIONS[$k][0]), $sections);
     nm_flash('ok', $sections ? nm_t('設定を保存しました（{sections}）', ['sections' => implode(nm_t('、'), $labels)]) : nm_t('変更はありませんでした'));
@@ -1805,7 +1819,7 @@ function nm_view_settings(array $cfg): void
     // so their forms sit after it and their fields join them with form="…".
     nm_layout(nm_t('設定'), $tabs . '<div class="settings-layout" data-settings-layout><nav class="settings-toc" data-settings-toc aria-label="' . nm_t('設定の目次') . '" hidden></nav>'
         . '<form method="post" action="index.php" enctype="multipart/form-data" class="settings-form" data-settings-form novalidate autocomplete="off">' . $hidden . '<input type="hidden" name="do" value="settings_save_all"><input type="hidden" name="tab" value="' . $section . '">'
-        . '<div class="settings-body">' . $panel('log') . nl_preferences_panel() . nl_front_panel() . nl_display_panel() . nl_comments_settings_panel() . nl_settings_panel() . nl_hero_panel() . nl_css_settings_card() . nl_rss_panel() . nl_topmenu_panel() . nl_sidebar_panel() . nl_footer_panel() . nl_footmenu_panel() . nl_warning_presets_panel() . '<section class="card"><h2>' . nm_t('投稿の整理') . '</h2><p>' . nm_t('カテゴリとハッシュタグは、LOG・投稿のページで編集できます。') . '</p>' . nm_t('<a class="btn" href="index.php?p=log&amp;view=taxonomy">カテゴリ・タグを編集</a>') . '</section></div>' . $panel('seo') . nl_seo_panel() . nm_search_verify_panel($cfg) . nm_analytics_panel($cfg) . '</div>' . $panel('common')
+        . '<div class="settings-body">' . $panel('log') . nl_preferences_panel() . nl_front_panel() . nl_display_panel() . nl_comments_settings_panel() . nl_settings_panel() . nl_hero_panel() . nl_slots_panel() . nl_dates_panel() . nl_outfit_settings_card() . nl_css_settings_card() . nl_rss_panel() . nl_topmenu_panel() . nl_sidebar_panel() . nl_footer_panel() . nl_footmenu_panel() . nl_warning_presets_panel() . '<section class="card"><h2>' . nm_t('投稿の整理') . '</h2><p>' . nm_t('カテゴリとハッシュタグは、LOG・投稿のページで編集できます。') . '</p>' . nm_t('<a class="btn" href="index.php?p=log&amp;view=taxonomy">カテゴリ・タグを編集</a>') . '</section></div>' . $panel('seo') . nl_seo_panel() . nm_search_verify_panel($cfg) . nm_analytics_panel($cfg) . '</div>' . $panel('common')
         . '<section class="card"><h2>' . h(nm_t('管理画面の言語')) . '</h2>' . $block('admin_lang')
         . implode('', array_map(static fn($value, $label) => '<label class="check"><input type="radio" name="admin_lang" value="' . h($value) . '"' . (($cfg['admin_lang'] ?? 'auto') === $value ? ' checked' : '') . '>' . h($label) . '</label>',
             array_keys(['auto' => 0] + nm_langs()), array_merge([nm_t('自動（ブラウザの言語に合わせる）')], array_values(nm_langs()))))
@@ -1879,7 +1893,7 @@ function nm_view_settings(array $cfg): void
         . '<p class="note">' . nm_t('サーバー側の上限:') . ' upload_max_filesize ' . h((string)ini_get('upload_max_filesize')) . ' / memory_limit ' . h((string)ini_get('memory_limit')) . '</p>'
         . '</div></section>'
 
-        . '<section class="card"><details><summary>' . nm_t('セキュリティログを見る') . '</summary>' . ($log !== '' ? '<pre class="log">' . $log . '</pre>' : '<p class="note">' . nm_t('記録はまだありません。') . '</p>') . '</details></section></div>' . $panel('manga')
+        . nm_plugins_card($cfg, $block) . '<section class="card"><details><summary>' . nm_t('セキュリティログを見る') . '</summary>' . ($log !== '' ? '<pre class="log">' . $log . '</pre>' : '<p class="note">' . nm_t('記録はまだありません。') . '</p>') . '</details></section></div>' . $panel('manga')
         . '<section class="card"><h2>' . nm_t('NagiMANGAの作品ページ') . '</h2>'
         . '<p>' . nm_t('作品ごとの共有リンク（{url}）を開くと、その作品を読むページが開きます。note・アメブロ・Instagram・X などに貼ると、表紙付きのカードで表示されます（パスワード付きの作品は表紙を出しません）。', ['url' => '<code>read.php?nagimanga=…</code>']) . '</p>'
         . $block('page')

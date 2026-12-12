@@ -163,12 +163,12 @@
         select(tabs.find(t => t.hasAttribute('aria-current')) || tabs[0]);
 
         // --- Under each block's heading, labels that jump to its parts (fieldsets, h3, folded areas) ---
-        // The theme swatches and the sidebar's repeated rows are not parts of their own; folded blocks show their parts once opened.
+        // The theme swatches, the sidebar's and the slots' repeated rows are not parts of their own; folded blocks show their parts once opened.
         $$('[data-settings-panel] > .card').forEach((card, c) => {
             const head = $(':scope > h2', card);
             if (!head) return;
             const parts = $$('h3, fieldset > legend, details > summary', card).filter(el => el !== head
-                && !el.closest('.log-theme-group, .log-sidebar-list') && !el.parentElement.parentElement.closest('fieldset'));
+                && !el.closest('.log-theme-group, .log-sidebar-list, .log-slot-edit-item') && !el.parentElement.parentElement.closest('fieldset'));
             if (!parts.length) return;
             const nav = document.createElement('nav');
             nav.className = 'settings-parts'; nav.setAttribute('aria-label', t('{section}の項目', { section: head.textContent.trim() }));

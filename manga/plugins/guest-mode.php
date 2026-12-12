@@ -1,6 +1,9 @@
 <?php
 /*
  * NagiManga plugin: guest mode (read-only admin for demos)
+ * Name: Guest mode
+ * Description: Lets visitors look around the admin, read only (for demos).
+ * Where: admin
  * Copyright (c) 2026 Lichiphen
  * Licensed under the MIT License
  *

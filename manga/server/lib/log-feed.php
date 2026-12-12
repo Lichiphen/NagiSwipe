@@ -25,6 +25,8 @@ function nl_xml(string $s): string { return htmlspecialchars($s, ENT_XML1 | ENT_
 /** Feeds and the sitemap answer 304 while nothing in them changed (readers and crawlers poll often). */
 function nl_xml_headers(string $type, int $last, string $tag): void
 {
+    // Dates in the text ([年齢:名前]…) change with the day: the feed's tag does too while any is registered.
+    if (nl_dates()) $tag .= '|' . nl_date(time(), 'Y-m-d');
     $etag = '"' . substr(hash('sha256', $tag . '|' . $last . '|' . NM_VERSION . (nl_pretty() ? '|clean' : '')), 0, 20) . '"';
     header('Content-Type: ' . $type . '; charset=UTF-8');
     header('X-Content-Type-Options: nosniff');

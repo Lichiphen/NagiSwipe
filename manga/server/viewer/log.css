@@ -6,6 +6,8 @@
 [data-log-theme="dark-charcoal"] { color-scheme:dark; --log-bg:#191b1f; --log-card:#24272c; --log-text:#e9eaec; --log-muted:#adb3bd; --log-line:#41464e; --log-field:#72767c; --log-accent:#b5c9e9; --log-cyan:#b5c9e9; --log-on-accent:#20252d; --log-radius:8px; --log-shadow:0 6px 20px #0002; }
 [data-log-theme="dark-plum"] { color-scheme:dark; --log-bg:#241d2d; --log-card:#32283e; --log-text:#f1e7f5; --log-muted:#c2afcc; --log-line:#53445f; --log-field:#82758c; --log-accent:#e2b5ed; --log-cyan:#e2b5ed; --log-on-accent:#32203b; --log-radius:20px; --log-shadow:0 8px 30px #13091b25; }
 html[data-log-theme] { --bg:var(--log-bg); --card:var(--log-card); --text:var(--log-text); --muted:var(--log-muted); --line:var(--log-line); --field:var(--log-field); --accent:var(--log-accent); --accent-text:var(--log-on-accent); --danger:#b3261e; --ok-bg:#e6f4ea; --err-bg:#fce8e6; --warn-bg:#fff4d6; --like-ink:#b8204f; scrollbar-color:var(--log-muted) var(--log-bg); }
+/* The page kinds on <body> (log.php), for outfits and the additional CSS (lib/css-catalog.json): LOG itself sets nothing on them. */
+.log-view-top,.log-view-list,.log-view-post,.log-view-page { }
 html[data-log-theme^="dark"] { --like-ink:#ff8fb1; --danger:#f5a7a1; --ok-bg:#223d30; --err-bg:#492f38; --warn-bg:#463b27; }
 /* Placeholders read at 4.5:1 like other text (browsers fade them by default). */
 html[data-log-theme] ::placeholder,.log-site ::placeholder { color:var(--log-muted); opacity:1; }

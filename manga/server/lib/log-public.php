@@ -261,6 +261,7 @@ const NL_CSS_FEATURES = [
     'toc' => ['log-toc'], 'mermaid' => ['log-mermaid'], 'code' => ['log-md-code', 'log-code'], 'alert' => ['markdown-alert'], 'button' => ['log-button'],
     'embed' => ['log-frame', 'log-embed', 'log-card', 'embedded', 'instagram-media', 'twitter-tweet'], 'player' => ['data-player=', 'log-player', 'log-video', 'log-audio'],
     'hero' => ['log-hero'], 'veil' => ['data-veil=', 'log-veil'], 'lock' => ['log-lock'], 'share' => ['log-share', 'log-like'], 'tiles' => ['log-tile', 'log-related'], 'pager' => ['log-pager', 'log-pagination'], 'mail' => ['data-mail='], 'comment' => ['log-comments'],
+    'slots' => ['log-slot'],
 ];
 /** The feature stylesheets a page needs ('viewer/log-<name>.css'), from its finished HTML; $all for pages that can show anything later (the owner, "show more"). */
 function nl_feature_css_files(string $html, bool $all = false): array
@@ -329,7 +330,7 @@ function nl_calendar(array $summaries, array $filter): string
     for ($i = 0; $i < $remaining; $i++) $html .= '<td></td>';
     return $html . '</tr></tbody></table></section>';
 }
-function nl_sidebar(array $summaries, array $filter, array $s, bool $owner = false): string
+function nl_sidebar(array $summaries, array $filter, array $s, bool $owner = false, string $top = ''): string
 {
     $latest = '';
     foreach (array_slice($summaries, 0, 3) as $p) $latest .= '<li><a href="' . h(nl_post_url($p['id'])) . '">' . h($p['title']) . '</a><time datetime="' . h(nl_date($p['created'], 'c')) . '">' . h(nl_date($p['created'])) . '</time></li>';
@@ -372,7 +373,7 @@ function nl_sidebar(array $summaries, array $filter, array $s, bool $owner = fal
             : ($blocks[$item['kind']] ?? '');
         if ($block !== '') $html .= '<div class="log-sidebar-block" data-sidebar-id="' . h($item['id']) . '">' . $block . '</div>';
     }
-    return '<aside class="log-sidebar" id="log-sidebar" aria-labelledby="log-menu-title"><div class="log-sidebar-head"><h2 id="log-menu-title">' . nm_t('メニュー') . '</h2><button class="log-menu-close" type="button" aria-label="' . nm_t('メニューを閉じる') . '">×</button></div>' . $html . '</aside>';
+    return '<aside class="log-sidebar" id="log-sidebar" aria-labelledby="log-menu-title"><div class="log-sidebar-head"><h2 id="log-menu-title">' . nm_t('メニュー') . '</h2><button class="log-menu-close" type="button" aria-label="' . nm_t('メニューを閉じる') . '">×</button></div>' . $top . $html . '</aside>';
 }
 function nl_taxonomy_sidebar(array $summaries, string $kind = ''): string
 {

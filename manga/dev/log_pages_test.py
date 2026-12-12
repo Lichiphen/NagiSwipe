@@ -139,7 +139,7 @@ def run(site, other_site, c, csrf, other, ot):
     check('固定ページを保存（JSONでリダイレクト先）', r.status == 200 and 'p=log_page&id=pg' in json.loads(r.text)['redirect'])
     page = pub.get('/?pg=privacy')
     t = page.text
-    check('固定ページを ./?pg=URL名 で公開', page.status == 200 and '<title>プライバシーポリシー｜ロゴのLOG</title>' in t and 'class="log-site log-layout-narrow"' in t)
+    check('固定ページを ./?pg=URL名 で公開', page.status == 200 and '<title>プライバシーポリシー｜ロゴのLOG</title>' in t and 'class="log-site log-view-page log-layout-narrow"' in t)
     check('固定ページの見出しはh1、サイト名はp', '<h1>プライバシーポリシー</h1>' in t and '<p class="log-site-title' in t and t.count('<h1') == 1)
     check('Markdown: 見出し・強調・コード・改行', '<h2 id="はじめに">はじめに</h2>' in t and '<strong>太字</strong>' in t and '<em>斜体</em>' in t and '<code>code</code>' in t and 'code</code>。<br>改行も残る' in t and '<h3 id="集める情報">' in t)
     check('Markdown: 入れ子のリストと番号付きリスト', '<ul><li>項目A</li><li>項目B<ul><li>入れ子</li></ul></li></ul>' in t and '<ol><li>一つ目</li><li>二つ目</li></ol>' in t)
@@ -158,7 +158,7 @@ def run(site, other_site, c, csrf, other, ot):
     terms = re.search(r'id=(pg[a-f0-9]{12})', json.loads(r.text)['redirect']).group(1)
     check('下書きの固定ページは読者に404、ログイン中は表示', pub.get('/?pg=terms').status == 404 and c.get('/?pg=terms').status == 200 and '下書き' in c.get('/?pg=terms').text)
     r = page_save(page_id=terms, revision='1', title='利用規約', slug='terms', body='## 第1条\n規約', layout='wide', status='published')
-    check('幅広1カラムで公開', 'class="log-site log-layout-wide"' in pub.get('/?pg=terms').text)
+    check('幅広1カラムで公開', 'class="log-site log-view-page log-layout-wide"' in pub.get('/?pg=terms').text)
     r = page_save(page_id=terms, revision='1', title='古い', slug='terms', body='x', layout='wide', status='published')
     check('古いrevisionの保存を拒否', r.status == 422 and '別の画面' in json.loads(r.text)['error'])
     sitemap = pub.get('/?sitemap=xml').text

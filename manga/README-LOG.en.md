@@ -44,6 +44,7 @@ The admin panel can be shown in Japanese or English ([Admin panel language](READ
   - [Ruby (reading aids)](#ruby-reading-aids)
   - [Alerts and diagrams (Mermaid)](#alerts-and-diagrams-mermaid)
   - [Buttons](#buttons)
+  - [Ages and anniversaries (numbers that go up by themselves)](#ages-and-anniversaries-numbers-that-go-up-by-themselves)
 - [Content warnings (sensitive, R-18, R-18G)](#content-warnings-sensitive-r-18-r-18g)
 - [Embedding social media and video](#embedding-social-media-and-video)
   - [Blog cards](#blog-cards)
@@ -58,11 +59,13 @@ The admin panel can be shown in Japanese or English ([Admin panel language](READ
   - [LiteSpeed Cache](#litespeed-cache)
   - [Making uncached views fast too](#making-uncached-views-fast-too)
   - [Loading indicators](#loading-indicators)
+- [Outfits](#outfits)
 - [Additional CSS](#additional-css)
   - [The syntax check](#the-syntax-check)
   - [How it applies](#how-it-applies)
   - [Storage and updates](#storage-and-updates)
   - [Classes and elements for customizing](#classes-and-elements-for-customizing)
+- [Slots and parts](#slots-and-parts)
 - [Search](#search)
 - [List styles and related posts](#list-styles-and-related-posts)
 - [Pinned posts](#pinned-posts)
@@ -606,6 +609,24 @@ In the quotes after the URL, write these names apart by spaces, in any order. Ea
 - "装飾 › ボタン" (Format › Button) in the posting box and the fixed page editor makes a button from the selected words or URL. Add the color in the quotes by hand.
 - Additional CSS can restyle them with `.log-button` (the whole), `.log-button-icon`, `.log-button-green` and so on; `--button` sets the color.
 
+### Ages and anniversaries (numbers that go up by themselves)
+
+Register names and dates under Settings › LOG › Birthdays and anniversaries, and marks written in the text are replaced by the number for today each time the page is shown. An age or a "years since" in a profile needs no edit every year.
+
+| Mark | Shows |
+| --- | --- |
+| `[Age:name]` (`[年齢:名前]`) | The age (birthdays reached so far) |
+| `[Years:name]` (`[年数:名前]`) | Years since (counted like an age) |
+| `[Days:name]` (`[日数:名前]`) | Days until the next one (0 on the day) |
+
+- Write dates like `2001-03-15`. Without a year, write `03-15` and only `[Days:name]` works. Up to 30, names up to 20 characters, without `[` `]` `:`.
+- 29 February counts on 1 March in common years. A date still to come counts as 0. Dates are counted in Japan time.
+- Marks are not replaced in the title line of a post or inside code (between `` ` `` or ```` ``` ````).
+- A mark with an unregistered name shows nothing to readers. While logged in, you see the mark itself, underlined with dots.
+- The share description and RSS show the number for today too. Search leaves the marks out (a number that changes every year should not be found).
+- The first page after the day changes clears the page cache (LiteSpeed Cache), so no old number stays. The day is kept in `data/log/last-day.txt`.
+- The names and dates are part of the settings backup.
+
 ## Content warnings (sensitive, R-18, R-18G)
 
 Lets readers prepare before seeing pictures with much bare skin, sexual pictures, or blood and gore.
@@ -994,6 +1015,65 @@ The administrator's views while logged in and pictures in the admin panel are st
 While waiting for uploads, saving or the preview in the posting screen, fixed page editor and media list, a small wave flows before the message.
 When moving to another page takes a second or more, a loading sign appears at the bottom of the screen (rings spreading from a drop in the theme's color, and a thin light running along the top edge). Pages that open quickly show nothing. It does not appear for picture zoom, manga, new tabs and downloads, and disappears if the page has not changed after 15 seconds. It stops moving on devices with the "reduce motion" setting.
 
+## Outfits
+
+From "設定 → LOG → 着せ替え" (Settings → LOG → Outfits), "着せ替えを開く" (open outfits) switches the public LOG's whole look. An outfit is a look laid over one of the six themes, made of CSS and pictures only, with no PHP or JavaScript.
+
+### Using outfits
+
+| Action | What it does |
+| --- | --- |
+| Use | Press Use once in the list and the public pages switch to that outfit. While in use, the page takes the outfit's base theme (the settings' design section says so too) |
+| LOG's themes (6 colours) | The six colour schemes LOG comes with are listed at the top. Press Use to stop the outfit in use and show that theme |
+| Stop | Back to the theme in the LOG settings. The outfit stays |
+| Preview | Before using it, the logged-in owner alone sees the public pages wearing it in another tab (`./?outfit_preview=slug`) |
+| Edit | Name, author, version, description and base theme, the CSS (the additional CSS's editor, with line numbers, colours and a syntax check) and the pictures |
+| Export as ZIP | Downloads `outfit.json`, `style.css` and `images/` as one ZIP |
+| Import a ZIP | Upload a ZIP like a WordPress theme. Choose whether to use it right away and whether to replace an outfit with the same slug |
+| Duplicate, delete | The outfit in use cannot be deleted |
+
+You can keep up to 10 outfits. They are not applied to the admin pages, the 404 page or NagiManga's work pages, so if the public side breaks you can stop it from the admin.
+
+### ZIP format
+
+```
+outfit.json   name, slug, base theme and so on
+style.css
+images/       png, jpg, webp or gif (2MB each, 10MB in all, up to 20)
+```
+
+```json
+{
+  "format": 1,
+  "slug": "neon-galaxy",
+  "name": "NEON GALAXY",
+  "author": "Author",
+  "version": "1.0.0",
+  "description": "Description (up to 300 characters)",
+  "theme": "dark-navy",
+  "nagilog": "0.15.8"
+}
+```
+
+- `slug` is up to 40 lower-case letters, digits and `-`; `theme` is one of the six theme names.
+- A ZIP can be up to 12MB, and up to 15MB unpacked. A ZIP with everything inside one folder can be read too.
+- Other files (PHP, HTML, readmes) are left out and counted in the message. Paths with `../`, absolute paths, links and names that differ only in case make the whole ZIP refused.
+
+### CSS and pictures
+
+- The order is LOG's own CSS, then the outfit, then the additional CSS. Write your own touches in the additional CSS and they stay when you change outfits.
+- The CSS gets the additional CSS's syntax check. On top of that, `url()` may only name the outfit's pictures (`url(images/name)`); `@import`, `image-set()`, `src()`, outside addresses, `data:` and backslashes outside strings are refused.
+- Picture names use lower-case letters, digits, `-` and `_` with an extension; pictures are redrawn with GD when taken in. Pictures used in the CSS cannot be deleted.
+- When served, `url(images/name)` becomes an address with the content's hash, so a replaced picture never lingers.
+- Pages wearing an outfit get `data-log-outfit="slug"` on `html`.
+- Every page gets a page-kind class on `body`: `log-view-top` (the top's first page), `log-view-list` (lists), `log-view-post` (posts) and `log-view-page` (fixed pages), for example to lay out the top alone differently.
+
+### Storage and updates
+
+Outfits are stored in `data/log/outfits/<slug>/`, and `state.php` names the one in use. Updates do not touch `data/`, so outfits stay as they are.
+
+Outfits are part of the LOG backup ZIP (`outfits/<slug>.zip`, the same form as Export as ZIP), and so is the one in use. A restore runs every check of an upload first, and changes nothing if one fails. Restoring with overwrite replaces outfits with the same slug and takes the backup's choice of outfit; without overwrite only missing outfits are added (up to 10), and the choice is taken only when no outfit is in use. A site with no outfit adds nothing to its backup. A backup with outfits cannot be restored by versions from before outfits.
+
 ## Additional CSS
 
 Adjust the look of the public LOG with your own CSS.
@@ -1171,6 +1251,26 @@ The list of this version:
 | `.log-hero-dots` | The row of dots | Post lists, Fixed pages | `.log-hero-dots { gap: 10px; }` | Next version |
 | `.log-hero-dot` | A dot button (the current slide has aria-current="true") | Post lists, Fixed pages | `.log-hero-dot[aria-current="true"]::before { background: var(--log-accent); }` | Next version |
 | `.log-hero-button` | The button on a slide (when it links somewhere and has button text) | Post lists, Fixed pages | `.log-hero-button { border-radius: 4px; }` | Next version |
+| `html[data-log-outfit]` | The outfit in use; the value is its slug (to write CSS for one outfit, in the additional CSS for example) | All pages | `html[data-log-outfit="neon-galaxy"] .log-post { border-radius: 0; }` | Next version |
+| `.log-view-top` | Page kind: The top's first page (the fixed page when the top is one) | All pages | `.log-view-top .log-site-header { padding-block: 12px; }` | Next version |
+| `.log-view-list` | Page kind: Post lists (page 2 and after, categories, tags, search, the blog) | All pages | `.log-view-list .log-site-header { padding-block: 12px; }` | Next version |
+| `.log-view-post` | Page kind: A post page | All pages | `.log-view-post .log-site-header { padding-block: 12px; }` | Next version |
+| `.log-view-page` | Page kind: A fixed page (other than one used as the top) | All pages | `.log-view-page .log-site-header { padding-block: 12px; }` | Next version |
+| `.log-slot` | A slot (printed only when it has parts; an empty one prints nothing) | Post lists, Post pages, Fixed pages | `.log-slot { gap: 20px; }` | Next version |
+| `.log-slot-post-top` | The slot under the title of a post | Post pages, Fixed pages | `.log-slot-post-top { margin-bottom: 28px; }` | Next version |
+| `.log-slot-post-bottom` | The slot under a post (before the comments) | Post pages, Fixed pages | `.log-slot-post-bottom > * { border-width: 2px; }` | Next version |
+| `.log-slot-sidebar-top` | The slot at the top of the sidebar | Post lists, Post pages, Fixed pages | `.log-slot-sidebar-top { margin-bottom: 24px; }` | Next version |
+| `.log-slot-footer-top` | The slot above the footer | Post lists, Post pages, Fixed pages | `.log-slot-footer-top { max-width: 1320px; }` | Next version |
+| `.log-slot-heading` | The heading of an ad or note part | Post lists, Post pages, Fixed pages | `.log-slot-heading { color: var(--log-accent); }` | Next version |
+| `.log-author-box` | The who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-box { border-color: var(--log-accent); }` | Next version |
+| `.log-author-heading` | The heading of the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-heading { font-size: .9rem; }` | Next version |
+| `.log-author-avatar` | The icon in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-site .log-author-avatar { width: 96px; height: 96px; }` | Next version |
+| `.log-author-name` | The name in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-name { font-size: 1.2rem; }` | Next version |
+| `.log-author-bio` | The introduction in the who-wrote-this part | Post lists, Post pages, Fixed pages | `.log-author-bio { color: var(--log-muted); }` | Next version |
+| `.log-author-links` | The links in the who-wrote-this part (those of the profile and links block) | Post lists, Post pages, Fixed pages | `.log-author-links { gap: 12px; }` | Next version |
+| `.log-slot-ad` | The ad part (a picture with a link) | Post lists, Post pages, Fixed pages | `.log-slot-ad img { border-radius: 0; }` | Next version |
+| `.log-slot-ad-label` | The ad mark of the ad part | Post lists, Post pages, Fixed pages | `.log-slot-ad-label { float: right; }` | Next version |
+| `.log-slot-text` | The note part (Markdown) | Post lists, Post pages, Fixed pages | `.log-slot-text { font-size: .9rem; }` | Next version |
 
 **CSS variables**
 
@@ -1200,6 +1300,33 @@ The list of this version:
 The list is written by hand in `server/lib/css-catalog.json`. The admin only reads it; nothing builds or compares lists on the server or on a phone.
 `dev/css_catalog_check.py` collects the names from `log.css`, the feature stylesheets (`viewer/log-*.css`, without the owner's `log-owner.css`) and the code and compares them with the list. It fails for a name in the CSS but not in the list, a listed name that no longer exists, and a public selector removed or renamed since the last release (the newest `v*` tag) without a history entry. Classes whose names are built in code are registered in `dynamic`.
 GitLab CI and GitHub Actions run the same check. Before a release, replace `"next"` in the list with the version number and rewrite the README copy with `python manga/dev/css_catalog_check.py --write-docs` (`dev/build_release.py` checks this and refuses to build the ZIP otherwise). That command builds the list below from `css-catalog.json`.
+
+## Slots and parts
+
+Under Settings › LOG › Slots and parts, ready-made parts go in fixed places (slots). No PHP or HTML is needed.
+
+| Slot | Pages |
+| --- | --- |
+| Under the title of a post | A post's page (fixed pages too with Show on fixed pages too) |
+| Under a post (before the comments) | A post's page (fixed pages too with Show on fixed pages too) |
+| Top of the sidebar | Every page |
+| Above the footer | Every page |
+
+| Part | Contents |
+| --- | --- |
+| Who wrote this | The icon and name (LOG design), an introduction (up to 300 characters; empty shows the profile message), and the links of the sidebar block Profile and links |
+| Ad (picture and link) | A picture (saved at up to 1200px on its long side; a picture from the media list works too), a link, a description, and an ad mark. The link gets `rel="sponsored"` |
+| Note (Markdown) | Text in the Markdown of fixed pages (up to 2000 characters) |
+
+- Up to 5 parts in one place, in the order of their numbers. To add a part, choose one in an empty row and save.
+- Each place (Use this slot) and each part (Show) can be switched off. When something looks wrong, unticking that place brings the page back.
+- A place with no part shown prints no HTML box at all, so an outfit's order or grid stays as it is.
+- Ads that use outside scripts (AdSense and the like) cannot be placed: a box where any JavaScript can be pasted from the admin pages would be a way to misuse a hijacked admin.
+- The picture of an ad, and pictures written in a note (`[Image:…]`, `./?media=…`), cannot be deleted from the media list (remove the part first).
+- If you know PHP, a plugin placed over FTP can add HTML to a slot with the hook `log_slot` ([Plugins](README.en.md#plugins-guest-mode)).
+- Notes and the introduction of Who wrote this take the marks of [Ages and anniversaries](#ages-and-anniversaries-numbers-that-go-up-by-themselves) too.
+- Outfits and the additional CSS can change the look with `.log-slot`, `.log-slot-post-bottom`, `.log-author-box`, `.log-slot-ad` and others.
+- The settings are part of the backup.
 
 ## Search
 
