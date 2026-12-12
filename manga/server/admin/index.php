@@ -164,7 +164,8 @@ exit;
 function nm_admin_headers(): void
 {
     // LOG previews show embedded players; provider scripts stay off in the admin.
-    $frames = function_exists('nl_embed_frame_src') ? '; frame-src ' . nl_embed_frame_src() . "; media-src 'self' blob: https:" : '';
+    // 'self': the outfit page shows the public page in a frame (its preview answers allow this one frame-ancestor).
+    $frames = function_exists('nl_embed_frame_src') ? "; frame-src 'self' " . nl_embed_frame_src() . "; media-src 'self' blob: https:" : '';
     header("Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'" . $frames);
     header('X-Frame-Options: DENY');
     nm_lscache_header(false);
@@ -1105,16 +1106,21 @@ function nm_settings_save_all(array $cfg): never
         if ($slots !== null) {
             $at = 'log_slots';
             $slotUploads = nl_slots_uploads($slots);
+            $GLOBALS['nl_slot_uploads'] = $slotUploads;
             $changes[] = static fn(array $s) => nl_slots_apply($s, $slots, $slotUploads);
         }
         // 3. Write.
         $at = '';
         if ($next !== $cfg) nm_save_config($next);
         if ($changes) nl_settings_update($changes);
+        // The ads' new pictures are now in the settings: a later failure leaves them.
+        $GLOBALS['nl_slot_uploads'] = [];
         if ($sidebar !== null) { $at = 'log_sidebar'; nl_sidebar_save($sidebar[0], $sidebar[1]); }
         if ($topmenu !== null) { $at = 'log_topmenu'; nl_topmenu_save($topmenu[0], $topmenu[1]); }
         if ($footmenu !== null) { $at = 'log_footmenu'; nl_menu_save('foot', $footmenu[0], $footmenu[1]); }
     } catch (Throwable $e) {
+        // Pictures taken in for the slots' ads before the save failed are not kept (lib/log-slots.php).
+        if (!empty($GLOBALS['nl_slot_uploads'])) nl_slots_uploads_undo($GLOBALS['nl_slot_uploads']);
         $message = $e instanceof UnexpectedValueException ? nm_t($e->getMessage()) : nm_t('保存できませんでした。空き容量や書き込み権限を確認してください');
         nm_log('settings_error', $at . ' ' . $e->getMessage());
         $label = NM_SETTINGS_SECTIONS[$at][0] ?? '';

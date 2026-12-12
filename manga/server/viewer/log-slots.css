@@ -12,12 +12,12 @@
 .log-author-box { overflow-wrap:anywhere; }
 .log-author-body { display:flex; align-items:flex-start; gap:18px; }
 .log-author-icon { flex-shrink:0; }
-.log-site .log-author-avatar { width:72px; height:72px; font-size:32px; box-shadow:0 0 0 3px var(--log-bg),0 0 0 5px var(--log-accent); }
+:where(.log-site) .log-author-avatar { width:72px; height:72px; font-size:32px; box-shadow:0 0 0 3px var(--log-bg),0 0 0 5px var(--log-accent); }
 .log-author-main { flex:1; min-width:0; }
 .log-author-name { margin:0; font-size:1.05rem; font-weight:750; }
 .log-author-bio { margin:6px 0 0; color:var(--log-text); font-size:.9rem; line-height:1.75; overflow-wrap:anywhere; }
 .log-author-links { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
-.log-site .log-author-links .log-link-button { width:auto; min-height:36px; padding:6px 12px; gap:8px; font-size:13px; }
+:where(.log-site) .log-author-links .log-link-button { width:auto; min-height:36px; padding:6px 12px; gap:8px; font-size:13px; }
 .log-author-links .log-link-icon { width:18px; height:18px; }
 .log-slot-sidebar-top .log-author-body { flex-direction:column; align-items:center; text-align:center; }
 .log-slot-sidebar-top .log-author-links { justify-content:center; }
@@ -31,4 +31,4 @@
 .log-slot-text { overflow-wrap:anywhere; }
 .log-slot-text-body > :first-child { margin-top:0; }
 .log-slot-text-body > :last-child { margin-bottom:0; }
-@media(max-width:900px) { .log-site .log-slot-post-bottom > * { border-radius:0; border-left:0; border-right:0; box-shadow:none; } }
+@media(max-width:900px) { :where(.log-site) .log-slot-post-bottom > * { border-radius:0; border-left:0; border-right:0; box-shadow:none; } }

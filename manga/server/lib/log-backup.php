@@ -68,7 +68,7 @@ function nl_restore_json(ZipArchive $zip, int $index, mixed &$native = null): ar
     return $data;
 }
 /** Check a backup without converting its images: layout, settings and posts. Returns everything the restore needs. */
-function nl_restore_plan(ZipArchive $zip, string $stage = ''): array
+function nl_restore_plan(ZipArchive $zip): array
 {
     if ($zip->numFiles > 20000) throw new UnexpectedValueException(nm_t('バックアップのファイル数が多すぎます'));
     $entries = []; $postEntries = []; $mediaEntries = []; $pageEntries = []; $commentEntries = []; $iconEntries = []; $outfitEntries = []; $total = 0;
@@ -230,7 +230,7 @@ function nl_restore_plan(ZipArchive $zip, string $stage = ''): array
     foreach ($pins as $pid) if (!is_string($pid) || !nl_valid_post($pid)) throw new UnexpectedValueException(nm_t('ピン留めの設定が壊れています'));
     return ['settings' => $settings, 'tax' => $tax, 'tag_order' => $tagOrder, 'sidebar' => $sidebar, 'topmenu' => $topmenu, 'footmenu' => $footmenu, 'pages' => $pages, 'likes' => $likes, 'media' => $media, 'posts' => $posts, 'pins' => array_values(array_unique($pins)),
         // Backups made before the additional CSS existed have none: the CSS here is then kept as it is.
-        'custom_css' => nl_css_restore_plan($mark), 'comments' => $comments, 'comment_icons' => $icons, 'outfits' => nl_outfit_restore_plan($zip, $outfitEntries, $mark, $stage)];
+        'custom_css' => nl_css_restore_plan($mark), 'comments' => $comments, 'comment_icons' => $icons, 'outfits' => nl_outfit_restore_plan($outfitEntries, $mark)];
 }
 /** Convert one image of a backup into $stage/media/<id> and return its record. */
 function nl_restore_image(ZipArchive $zip, string $stage, string $id, array $files): array
@@ -442,9 +442,10 @@ function nl_backup_restore(string $file, bool $overwrite): array
     $stage = NM_DATA . '/tmp/log-restore-' . bin2hex(random_bytes(8));
     nm_ensure_dir($stage);
     try {
-        $plan = nl_restore_plan($zip, $stage);
+        $plan = nl_restore_plan($zip);
         $media = [];
         foreach ($plan['media'] as $id => $files) $media[(string)$id] = nl_restore_image($zip, $stage, (string)$id, $files);
+        foreach ($plan['outfits']['entries'] ?? [] as $slug => $entry) nl_outfit_restore_stage($zip, $stage, (string)$slug, $entry);
         return nl_restore_apply($stage, $plan, $media, $overwrite);
     } finally { $zip->close(); if (is_dir($stage)) nm_rmdir_recursive($stage); }
 }
@@ -481,11 +482,11 @@ function nl_restore_begin(array $file, bool $overwrite): array
         if (!move_uploaded_file($file['tmp_name'], $dir . '/backup.zip')) throw new RuntimeException('move failed');
         $zip = new ZipArchive();
         if ($zip->open($dir . '/backup.zip', ZipArchive::RDONLY) !== true) throw new UnexpectedValueException(nm_t('ZIPを開けませんでした'));
-        try { $plan = nl_restore_plan($zip, $dir); } finally { $zip->close(); }
-        nl_restore_job_write($dir, ['plan' => $plan, 'overwrite' => $overwrite, 'ids' => array_map('strval', array_keys($plan['media'])), 'media' => []]);
+        try { $plan = nl_restore_plan($zip); } finally { $zip->close(); }
+        nl_restore_job_write($dir, ['plan' => $plan, 'overwrite' => $overwrite, 'ids' => array_map('strval', array_keys($plan['media'])), 'media' => [], 'outfits' => array_map('strval', array_keys($plan['outfits']['entries'] ?? [])), 'staged' => []]);
     } catch (Throwable $e) { nm_rmdir_recursive($dir); throw $e; }
     $_SESSION['nl_restore'] = $token;
-    return ['token' => $token, 'done' => 0, 'total' => count($plan['media']), 'posts' => count($plan['posts'])];
+    return ['token' => $token, 'done' => 0, 'total' => count($plan['media']) + count($plan['outfits']['entries'] ?? []), 'posts' => count($plan['posts'])];
 }
 /** Convert images for a few seconds, at least one. */
 function nl_restore_step(string $token): array
@@ -495,6 +496,7 @@ function nl_restore_step(string $token): array
         $job = nl_read_record($dir . '/job.php');
         if (!$job) throw new UnexpectedValueException(nm_t('復元の受付が切れました。もう一度ZIPを選んでください'));
         $total = count($job['ids']);
+        $outfits = $job['outfits'] ?? [];
         $zip = new ZipArchive();
         if ($zip->open($dir . '/backup.zip', ZipArchive::RDONLY) !== true) throw new UnexpectedValueException(nm_t('ZIPを開けませんでした'));
         try {
@@ -504,10 +506,16 @@ function nl_restore_step(string $token): array
                 $job['media'][$id] = nl_restore_image($zip, $dir, $id, $job['plan']['media'][$id]);
                 if (microtime(true) - $start >= NL_RESTORE_STEP_SECONDS) break;
             }
+            // Then the outfits: each checked and its pictures drawn again, like an uploaded ZIP (lib/log-outfit.php).
+            while (count($job['media']) >= $total && count($job['staged'] ?? []) < count($outfits) && microtime(true) - $start < NL_RESTORE_STEP_SECONDS) {
+                $slug = $outfits[count($job['staged'] ?? [])];
+                nl_outfit_restore_stage($zip, $dir, $slug, $job['plan']['outfits']['entries'][$slug]);
+                $job['staged'][] = $slug;
+            }
         } catch (Throwable $e) { $zip->close(); nm_rmdir_recursive($dir); throw $e; }
         $zip->close();
         nl_restore_job_write($dir, $job);
-        return ['done' => count($job['media']), 'total' => $total];
+        return ['done' => count($job['media']) + count($job['staged'] ?? []), 'total' => $total + count($outfits)];
     });
 }
 /** Swap everything in once the images are ready. */
@@ -516,11 +524,14 @@ function nl_restore_finish(string $token): array
     $dir = nl_restore_job_dir($token);
     try {
         return nm_with_lock('log-restore', static function () use ($dir) {
-            $job = nl_read_record($dir . '/job.php');
-            if (!$job || count($job['media']) < count($job['ids'])) throw new UnexpectedValueException(nm_t('画像の復元が終わっていません'));
-            return nl_restore_apply($dir, $job['plan'], $job['media'], $job['overwrite']);
+            // The job folder goes inside the lock: a second "finish" waiting on it finds no job and does nothing twice.
+            try {
+                $job = nl_read_record($dir . '/job.php');
+                if (!$job || count($job['media']) < count($job['ids']) || count($job['staged'] ?? []) < count($job['outfits'] ?? [])) throw new UnexpectedValueException(nm_t('画像の復元が終わっていません'));
+                return nl_restore_apply($dir, $job['plan'], $job['media'], $job['overwrite']);
+            } finally { if (is_dir($dir)) nm_rmdir_recursive($dir); }
         });
-    } finally { nm_rmdir_recursive($dir); unset($_SESSION['nl_restore']); }
+    } finally { unset($_SESSION['nl_restore']); }
 }
 function nl_restore_cancel(string $token): void
 {

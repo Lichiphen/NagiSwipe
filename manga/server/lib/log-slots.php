@@ -219,13 +219,27 @@ function nl_slots_input(): array
 function nl_slots_uploads(array $in): array
 {
     $out = [];
-    foreach ($in as $place) foreach ($place['items'] as $item) {
-        if (($item['file'] ?? '') === '') continue;
-        $m = nl_upload_media($_FILES[$item['file']], '', 0, NL_SLOT_AD_SIDE, 85);
-        if (nl_is_av($m)) throw new UnexpectedValueException(nm_t('広告枠には画像を選んでください'));
-        $out[$item['file']] = $m['id'];
+    try {
+        foreach ($in as $place) foreach ($place['items'] as $item) {
+            if (($item['file'] ?? '') === '') continue;
+            $m = nl_upload_media($_FILES[$item['file']], '', 0, NL_SLOT_AD_SIDE, 85);
+            $out[$item['file']] = $m['id'];
+            if (nl_is_av($m)) throw new UnexpectedValueException(nm_t('広告枠には画像を選んでください'));
+        }
+    } catch (Throwable $e) {
+        nl_slots_uploads_undo($out);
+        throw $e;
     }
     return $out;
+}
+/** Pictures taken in for this save, removed again when the save does not happen (nothing refers to them yet). */
+function nl_slots_uploads_undo(array $uploads): void
+{
+    foreach ($uploads as $id) {
+        if (!is_string($id) || !nl_valid_media($id) || in_array($id, nl_slots_media_ids(nl_settings()), true)) continue;
+        try { nm_rmdir_recursive(nl_media_dir($id)); } catch (Throwable) {}
+    }
+    if ($uploads) nm_touch_content();
 }
 function nl_slots_apply(array $s, array $in, array $uploads): array
 {

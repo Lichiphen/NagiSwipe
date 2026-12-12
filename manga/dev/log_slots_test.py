@@ -138,6 +138,15 @@ def run(site, c, csrf):
     post({'do': 'log_media_delete', 'media': nid, 'revision': '1'})
     check('文章の部品の画像は削除できない', pub.get(f'/?media={nid}&v=1&format=image.webp').status == 200)
 
+    # --- A failed save keeps no picture it took in ---------------------------------------------------------------
+    def media_count(): return sum(1 for d in (site / 'data/log/media').rglob('*') if d.is_dir() and any(d.glob('p*_*.*')))
+    before_count = media_count()
+    two = {'slot_media_sidebar_top_0': ('a.png', h.png(600, 200, seed=11), 'image/png'), 'slot_media_sidebar_top_1': ('b.png', b'not a picture', 'image/png')}
+    r = slots({'sidebar_top': {'items': [{'part': 'ad', 'enabled': True, 'url': 'https://example.com/a'}, {'part': 'ad', 'enabled': True, 'url': 'https://example.com/b'}]}}, files=two)
+    check('2枚目で失敗したら、1枚目に取り込んだ画像も残さない', r.status == 422 and media_count() == before_count)
+    r = slots({'sidebar_top': {'items': [{'part': 'ad', 'enabled': True, 'url': 'https://example.com/a'}]}, 'post_top': {'items': [{'part': 'text', 'enabled': True, 'text': ''}]}}, files={'slot_media_sidebar_top_0': ('a.png', h.png(600, 200, seed=12), 'image/png')})
+    check('ほかの欄の誤りで保存しないときも、画像を残さない', r.status == 422 and media_count() == before_count)
+
     # --- Owner's marks ----------------------------------------------------------------------------------------
     slots({'post_top': {'items': [{'part': 'text', 'enabled': True, 'text': 'だれ[年齢:だれ]'}]}})
     check('ログイン中は、登録していない名前に印を付ける', 'class="log-date-missing"' in c.get('/?id=' + pid).text and 'log-date-missing' not in pub.get('/?id=' + pid).text)

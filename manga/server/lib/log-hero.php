@@ -26,7 +26,9 @@ const NL_HERO_AUTOPLAY = [0, 4, 6, 8, 10];
 const NL_HERO_LINKS = ['none' => 'なし（画像を見せるだけ）', 'zoom' => '画像を大きく表示', 'url' => 'リンク先へ移動'];
 const NL_HERO_LABEL_MAX = 30;
 
-function nl_hero_default(): array { return ['enabled' => false, 'height' => 'normal', 'quality' => 'normal', 'autoplay' => 6, 'slides' => []]; }
+/** Where the slides come from: the pictures chosen here, or the pinned posts (their first picture, title and date). */
+const NL_HERO_SOURCES = ['images' => '選んだ画像', 'pins' => 'ピン留めした記事'];
+function nl_hero_default(): array { return ['enabled' => false, 'source' => 'images', 'height' => 'normal', 'quality' => 'normal', 'autoplay' => 6, 'slides' => []]; }
 
 /** One line of text: no control characters, trimmed, cut to $max characters. */
 function nl_hero_line(mixed $v, int $max): string
@@ -53,6 +55,7 @@ function nl_hero_clean(mixed $raw): array
     $h = nl_hero_default();
     if (!is_array($raw)) return $h;
     $h['enabled'] = ($raw['enabled'] ?? false) === true;
+    if (is_string($raw['source'] ?? null) && isset(NL_HERO_SOURCES[$raw['source']])) $h['source'] = $raw['source'];
     if (is_string($raw['height'] ?? null) && isset(NL_HERO_HEIGHTS[$raw['height']])) $h['height'] = $raw['height'];
     if (is_string($raw['quality'] ?? null) && isset(NL_HERO_QUALITIES[$raw['quality']])) $h['quality'] = $raw['quality'];
     if (in_array($raw['autoplay'] ?? null, NL_HERO_AUTOPLAY, true)) $h['autoplay'] = $raw['autoplay'];
@@ -158,11 +161,34 @@ function nl_hero_slide_html(array $slide, bool $first, string $label): ?string
  * One slide is a still picture; two or more make a slider (viewer/log-hero.js adds the buttons, swiping, dragging and
  * the automatic advance; without it the slides still scroll sideways one at a time).
  */
+/**
+ * Slides made from the pinned posts, in the pins' order: each post's first picture, its title and date, a link to it.
+ * Posts that are not published, locked, or rated (sensitive, R-18, R-18G, the post or any of its pictures) are left out,
+ * as are posts without a picture. The posts stay in the list below too.
+ */
+function nl_hero_pin_slides(): array
+{
+    $slides = [];
+    foreach (nl_pins() as $id) {
+        if (count($slides) >= NL_HERO_SLIDES_MAX) break;
+        $p = nl_load_post((string)$id);
+        if (!$p || ($p['status'] ?? '') !== 'published' || nl_is_locked($p) || nl_post_rating($p) !== '') continue;
+        foreach ($p['media'] ?? [] as $mid) {
+            if (!is_string($mid) || !($m = nl_load_media($mid)) || nl_is_av($m) || nl_is_svg($m)) continue;
+            $title = nl_post_title($p, NL_HERO_TITLE_MAX);
+            $slides[] = ['media' => $mid, 'media_sp' => '', 'alt' => $title, 'title' => $title, 'text' => nl_date((int)$p['created'], 'Y/m/d'),
+                'link' => 'url', 'url' => nl_post_url($p['id']), 'label' => '', 'new_tab' => false];
+            break;
+        }
+    }
+    return $slides;
+}
 function nl_hero_html(array $s, bool $top): string
 {
     $h = nl_hero_clean($s['hero'] ?? null);
     if (!$top || !$h['enabled']) return '';
-    $slides = array_values(array_filter($h['slides'], static fn($slide) => ($m = nl_load_media($slide['media'])) && !nl_is_av($m)));
+    $source = $h['source'] === 'pins' ? nl_hero_pin_slides() : $h['slides'];
+    $slides = array_values(array_filter($source, static fn($slide) => ($m = nl_load_media($slide['media'])) && !nl_is_av($m)));
     $n = count($slides);
     if ($n === 0) return '';
     $class = 'log-hero log-hero-' . h($h['height']);
@@ -251,8 +277,10 @@ function nl_hero_input(): array
     if (count($rows) > NL_HERO_SLIDES_MAX) throw new UnexpectedValueException(nm_t('ヘッダー画像は{n}枚までにしてください', ['n' => NL_HERO_SLIDES_MAX]));
     usort($rows, static fn($a, $b) => [$a['order'], $a['row']] <=> [$b['order'], $b['row']]);
     $enabled = nm_str($_POST, 'hero_enabled', 1) === '1';
-    if ($enabled && !$rows) throw new UnexpectedValueException(nm_t('ヘッダー画像を出すには、画像を選んでください'));
-    return ['enabled' => $enabled, 'height' => $height, 'quality' => $quality, 'autoplay' => $autoplay, 'rows' => $rows];
+    $source = nm_str($_POST, 'hero_source', 10) ?: 'images';
+    if (!isset(NL_HERO_SOURCES[$source])) throw new UnexpectedValueException(nm_t('スライドの元を選んでください'));
+    if ($enabled && $source === 'images' && !$rows) throw new UnexpectedValueException(nm_t('ヘッダー画像を出すには、画像を選んでください'));
+    return ['enabled' => $enabled, 'source' => $source, 'height' => $height, 'quality' => $quality, 'autoplay' => $autoplay, 'rows' => $rows];
 }
 /** An animated GIF (more than one frame) whose long side is over $side. */
 function nl_hero_big_animation(string $path, int $side): bool
@@ -289,10 +317,12 @@ function nl_hero_apply(array $s, array $in, array $uploads): array
         $slides[] = ['media' => $media, 'media_sp' => $uploads[$row['row']]['media_sp'] ?? $row['media_sp'], 'alt' => $row['alt'], 'title' => $row['title'], 'text' => $row['text'],
             'link' => $row['link'], 'url' => $row['url'], 'label' => $row['label'], 'new_tab' => $row['new_tab']];
     }
-    $s['hero'] = nl_hero_clean(['enabled' => $in['enabled'], 'height' => $in['height'], 'quality' => $in['quality'], 'autoplay' => $in['autoplay'], 'slides' => $slides]);
+    $s['hero'] = nl_hero_clean(['enabled' => $in['enabled'], 'source' => $in['source'], 'height' => $in['height'], 'quality' => $in['quality'], 'autoplay' => $in['autoplay'], 'slides' => $slides]);
     // Library pictures larger than the header needs get their large version now, not on a reader's first visit.
     $quality = NL_HERO_QUALITIES[$in['quality']][1];
     foreach (nl_hero_media_ids($s) as $id) if (($m = nl_load_media($id)) && nl_media_large_need($m)) nl_media_large_make($m, $quality);
+    // Slides from the pinned posts: their pictures too, so the first readers do not all wait for the resizing.
+    if ($s['hero']['source'] === 'pins') foreach (nl_hero_pin_slides() as $slide) if (($m = nl_load_media($slide['media'])) && nl_media_large_need($m)) nl_media_large_make($m, $quality);
     return $s;
 }
 function nl_hero_row_html(int $row, ?array $slide, int $count): string
@@ -343,6 +373,8 @@ function nl_hero_panel(): string
     return '<section class="card" id="log-hero-settings"><h2>' . nm_t('トップのヘッダー画像') . '</h2>' . nl_settings_block('log_hero')
         . '<p class="note">' . nm_t('トップページの1ページ目で、サイト名の下に大きな画像を出します。2枚以上にするとスライダーになります（{n}枚まで）。検索・タグ・カテゴリの一覧、2ページ目以降、記事や固定ページには出しません。トップを固定ページにしている場合は、その固定ページで出します。', ['n' => NL_HERO_SLIDES_MAX]) . '</p>'
         . '<label class="check"><input type="checkbox" name="hero_enabled" value="1"' . ($h['enabled'] ? ' checked' : '') . '>' . nm_t('ヘッダー画像を出す') . '</label>'
+        . '<fieldset class="log-hero-source"><legend>' . nm_t('スライドの元') . '</legend>' . implode('', array_map(static fn($key, $label) => '<label class="check"><input type="radio" name="hero_source" value="' . $key . '"' . ($h['source'] === $key ? ' checked' : '') . '>' . nm_t($label) . '</label>', array_keys(NL_HERO_SOURCES), NL_HERO_SOURCES))
+        . '<p class="note">' . nm_t('「ピン留めした記事」にすると、ピン留めの順に、記事の最初の画像・タイトル・日付をスライドにし、押すと記事へ移ります（{n}件まで）。鍵のかかった記事、閲覧注意の記事や画像、画像のない記事は出しません。記事は下の一覧にも残ります。下の「選んだ画像」の設定は、そのまま取っておきます。', ['n' => NL_HERO_SLIDES_MAX]) . '</p></fieldset>'
         . '<p class="note">' . nm_t('画像は横長（例：1920×800px）が向いています。枠に合わせて切り抜いて表示します。ここで取り込む画像は長辺{n}px（スマホ用は{sp}px）までに縮めて保存し、メディア一覧から選んだ大きな画像には長辺{n}pxの版を作って使います。', ['n' => NL_HERO_MAX_SIDE, 'sp' => NL_HERO_MAX_SIDE_SP]) . '</p>'
         . '<p class="note">' . nm_t('押したときの動きは、スライドごとに「なし（画像を見せるだけ）」「画像を大きく表示」「リンク先へ移動」から選べます。リンク先は、このLOGの記事や固定ページ（./ で始まるURL）か、https:// で始まるURLです。ボタンの文字を入れると、画像の上にボタンを出します。') . '</p>'
         . $rows

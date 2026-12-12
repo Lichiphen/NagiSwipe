@@ -47,6 +47,7 @@ def run(site, c, csrf):
     def outfit_page(slug): return c.get(f'/admin/index.php?p=outfit&id={slug}').text
     def revision_of(slug): return int(re.search(r'name="do" value="log_outfit_meta">.*?name="revision" value="(\d+)"', outfit_page(slug), re.S).group(1))
     def import_zip(data, **f): return post({'do': 'log_outfit_import', **f}, files={'zip': ('o.zip', data, 'application/zip')})
+    def revision_of_css(slug): return int(re.search(r'data-css-editor data-save-do="log_outfit_save" data-revision="(\d+)"', outfit_page(slug)).group(1))
     def slugs(): return re.findall(r'p=outfit&amp;id=([a-z0-9-]+)"', c.get('/admin/index.php?p=outfits').text)
 
     post({'do': 'settings_save_all', 'tab': 'log', 'sections[]': 'log_preferences', 'visibility': 'public', 'posts_per_page': '10', 'pager_form': '1', 'pager': 'numbers', 'pager_status': '1', 'post_nav': '1'}, headers=json_head)
@@ -212,6 +213,37 @@ def run(site, c, csrf):
     r = post({'do': 'log_outfit_duplicate', 'outfit': slug})
     check('複製できる', r.status == 303 and len(slugs()) == 10)
 
+    # --- The preview frame on the edit page ----------------------------------------------------------------
+    pslug = sorted(slugs())[0]
+    page = outfit_page(pslug)
+    check('編集ページにプレビューの枠（読む人の画面で）', 'data-outfit-preview' in page and f'src="../?outfit_preview={pslug}&amp;as=reader"' in page)
+    framed = c.get(f'/?outfit_preview={pslug}&as=reader')
+    csp = framed.getheader('Content-Security-Policy') or ''
+    check('プレビューの応答だけ、同じサイトの枠に入れられる', "frame-ancestors 'self'" in csp and "frame-ancestors 'none'" in (pub.get('/').getheader('Content-Security-Policy') or ''))
+    check('読む人の画面のプレビューには編集の道具がなく、キャッシュもしない', 'log-compose-slot' not in framed.text and 'log-edit-link' not in framed.text and 'no-store' in (framed.getheader('Cache-Control') or '') and f'data-log-outfit="{pslug}"' in framed.text)
+    check('ログインしていない人の as=reader では何も変わらない', f'data-log-outfit="{pslug}"' not in pub.get(f'/?outfit_preview={pslug}&as=reader').text or pslug == '')
+    check('プレビューの記事のページも、その記事のURLにプレビューの指定を付ける', re.search(r'<option value="\.\./\?id=[0-9-]+&amp;outfit_preview=' + pslug + '&amp;as=reader">', page) is not None)
+    check('管理画面は同じサイトの枠を読める', "frame-src 'self'" in (c.get(f'/admin/index.php?p=outfit&id={pslug}').getheader('Content-Security-Policy') or ''))
+
+    colors = re.search(r'data-outfit-colors data-theme="([a-z-]+)" data-defaults="([^"]+)"', page)
+    defaults = json.loads(colors.group(2).replace('&quot;', '"')) if colors else {}
+    check('色選び：6テーマ×9色の既定の色を渡す', len(defaults) == 6 and all(len(v) == 9 for v in defaults.values()) and defaults['light-blue']['--log-card'] == '#ffffff')
+    check('色選び：9色の行', page.count('data-color-var="') == 9)
+
+    # --- After an update: names LOG renamed or removed ---------------------------------------------------------
+    cat_file = site / 'lib/css-catalog.json'
+    cat = json.loads(cat_file.read_text(encoding='utf-8'))
+    cat['history'].append({'version': '9.9.9', 'renamed': [{'from': '.log-old-thing', 'to': '.log-new-thing'}], 'removed': ['--log-gone']})
+    cat_file.write_text(json.dumps(cat, ensure_ascii=False), encoding='utf-8')
+    old_slug = sorted(slugs())[0]
+    save_css(old_slug, '/* .log-old-thing in a comment */\n.log-old-thing { color: red; }\n.log-old-thing-more { content: "--log-gone"; }\n.a { width: var(--log-gone); }\n', revision_of_css(old_slug))
+    page = outfit_page(old_slug)
+    check('更新後：改名した名前を行番号付きで知らせる', 'id="outfit-outdated"' in page and '2行目' in page and '.log-new-thing' in page)
+    check('更新後：廃止した変数も知らせる（文字列とコメントの中・似た名前は数えない）', '4行目' in page and '古くなった名前（2か所）' in page)
+    check('一覧にも古い名前の数', '古い名前 2か所' in flash())
+    save_css(old_slug, '.ok { color: blue; }\n', revision_of_css(old_slug))
+    check('直すと知らせは消える', 'id="outfit-outdated"' not in outfit_page(old_slug))
+
     # --- The LOG backup carries the outfits ------------------------------------------------------------------
     def active(): return (re.search(r"'active' => '([a-z0-9-]*)'", (site / 'data/log/outfits/state.php').read_text(encoding='utf-8')) or re.search('()', '')).group(1)
     def rezip(blob, edit):
@@ -243,6 +275,15 @@ def run(site, c, csrf):
     check('壊れた着せ替えの入ったバックアップは、何も変えずに拒否', active() == '' and (site / f'data/log/outfits/{target}/style.css').read_bytes() == css_before)
     restore(backup, overwrite=False)
     check('上書きなしの復元：使っていなければ選択を戻す', active() == was)
+    # The restore in steps (the admin's progress screen): outfits are checked and drawn again in the steps, after the pictures.
+    post({'do': 'log_outfit_stop'}); post({'do': 'log_outfit_delete', 'outfit': gone, 'revision': str(revision_of(gone))})
+    begun = saved(post({'do': 'log_restore_begin', 'overwrite': '1'}, files={'backup': ('log.zip', backup, 'application/zip')}, headers=json_head))
+    token = begun.get('token', '')
+    total = begun.get('total', 0); done = 0; rounds = 0
+    while done < total and rounds < 50:
+        done = saved(post({'do': 'log_restore_step', 'token': token}, headers=json_head)).get('done', total); rounds += 1
+    fin = post({'do': 'log_restore_finish', 'token': token}, headers=json_head)
+    check('段階の復元でも着せ替えと選択が戻る（数に着せ替えを含む）', total >= len(before) and sorted(slugs()) == before and active() == was and saved(fin).get('ok'))
     legacy = rezip(backup, lambda n, d: None if n.startswith('outfits/') else (json.dumps({k: v for k, v in json.loads(d).items() if k != 'outfit_active'}).encode() if n == 'backup.json' else d))
     restore(legacy)
     check('着せ替えを持たない古いバックアップでも、今の着せ替えはそのまま', sorted(slugs()) == before and active() == was)

@@ -1,6 +1,6 @@
 /* Tiles: the tile list layout and the related posts. Loaded only on pages that use it (lib/log-public.php nl_feature_css_files). MIT License (c) 2026 Lichiphen. */
 .log-tile-thumb.is-veiled img { filter:blur(18px) saturate(.75) brightness(.88); transform:scale(1.14); }
-.log-site .log-tile > a:hover .log-tile-thumb.is-veiled:not(.is-shown) img { transform:scale(1.14); }
+:where(.log-site) .log-tile > a:hover .log-tile-thumb.is-veiled:not(.is-shown) img { transform:scale(1.14); }
 .log-tile-thumb.is-veiled.is-shown img { filter:none; transform:none; }
 .log-tile-veil { position:absolute; left:50%; top:50%; display:inline-flex; align-items:center; gap:5px; padding:5px 12px; border-radius:999px; background:var(--veil-color); color:#fff; font-size:12px; font-weight:800; letter-spacing:.06em; white-space:nowrap; transform:translate(-50%,-50%); box-shadow:0 4px 14px #0000003d; }
 .is-shown > .log-tile-veil { left:auto; top:auto; right:10px; bottom:10px; transform:none; }
@@ -8,8 +8,8 @@
 .log-tiles { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; margin:0 0 28px; padding:0; list-style:none; }
 .log-tile { min-width:0; }
 .log-tile > a { display:flex; flex-direction:column; height:100%; overflow:hidden; border:1px solid var(--log-line); border-radius:var(--log-radius); background:var(--log-card); box-shadow:var(--log-shadow); color:var(--log-text); text-decoration:none; transition:transform .2s cubic-bezier(.3,1.6,.5,1),border-color .15s ease; }
-.log-site .log-tile > a { color:var(--log-text); }
-.log-site .log-tile > a:hover { text-decoration:none; transform:translateY(-3px); border-color:var(--log-accent); }
+:where(.log-site) .log-tile > a { color:var(--log-text); }
+:where(.log-site) .log-tile > a:hover { text-decoration:none; transform:translateY(-3px); border-color:var(--log-accent); }
 .log-tile > a:focus-visible { outline:2px solid var(--log-accent); outline-offset:3px; }
 .log-tile-thumb { position:relative; display:block; aspect-ratio:16 / 9; overflow:hidden; background:var(--log-bg); }
 .log-tile-thumb img { display:block; width:100%; height:100%; object-fit:cover; transition:transform .45s cubic-bezier(.2,.8,.2,1); }

@@ -365,13 +365,14 @@ function nl_sidebar(array $summaries, array $filter, array $s, bool $owner = fal
     foreach ($sidebar['items'] as $item) {
         if (!$item['enabled']) continue;
         if ($item['kind'] === 'links') {
-            $html .= '<div class="log-sidebar-block" data-sidebar-id="links">' . nl_links_html($item, $s) . '</div>';
+            $html .= '<div class="log-sidebar-block log-sidebar-block--profile" data-sidebar-id="links">' . nl_links_html($item, $s) . '</div>';
             continue;
         }
         $block = $item['kind'] === 'html'
             ? '<section class="' . ($item['framed'] ? 'log-widget log-custom-block' : 'log-custom-block') . '">' . ($item['title'] !== '' ? '<h2>' . h($item['title']) . '</h2>' : '') . nl_sidebar_html($item['html']) . '</section>'
             : ($blocks[$item['kind']] ?? '');
-        if ($block !== '') $html .= '<div class="log-sidebar-block" data-sidebar-id="' . h($item['id']) . '">' . $block . '</div>';
+        // A class per kind of block (log-sidebar-block--search, --custom …) for outfits and the additional CSS.
+        if ($block !== '') $html .= '<div class="log-sidebar-block log-sidebar-block--' . ($item['kind'] === 'html' ? 'custom' : h($item['kind'])) . '" data-sidebar-id="' . h($item['id']) . '">' . $block . '</div>';
     }
     return '<aside class="log-sidebar" id="log-sidebar" aria-labelledby="log-menu-title"><div class="log-sidebar-head"><h2 id="log-menu-title">' . nm_t('メニュー') . '</h2><button class="log-menu-close" type="button" aria-label="' . nm_t('メニューを閉じる') . '">×</button></div>' . $top . $html . '</aside>';
 }

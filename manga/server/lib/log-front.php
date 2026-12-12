@@ -73,7 +73,7 @@ function nl_blog_menu_item(string $kind): ?array
 function nl_move_to(string $path): void
 {
     if (!in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) return;
-    if (isset($_GET['locked']) && is_string($_GET['locked']) && preg_match('/\A[a-z]{1,10}\z/', $_GET['locked'])) $path .= (str_contains($path, '?') ? '&' : '?') . 'locked=' . $_GET['locked'];
+    if (($keep = nl_redirect_keep()) !== '') $path .= (str_contains($path, '?') ? '&' : '?') . $keep;
     header('Location: ' . nl_base_url() . '/' . $path, true, 301);
     header('Cache-Control: no-cache');
     exit;

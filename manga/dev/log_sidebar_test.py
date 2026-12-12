@@ -25,7 +25,7 @@ def literal(value):
 def side(site): return php(site,'echo json_encode(nl_sidebar_settings(),JSON_UNESCAPED_UNICODE);')
 def hashes(site): return {str(p.relative_to(site/'data/log')):hashlib.sha256(p.read_bytes()).hexdigest() for p in (site/'data/log').rglob('*') if p.is_file()}
 def block(text,bid):
-    m=re.search(r'<div class="log-sidebar-block" data-sidebar-id="'+re.escape(bid)+r'">(.*?)(?=<div class="log-sidebar-block"|</aside>)',text,re.S)
+    m=re.search(r'<div class="log-sidebar-block log-sidebar-block--[a-z]+" data-sidebar-id="'+re.escape(bid)+r'">(.*?)(?=<div class="log-sidebar-block |</aside>)',text,re.S)
     return m.group(1) if m else ''
 def custom(text='',title='自由なHTML',framed=True,enabled=True):
     return {'id':'html-'+secrets.token_hex(8),'kind':'html','enabled':enabled,'title':title,'framed':framed,'html':text}
@@ -61,6 +61,7 @@ def run(site,other_site,c,csrf,other,ot):
     save('分類を表示する記事\n本文 #監査タグ',new_categories='監査分類')
     check('標準9項目を既定順で公開',re.findall(r'data-sidebar-id="([^"]+)"',pub.get('/').text)==names)
     links=block(pub.get('/').text,'links')
+    check('枠に種類のクラス（プロフィール・検索・HTML枠）','log-sidebar-block--profile" data-sidebar-id="links"' in pub.get('/').text and 'log-sidebar-block--search" data-sidebar-id="search"' in pub.get('/').text)
     check('リンク集は枠なし・中央アイコン・5本の横長ボタン','log-widget' not in links and 'log-profile-icon' in links and links.count('class="log-link-button"')==5)
     check('5サービスは用途を表す線画とテキストで表示',all('<span>'+x+'</span>' in links for x in ('X','Instagram','Bluesky','GitHub','YouTube')) and links.count('<svg class="log-link-icon"')==5 and '#link-sky-network"/>' in links)
     check('SVG7点とMIT全文を配信',all(pub.get('/viewer/link-icons/'+name+'.svg').status==200 for name in ('conversation','pictures','sky-network','code-branch','film','mail','link')) and 'Permission is hereby granted' in pub.get('/viewer/link-icons/LICENSE.txt').text)

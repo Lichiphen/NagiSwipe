@@ -28,7 +28,6 @@ if (isset($_COOKIE['nm_admin']) && is_string($_COOKIE['nm_admin'])) {
     nm_session_start();
     $owner = nm_ip_allowed(nm_config()) && nm_is_logged_in() && !nm_is_guest();
 }
-define('NL_OWNER', $owner);
 if ($owner) require __DIR__ . '/lib/admin-menu.php';
 $s = nl_settings();
 // Public pages speak the admin language when it is set to one (English…); otherwise Japanese.
@@ -38,6 +37,13 @@ $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 // The site's icons, also for a private Memo (its login page shows them).
 if (isset($_GET['favicon']) && in_array($method, ['GET', 'HEAD'], true)) { nm_lscache_header(false, false); nl_serve_favicon(nm_str($_GET, 'favicon', 10)); }
 if (!$s['public'] && !$owner) nm_not_found();
+// The outfit page's preview frame (&as=reader): the owner sees the page as readers do, without the editing tools,
+// and is still never counted or cached as a reader ($ownerSession).
+$ownerSession = $owner;
+if ($owner && isset($_GET['outfit_preview']) && ($_GET['as'] ?? '') === 'reader') $owner = false;
+define('NL_OWNER', $owner);
+// Logged in as the owner, even while the page is drawn as readers see it (a private Memo's pictures, the preview's theme).
+define('NL_OWNER_SESSION', $ownerSession);
 // The owner's additional CSS (./?css=<hash>), served as text/css apart from the pages.
 if (isset($_GET['css']) && in_array($method, ['GET', 'HEAD'], true)) { nm_lscache_header(false, false); nl_css_serve(nm_str($_GET, 'css', 16), $s['public']); }
 // The outfit's stylesheet and pictures (lib/log-outfit.php): the one in use for everyone, any other for the owner only.
@@ -183,20 +189,20 @@ $heroHtml = nl_hero_html($s, $here['top'] && $page === 1);
 // What kind of page this is, for outfits and the additional CSS: the top's first page, a list, a post or a fixed page.
 $view = $here['top'] && $page === 1 ? 'top' : ($single ? 'post' : ($fixed ? 'page' : 'list'));
 // The outfit this page wears (lib/log-outfit.php): it brings its own theme. A preview (?outfit_preview=, the owner only) is never cached.
-$outfit = nl_outfit_current($owner);
-if ($outfit && $outfit['preview']) header('Cache-Control: private, no-store');
+$outfit = nl_outfit_current($ownerSession);
+if (($outfit && $outfit['preview']) || $ownerSession !== $owner) header('Cache-Control: private, no-store');
 $theme = $outfit['theme'] ?? $s['theme'];
 // Access analytics count visitors only, not the owner's own visits.
-$analytics = nm_analytics_csp(!$owner);
+$analytics = nm_analytics_csp(!$ownerSession);
 // NagiScope: what this page is, for viewer/scope.js (null: off, the owner, or a private Memo).
-$scope = ns_on() && !$owner && $s['public'] && !$closed ? ($single ? ['k' => 'p', 'i' => $post['id']] : ($fixed ? ['k' => 'g', 'i' => $fixed['id']] : ['k' => 'l'])) : null;
+$scope = ns_on() && !$ownerSession && $s['public'] && !$closed ? ($single ? ['k' => 'p', 'i' => $post['id']] : ($fixed ? ['k' => 'g', 'i' => $fixed['id']] : ['k' => 'l'])) : null;
 if ($scope !== null && $scope['k'] === 'l') {
     if ($filter['search'] !== '') $scope['q'] = mb_substr($filter['search'], 0, 100);
     if ($filter['tag'] !== '') $scope['tg'] = $filter['tag'];
 }
 // The existing viewers set styles dynamically and use data/blob placeholders.
 // Embeds: frames only for the known services; their scripts are loaded by viewer/log-embed.js. A fixed page adds the hosts of its outside pictures.
-header("Content-Security-Policy: default-src 'self'; script-src 'self' " . nl_embed_script_src() . $jsonHash . $analytics['script'] . "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: " . implode(' ', NL_THUMB_ORIGINS) . nl_sidebar_image_origins() . nl_md_image_origins(($fixed ? $postsHtml : '') . $slotsOutside . ($single ? $slotPostTop : '')) . $analytics['img'] . "; frame-src " . nl_embed_frame_src() . "; media-src 'self' blob: https:; connect-src 'self'" . $analytics['connect'] . "; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+header("Content-Security-Policy: default-src 'self'; script-src 'self' " . nl_embed_script_src() . $jsonHash . $analytics['script'] . "; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: " . implode(' ', NL_THUMB_ORIGINS) . nl_sidebar_image_origins() . nl_md_image_origins(($fixed ? $postsHtml : '') . $slotsOutside . ($single ? $slotPostTop : '')) . $analytics['img'] . "; frame-src " . nl_embed_frame_src() . "; media-src 'self' blob: https:; connect-src 'self'" . $analytics['connect'] . "; form-action 'self'; object-src 'none'; base-uri 'none'; frame-ancestors " . ($outfit && $outfit['preview'] ? "'self'" : "'none'") . "");
 // The site title (logo or icon and name) is the page's h1 on the lists; a post or a fixed page has its own title as h1.
 $logo = nl_load_media($s['logo']);
 $brand = $logo ? '<img class="log-site-logo" src="' . h(nl_media_url($logo)) . '" width="' . (int)$logo['w'] . '" height="' . (int)$logo['h'] . '" alt="' . h($s['title']) . '">'
@@ -263,9 +269,9 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?= nm_t_script($commentsHtml !== '' ? [...NM_FRONT_TEXTS, ...NM_COMMENT_TEXTS] : NM_FRONT_TEXTS) ?>
 <?php if ($breadcrumb !== ''): ?><script type="application/ld+json"><?= $breadcrumb ?></script><?php endif; ?>
 <?php if ($scope !== null): ?><script src="<?= nl_public_asset('viewer/scope.js') ?>" data-scope="<?= h(json_encode($scope, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>" defer></script><?php endif; ?>
-<?= nm_search_verify_meta() ?><?= nm_analytics_html(!$owner) ?>
+<?= nm_search_verify_meta() ?><?= nm_analytics_html(!$ownerSession) ?>
 <?= nm_filter_html('log_head', '') ?>
-</head><body class="log-site log-view-<?= $view ?><?= $fixed ? ' log-layout-' . h($fixed['layout']) : '' ?><?= $heroHtml !== '' ? ' log-has-hero' : '' ?>"><header class="log-site-header"><<?= $titleTag ?> class="log-site-title<?= $logo ? ' has-logo' : '' ?>"><a href="./"<?= $logo ? '' : nl_title_fit($s['title']) ?>><?= $brand ?></a></<?= $titleTag ?>><?php if ($s['show_description'] && $s['description'] !== ''): ?><p class="log-site-description"><?= h($s['description']) ?></p><?php endif; ?></header>
+</head><body class="log-site log-view-<?= $view ?><?= $fixed ? ' log-layout-' . h($fixed['layout']) : '' ?><?= $heroHtml !== '' ? ' log-has-hero' : '' ?>"><div class="log-bg" aria-hidden="true"></div><header class="log-site-header"><<?= $titleTag ?> class="log-site-title<?= $logo ? ' has-logo' : '' ?>"><a href="./"<?= $logo ? '' : nl_title_fit($s['title']) ?>><?= $brand ?></a></<?= $titleTag ?>><?php if ($s['show_description'] && $s['description'] !== ''): ?><p class="log-site-description"><?= h($s['description']) ?></p><?php endif; ?></header>
 <?= $topmenuHtml ?><?= $heroHtml ?><button class="log-menu-toggle" type="button" aria-controls="log-sidebar" aria-expanded="false" aria-label="<?= nm_t('メニューを開く') ?>"><?= nm_icon('menu') ?><span class="log-menu-label" aria-hidden="true">MENU</span></button>
 <div class="log-menu-backdrop" hidden></div><div class="log-site-grid"><?= $tocRail ?><main class="log-site-main" id="log-main">
 <?= $breadcrumbHtml ?>

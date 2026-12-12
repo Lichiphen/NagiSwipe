@@ -420,7 +420,8 @@
         if (dirty() && text.value !== css && !window.confirm(t('編集中の内容は保存されていません。{name}の内容で置き換えますか？', { name: file.name }))) return;
         text.focus();
         text.select();
-        if (!document.execCommand || !document.execCommand('insertText', false, css)) { text.value = css; }
+        // Without insertText the value is set directly: say so, for the outfit page's colour pickers (outfit-colors.js).
+        if (!document.execCommand || !document.execCommand('insertText', false, css)) { text.value = css; text.dispatchEvent(new Event('input', { bubbles: true })); }
         text.setSelectionRange(0, 0);
         text.scrollTop = 0;
         // Checked right here; the delayed check of the input event would only overwrite the next message.
@@ -478,6 +479,8 @@
                 applyState(body);
                 conflictBox(null);
                 say(t('保存しました（{time}・{size}）', { time: body.updated_text, size: sizeText(body.size) }), 'ok');
+                // The outfit page's preview frame (outfit-preview.js) loads the saved CSS again.
+                root.dispatchEvent(new CustomEvent('css-saved', { bubbles: true }));
                 if (text.value !== value) say(t('保存しました。保存後の変更はまだ保存していません'), 'dirty');
             } else if (response.status === 409 && body.conflict) {
                 conflictBox(body.revision);

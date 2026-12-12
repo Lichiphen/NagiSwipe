@@ -1579,6 +1579,174 @@
       ],
       "example": ".log-slot-text { font-size: .9rem; }",
       "since": "next"
+    },
+    {
+      "name": ".log-bg",
+      "purpose": {
+        "ja": "背景の飾り専用の層（中身は空。z-index:-1 で本文より奥）。重なり順：これ -1・ページ・MENU 30・その背景 40・引き出し 50・図や埋め込みの拡大 220〜230・読み込み中の表示 1000",
+        "en": "A layer for background decoration (empty, z-index -1, behind the page). Layers: this -1, the page, MENU 30, its backdrop 40, the drawer 50, enlarged diagrams and embeds 220-230, the loading cover 1000"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-bg { background: radial-gradient(circle at 20% 10%, #4f46e555, transparent 40%); }",
+      "since": "next"
+    },
+    {
+      "name": "html[data-log-capture]",
+      "purpose": {
+        "ja": "撮影の道具が付ける目印。画面の外の投稿も描く（自動の撮影で空にならないように）",
+        "en": "Set by a screenshot tool: posts out of view are drawn too"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": "html[data-log-capture] .log-bg { display: none; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--profile",
+      "purpose": {
+        "ja": "サイドバーの枠「プロフィールとリンク集」",
+        "en": "The sidebar block for profile and links"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--profile { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--search",
+      "purpose": {
+        "ja": "サイドバーの枠「検索」",
+        "en": "The sidebar block for search"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--search { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--login",
+      "purpose": {
+        "ja": "サイドバーの枠「ログイン・管理ページ」",
+        "en": "The sidebar block for login and admin link"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--login { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--calendar",
+      "purpose": {
+        "ja": "サイドバーの枠「カレンダー」",
+        "en": "The sidebar block for calendar"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--calendar { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--latest",
+      "purpose": {
+        "ja": "サイドバーの枠「最新ポスト」",
+        "en": "The sidebar block for latest posts"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--latest { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--categories",
+      "purpose": {
+        "ja": "サイドバーの枠「カテゴリ」",
+        "en": "The sidebar block for categories"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--categories { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--hashtags",
+      "purpose": {
+        "ja": "サイドバーの枠「ハッシュタグ」",
+        "en": "The sidebar block for hashtags"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--hashtags { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--updated",
+      "purpose": {
+        "ja": "サイドバーの枠「最終更新日」",
+        "en": "The sidebar block for last updated"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--updated { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--all",
+      "purpose": {
+        "ja": "サイドバーの枠「すべての投稿」",
+        "en": "The sidebar block for all posts"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--all { margin-top: 8px; }",
+      "since": "next"
+    },
+    {
+      "name": ".log-sidebar-block--custom",
+      "purpose": {
+        "ja": "サイドバーの枠「HTML枠」",
+        "en": "The sidebar block for an HTML block"
+      },
+      "pages": [
+        "list",
+        "post",
+        "page"
+      ],
+      "example": ".log-sidebar-block--custom { margin-top: 8px; }",
+      "since": "next"
     }
   ],
   "variables": [
@@ -2005,7 +2173,6 @@
     "log-share-icon",
     "log-share-icon-copy",
     "log-share-icon-done",
-    "log-share-open",
     "log-share-preview",
     "log-share-ready",
     "log-share-service",
@@ -2193,7 +2360,17 @@
     "log-slot-post-top",
     "log-slot-post-bottom",
     "log-slot-sidebar-top",
-    "log-slot-footer-top"
+    "log-slot-footer-top",
+    "log-sidebar-block--profile",
+    "log-sidebar-block--search",
+    "log-sidebar-block--login",
+    "log-sidebar-block--calendar",
+    "log-sidebar-block--latest",
+    "log-sidebar-block--categories",
+    "log-sidebar-block--hashtags",
+    "log-sidebar-block--updated",
+    "log-sidebar-block--all",
+    "log-sidebar-block--custom"
   ],
   "history": [
     {
@@ -2315,7 +2492,19 @@
         ".log-author-links",
         ".log-slot-ad",
         ".log-slot-ad-label",
-        ".log-slot-text"
+        ".log-slot-text",
+        ".log-bg",
+        "html[data-log-capture]",
+        ".log-sidebar-block--profile",
+        ".log-sidebar-block--search",
+        ".log-sidebar-block--login",
+        ".log-sidebar-block--calendar",
+        ".log-sidebar-block--latest",
+        ".log-sidebar-block--categories",
+        ".log-sidebar-block--hashtags",
+        ".log-sidebar-block--updated",
+        ".log-sidebar-block--all",
+        ".log-sidebar-block--custom"
       ]
     }
   ]

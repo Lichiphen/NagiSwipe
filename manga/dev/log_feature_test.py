@@ -50,7 +50,7 @@ def run(c, csrf, port):
     body_a = page.text.split('<body', 1)[1]
     check("いいねボタンがShareの左にある", body_a.find('class="log-share-btn log-like"') != -1 and body_a.find('class="log-share-btn log-like"') < body_a.find('log-share-open'))
     head_a = page.text.split('</head>', 1)[0]
-    check("読者のページは機能のCSSを1つの<style>で持ち、ファイルはlog.cssだけ", '<style>' in head_a and '.log-share-open' in head_a and 'viewer/log-share.css' not in head_a and 'viewer/log.css?v=' in head_a)
+    check("読者のページは機能のCSSを1つの<style>で持ち、ファイルはlog.cssだけ", '<style>' in head_a and '.log-share-btn' in head_a and 'viewer/log-share.css' not in head_a and 'viewer/log.css?v=' in head_a)
     check("関連記事は同じタグ・カテゴリの記事だけ", has(related(page.text), pid_b) and not has(related(page.text), pid_c))
     check("ミニブログでは個別記事はnoindex", page.getheader('X-Robots-Tag') == 'noindex,follow')
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page.text).group(1))

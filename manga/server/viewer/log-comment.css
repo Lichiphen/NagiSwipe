@@ -71,7 +71,7 @@
 .log-comment-quiz[hidden] { display:none; }
 .log-comment-quiz-row { display:flex; align-items:center; gap:10px; }
 .log-comment-quiz-sum { font-size:1.05rem; font-weight:700; color:var(--log-text); font-variant-numeric:tabular-nums; white-space:nowrap; }
-.log-site .log-comment-form .log-comment-quiz-row input[name="quiz"] { box-sizing:border-box; width:4.5em; flex:none; height:38px; padding:0 10px; border:1px solid var(--log-line); border-radius:10px; background:var(--log-bg); color:var(--log-text); font:inherit; font-size:1rem; text-align:center; }
+:where(.log-site) .log-comment-form .log-comment-quiz-row input:where([name="quiz"]) { box-sizing:border-box; width:4.5em; flex:none; height:38px; padding:0 10px; border:1px solid var(--log-line); border-radius:10px; background:var(--log-bg); color:var(--log-text); font:inherit; font-size:1rem; text-align:center; }
 .log-comment-quiz input:focus { outline:2px solid var(--log-accent); outline-offset:1px; }
 .log-comment-trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .log-comment-foot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; }
@@ -81,7 +81,7 @@
 .log-comment-status { min-height:1.2em; margin:0; color:var(--log-muted); font-size:.82rem; }
 .log-comment-status:empty { display:none; }
 @media(max-width:900px) {
-    .log-site .log-comments { border-radius:0; border-left:0; border-right:0; box-shadow:none; }
+    :where(.log-site) .log-comments { border-radius:0; border-left:0; border-right:0; box-shadow:none; }
 }
 @media(max-width:480px) {
     .log-comments { padding:18px 16px; }

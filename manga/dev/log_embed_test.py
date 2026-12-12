@@ -262,7 +262,7 @@ def run(site,other_site,c,csrf,other,ot):
     inline_amazon=save('文中のリンク\nこの曲 '+EMBEDS['amazon music track'][0]+' を聴いた')
     check('文中のAmazon Music共有URLは通常リンクのまま','data-embed="amazonmusic"' not in pub.get('/?id='+inline_amazon).text)
     adm=c.get('/admin/index.php?p=log')
-    check('管理画面のCSPでも埋め込みのフレームだけ許可','frame-src https://www.youtube-nocookie.com' in (adm.getheader('Content-Security-Policy') or '') and "script-src 'self';" in (adm.getheader('Content-Security-Policy') or ''))
+    check('管理画面のCSPでも埋め込みのフレームと同じサイト（着せ替えのプレビュー）だけ許可',"frame-src 'self' https://www.youtube-nocookie.com" in (adm.getheader('Content-Security-Policy') or '') and "script-src 'self';" in (adm.getheader('Content-Security-Policy') or ''))
     check('管理画面のCSPでもAmazon Musicを表示できる','https://music.amazon.co.jp' in (adm.getheader('Content-Security-Policy') or '').split('frame-src ')[1].split(';')[0])
     check('管理画面のCSPでもSoundCloudを表示できる','https://w.soundcloud.com' in (adm.getheader('Content-Security-Policy') or '').split('frame-src ')[1].split(';')[0])
     check('管理画面は自己配信の表示調整だけを使い、外部スクリプトを読み込まない','data-embed-scripts="off"' in adm.text and '../viewer/log-embed.js?v=' in adm.text)

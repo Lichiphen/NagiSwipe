@@ -1028,6 +1028,9 @@ From "設定 → LOG → 着せ替え" (Settings → LOG → Outfits), "着せ�
 | Stop | Back to the theme in the LOG settings. The outfit stays |
 | Preview | Before using it, the logged-in owner alone sees the public pages wearing it in another tab (`./?outfit_preview=slug`) |
 | Edit | Name, author, version, description and base theme, the CSS (the additional CSS's editor, with line numbers, colours and a syntax check) and the pictures |
+| Colours | On the edit page, colour pickers replace the nine colours of the base theme (background, card, text, accent and so on). They rewrite only the marked colour block at the top of the CSS (`html[data-log-theme][data-log-outfit] { … }`, strong enough to beat theme rules written further down), never hand-written CSS; other lines written inside the block are kept, and a block whose marks were broken by hand is left alone, and show contrast ratios, saying hard to read when one is low |
+| Preview on the edit page | The edit page shows the page as readers see it in a frame: a computer's or a phone's width, the top, a post or a fixed page. Saving the CSS reloads it. Links inside the frame do not open |
+| Outdated names | After an update, when the outfit's CSS uses a name that was renamed, removed or deprecated (only those written under changes by version in the list of public selectors), the list says how many and the edit page gives the lines and the new names |
 | Export as ZIP | Downloads `outfit.json`, `style.css` and `images/` as one ZIP |
 | Import a ZIP | Upload a ZIP like a WordPress theme. Choose whether to use it right away and whether to replace an outfit with the same slug |
 | Duplicate, delete | The outfit in use cannot be deleted |
@@ -1067,6 +1070,9 @@ images/       png, jpg, webp or gif (2MB each, 10MB in all, up to 20)
 - When served, `url(images/name)` becomes an address with the content's hash, so a replaced picture never lingers.
 - Pages wearing an outfit get `data-log-outfit="slug"` on `html`.
 - Every page gets a page-kind class on `body`: `log-view-top` (the top's first page), `log-view-list` (lists), `log-view-post` (posts) and `log-view-page` (fixed pages), for example to lay out the top alone differently.
+- Sidebar blocks get a class for their kind: `log-sidebar-block--profile`, `--search`, `--login`, `--calendar`, `--latest`, `--categories`, `--hashtags`, `--updated`, `--all` and `--custom` (HTML blocks).
+- LOG's own rules wrap `.log-site` in `:where()` to keep them weak: writing just `.log-search input` or `.log-link-button` overrides them.
+- Draw background decoration on `.log-bg` (an empty layer behind the page). The layers are: `.log-bg` -1, the page, MENU 30, its backdrop 40, the drawer 50, enlarged diagrams and embeds 220-230, the loading cover 1000. `body::before` belongs to LOG's loading cover; leave it alone.
 
 ### Storage and updates
 
@@ -1271,6 +1277,18 @@ The list of this version:
 | `.log-slot-ad` | The ad part (a picture with a link) | Post lists, Post pages, Fixed pages | `.log-slot-ad img { border-radius: 0; }` | Next version |
 | `.log-slot-ad-label` | The ad mark of the ad part | Post lists, Post pages, Fixed pages | `.log-slot-ad-label { float: right; }` | Next version |
 | `.log-slot-text` | The note part (Markdown) | Post lists, Post pages, Fixed pages | `.log-slot-text { font-size: .9rem; }` | Next version |
+| `.log-bg` | A layer for background decoration (empty, z-index -1, behind the page). Layers: this -1, the page, MENU 30, its backdrop 40, the drawer 50, enlarged diagrams and embeds 220-230, the loading cover 1000 | Post lists, Post pages, Fixed pages | `.log-bg { background: radial-gradient(circle at 20% 10%, #4f46e555, transparent 40%); }` | Next version |
+| `html[data-log-capture]` | Set by a screenshot tool: posts out of view are drawn too | Post lists, Post pages, Fixed pages | `html[data-log-capture] .log-bg { display: none; }` | Next version |
+| `.log-sidebar-block--profile` | The sidebar block for profile and links | Post lists, Post pages, Fixed pages | `.log-sidebar-block--profile { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--search` | The sidebar block for search | Post lists, Post pages, Fixed pages | `.log-sidebar-block--search { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--login` | The sidebar block for login and admin link | Post lists, Post pages, Fixed pages | `.log-sidebar-block--login { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--calendar` | The sidebar block for calendar | Post lists, Post pages, Fixed pages | `.log-sidebar-block--calendar { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--latest` | The sidebar block for latest posts | Post lists, Post pages, Fixed pages | `.log-sidebar-block--latest { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--categories` | The sidebar block for categories | Post lists, Post pages, Fixed pages | `.log-sidebar-block--categories { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--hashtags` | The sidebar block for hashtags | Post lists, Post pages, Fixed pages | `.log-sidebar-block--hashtags { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--updated` | The sidebar block for last updated | Post lists, Post pages, Fixed pages | `.log-sidebar-block--updated { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--all` | The sidebar block for all posts | Post lists, Post pages, Fixed pages | `.log-sidebar-block--all { margin-top: 8px; }` | Next version |
+| `.log-sidebar-block--custom` | The sidebar block for an HTML block | Post lists, Post pages, Fixed pages | `.log-sidebar-block--custom { margin-top: 8px; }` | Next version |
 
 **CSS variables**
 
@@ -1588,6 +1606,8 @@ Turning off "紹介文をサイト名の下に表示する" (show the introducti
 ## Header image on the top page
 
 Choose a picture in "設定 → LOG → トップのヘッダー画像" (Settings → LOG → Header image on the top page) and turn on "ヘッダー画像を出す" (show the header image) to show a large picture under the site name on the first page of the top. Two or more pictures make a slider (up to 8). It sits outside the posts and the sidebar, so it stays right under the site name on computers and phones, even when an outfit or the additional CSS changes the layout.
+
+With 「スライドの元」 (slides from) set to pinned posts, each pinned post in order becomes a slide of its first picture, title and date, opening the post when pressed (up to 8). Locked posts, posts or pictures with a content warning, and posts without a picture are left out; the posts stay in the list below. The chosen pictures are kept, so you can switch back at any time.
 
 ### Each slide
 

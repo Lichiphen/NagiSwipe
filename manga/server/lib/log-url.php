@@ -50,13 +50,20 @@ function nl_request_leaf(): string
  * Old and odd addresses of a post or fixed page (./?id=…, ./?pg=…, log.php?id=…, a trailing slash) move to the clean one for good.
  * Only GET and HEAD, and only while clean URLs work on this server.
  */
+/** What a redirect carries along: the lock form's answer, and the owner's outfit preview (lib/log-outfit.php). */
+function nl_redirect_keep(): string
+{
+    $keep = [];
+    if (isset($_GET['locked']) && is_string($_GET['locked']) && preg_match('/\A[a-z]{1,10}\z/', $_GET['locked'])) $keep[] = 'locked=' . $_GET['locked'];
+    if (isset($_GET['outfit_preview']) && is_string($_GET['outfit_preview']) && nl_outfit_valid_slug($_GET['outfit_preview'])) $keep[] = 'outfit_preview=' . $_GET['outfit_preview'] . (($_GET['as'] ?? '') === 'reader' ? '&as=reader' : '');
+    return implode('&', $keep);
+}
 function nl_clean_redirect(string $path): void
 {
     if (!nl_pretty() || !in_array($_SERVER['REQUEST_METHOD'] ?? 'GET', ['GET', 'HEAD'], true)) return;
     if (str_starts_with($path, '?') || nl_request_leaf() === rawurldecode($path)) return;
-    // The lock form's answer travels in the query; keep it.
-    $keep = isset($_GET['locked']) && is_string($_GET['locked']) && preg_match('/\A[a-z]{1,10}\z/', $_GET['locked']) ? '?locked=' . $_GET['locked'] : '';
-    header('Location: ' . nl_base_url() . '/' . $path . $keep, true, 301);
+    $keep = nl_redirect_keep();
+    header('Location: ' . nl_base_url() . '/' . $path . ($keep !== '' ? '?' . $keep : ''), true, 301);
     header('Cache-Control: no-cache');
     exit;
 }

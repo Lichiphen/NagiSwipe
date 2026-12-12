@@ -244,7 +244,7 @@ function nl_outfit_current(bool $owner): ?array
 /** The theme this page shows: the outfit's (in use, or the owner's preview), else the LOG's. Embeds follow it (light or dark). */
 function nl_public_theme(): string
 {
-    $o = nl_outfit_current(defined('NL_OWNER') && NL_OWNER);
+    $o = nl_outfit_current(nl_owner_session());
     return $o['theme'] ?? nl_settings()['theme'];
 }
 /** The stylesheet as served: url(images/<name>) points at the picture's address, with its content hash. */
@@ -630,12 +630,13 @@ function nl_outfit_zip_bytes(string $slug): string
     } finally { @unlink($tmp); }
 }
 /** An outfit's ZIP inside a LOG backup, read and checked like an uploaded one: [slug, meta, css, images]. */
-function nl_outfit_from_backup(ZipArchive $zip, string $entry, string $slug): array
+function nl_outfit_from_backup(ZipArchive $zip, string $entry, string $slug, string $stage = ''): array
 {
     $index = $zip->locateName($entry);
     $bytes = $index === false ? null : nm_zip_read($zip, $index, NL_OUTFIT_ZIP_BYTES);
     if (!is_string($bytes)) throw new UnexpectedValueException(nm_t('着せ替え（{slug}）が大きすぎます', ['slug' => $slug]));
-    $tmp = NM_DATA . '/tmp/outfit-restore-' . bin2hex(random_bytes(8)) . '.zip';
+    // In the restore's own folder when there is one, so a request cut short leaves nothing the job's cleanup misses.
+    $tmp = ($stage !== '' ? $stage : NM_DATA . '/tmp') . '/outfit-restore-' . bin2hex(random_bytes(8)) . '.zip';
     nm_ensure_dir(dirname($tmp));
     try {
         nm_write_atomic($tmp, $bytes);
@@ -647,26 +648,27 @@ function nl_outfit_from_backup(ZipArchive $zip, string $entry, string $slug): ar
     if ($out[0] !== $slug) throw new UnexpectedValueException(nm_t('着せ替え（{slug}）が壊れています：{message}', ['slug' => $slug, 'message' => 'slug']));
     return $out;
 }
-/**
- * The restore's plan: every outfit in the backup is checked now (pictures drawn again once), before anything is replaced,
- * and waits ready in $stage/outfits/<slug>/ for nl_outfit_restore_apply().
- */
-function nl_outfit_restore_plan(ZipArchive $zip, array $entries, array $mark, string $stage): ?array
+/** The restore's plan: which outfits the backup holds. Each is checked and drawn again later, one at a time (nl_outfit_restore_stage). */
+function nl_outfit_restore_plan(array $entries, array $mark): ?array
 {
     // Backups made before outfits were carried, or from a site without any, have neither: the outfits here are kept as they are.
     if (!$entries && !array_key_exists('outfit_active', $mark)) return null;
     if (count($entries) > NL_OUTFIT_MAX) throw new UnexpectedValueException(nm_t('着せ替えが多すぎます'));
-    if ($stage === '') throw new RuntimeException('no stage');
-    foreach ($entries as $slug => $entry) {
-        [$slug, $meta, $css, $images] = nl_outfit_from_backup($zip, $entry, (string)$slug);
-        $dir = $stage . '/outfits/' . $slug;
-        nm_ensure_dir($dir . '/images');
-        nm_write_atomic($dir . '/meta.json', json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
-        nm_write_atomic($dir . '/style.css', $css);
-        foreach ($images as $name => $bytes) nm_write_atomic($dir . '/images/' . $name, $bytes);
-    }
     $active = is_string($mark['outfit_active'] ?? null) && isset($entries[$mark['outfit_active']]) ? $mark['outfit_active'] : '';
-    return ['slugs' => array_map('strval', array_keys($entries)), 'active' => $active];
+    return ['slugs' => array_map('strval', array_keys($entries)), 'entries' => array_map('strval', $entries), 'active' => $active];
+}
+/**
+ * One outfit of the backup checked like an uploaded ZIP (pictures drawn again) and written ready into $stage/outfits/<slug>/,
+ * for nl_outfit_restore_apply(). The restore's steps call it after the pictures, a few seconds at a time.
+ */
+function nl_outfit_restore_stage(ZipArchive $zip, string $stage, string $slug, string $entry): void
+{
+    [$slug, $meta, $css, $images] = nl_outfit_from_backup($zip, $entry, $slug, $stage);
+    $dir = $stage . '/outfits/' . $slug;
+    nm_ensure_dir($dir . '/images');
+    nm_write_atomic($dir . '/meta.json', json_encode($meta, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
+    nm_write_atomic($dir . '/style.css', $css);
+    foreach ($images as $name => $bytes) nm_write_atomic($dir . '/images/' . $name, $bytes);
 }
 /** Before anything is replaced: overwriting must not leave more outfits than the limit. */
 function nl_outfit_restore_check(?array $plan, bool $overwrite): void
@@ -694,6 +696,7 @@ function nl_outfit_restore_apply(string $stage, ?array $plan, bool $overwrite, a
             if ($exists && !$overwrite) continue;
             if (!$exists && $count >= NL_OUTFIT_MAX) continue;
             $from = $stage . '/outfits/' . $slug;
+            if (!is_file($from . '/meta.json')) throw new RuntimeException('outfit not staged');
             $meta = json_decode((string)file_get_contents($from . '/meta.json'), true);
             if (!is_array($meta)) throw new RuntimeException('outfit stage');
             $images = [];
@@ -724,6 +727,73 @@ function nl_outfit_restore_apply(string $stage, ?array $plan, bool $overwrite, a
         }
     });
 }
+// ---------------------------------------------------------------------------
+// After an update: names the outfit uses that LOG renamed, removed or marked old
+// ---------------------------------------------------------------------------
+
+/** The CSS with comments blanked and the inside of strings masked, at the same length (line numbers stay). */
+function nl_outfit_css_blank(string $css): string
+{
+    return (string)preg_replace_callback('~/\*.*?(?:\*/|\z)|"(?:[^"\\\\\n]|\\\\.)*"?|\'(?:[^\'\\\\\n]|\\\\.)*\'?~s', static function (array $m): string {
+        $t = $m[0];
+        if ($t[0] === '/') return (string)preg_replace('/[^\n]/', ' ', $t);
+        // The inside of a string becomes x, but a line break (an escaped one) stays, so line numbers still match.
+        return $t[0] . (string)preg_replace('/[^\n]/', 'x', substr($t, 1, max(0, strlen($t) - 2))) . (strlen($t) > 1 ? $t[strlen($t) - 1] : '');
+    }, $css);
+}
+/**
+ * The names the catalog (lib/css-catalog.json) records as renamed, removed or deprecated, and the entries marked deprecated:
+ * name => [kind, new name or '', note, version]. Only these are looked for: a name the catalog never listed says nothing.
+ */
+function nl_outfit_outdated_names(): array
+{
+    $cat = nl_css_catalog();
+    $out = [];
+    foreach ($cat['history'] ?? [] as $h) {
+        foreach (['removed', 'renamed', 'deprecated'] as $kind) foreach ($h[$kind] ?? [] as $c) {
+            $name = is_array($c) ? (string)($c['from'] ?? $c['name'] ?? '') : (string)$c;
+            if ($name === '') continue;
+            $out[$name] = [$kind, is_array($c) ? (string)($c['to'] ?? '') : '', is_array($c) ? nl_css_catalog_text($c['note'] ?? '') : '', (string)($h['version'] ?? '')];
+        }
+    }
+    foreach ([...($cat['selectors'] ?? []), ...($cat['variables'] ?? [])] as $e) if (!empty($e['deprecated']) && !isset($out[$e['name']])) $out[(string)$e['name']] = ['deprecated', '', nl_css_catalog_text($e['deprecated'] === true ? '' : $e['deprecated']), ''];
+    return $out;
+}
+/** Where an outfit's CSS uses those names: [[line, name, kind, new name, note, version], …], whole names only (.log-post is not .log-post-meta). */
+function nl_outfit_outdated(string $css): array
+{
+    $names = nl_outfit_outdated_names();
+    if (!$names || $css === '') return [];
+    $plain = nl_outfit_css_blank($css);
+    $hits = [];
+    foreach ($names as $name => [$kind, $to, $note, $version]) {
+        $quoted = preg_quote($name, '/');
+        // A class or a variable ends where a name character would go on; anything else is matched as written.
+        // A class may follow an element or another class (article.log-post, .a.log-post); a variable stands alone.
+        $pattern = str_starts_with($name, '--') && preg_match('/\A--[\w-]+\z/', $name) ? '/(?<![\w-])' . $quoted . '(?![\w-])/'
+            : (preg_match('/\A\.[\w-]+\z/', $name) ? '/(?<!\\\\)' . $quoted . '(?![\w-])/' : '/' . $quoted . '/');
+        if (!preg_match_all($pattern, $plain, $m, PREG_OFFSET_CAPTURE)) continue;
+        foreach ($m[0] as [, $at]) $hits[] = [substr_count($plain, "\n", 0, $at) + 1, $name, $kind, $to, $note, $version];
+    }
+    usort($hits, static fn($a, $b) => [$a[0], $a[1]] <=> [$b[0], $b[1]]);
+    return $hits;
+}
+function nl_outfit_outdated_html(array $hits): string
+{
+    if (!$hits) return '';
+    $rows = '';
+    foreach ($hits as [$line, $name, $kind, $to, $note, $version]) {
+        $what = match ($kind) {
+            'renamed' => nm_t('改名：{to} に書き換えてください', ['to' => $to]),
+            'removed' => nm_t('廃止：もう使われていません'),
+            default => nm_t('非推奨：今後なくなる予定です'),
+        };
+        $rows .= '<li>' . nm_t('{line}行目', ['line' => $line]) . ' <code>' . h($name) . '</code> — ' . h($what) . ($version !== '' ? ' <span class="note">(' . h(nl_css_version_label($version)) . ')</span>' : '') . ($note !== '' ? ' <span class="note">' . h($note) . '</span>' : '') . '</li>';
+    }
+    return '<section class="card log-outfit-outdated" id="outfit-outdated"><h2>' . nm_t('古くなった名前（{n}か所）', ['n' => count($hits)]) . '</h2>'
+        . '<p class="note">' . nm_t('本体の更新で名前が変わったり、なくなったりした指定です。そのままでも表示は止まりませんが、見た目が変わることがあります。') . '</p><ol>' . $rows . '</ol></section>';
+}
+
 function nl_outfit_manifest(array $o): array
 {
     return ['format' => NL_OUTFIT_FORMAT, 'slug' => $o['slug'], 'name' => $o['name'], 'author' => $o['author'], 'version' => $o['version'], 'description' => $o['description'], 'theme' => $o['theme'], 'nagilog' => $o['nagilog']];
@@ -841,8 +911,10 @@ function nl_outfit_list_view(): void
     foreach (nl_outfit_list() as $o) {
         $on = $o['slug'] === $active;
         $slugField = '<input type="hidden" name="outfit" value="' . h($o['slug']) . '">';
+        $old = count(nl_outfit_outdated(nl_outfit_css($o['slug'])));
         $cards .= '<article class="log-outfit-card' . ($on ? ' is-active' : '') . '">'
-            . '<div class="log-outfit-head">' . nl_outfit_swatch($o['theme']) . '<div><h2>' . h($o['name']) . ($on ? ' <span class="badge">' . nm_t('使用中') . '</span>' : '') . '</h2>'
+            . '<div class="log-outfit-head">' . nl_outfit_swatch($o['theme']) . '<div><h2>' . h($o['name']) . ($on ? ' <span class="badge">' . nm_t('使用中') . '</span>' : '')
+            . ($old ? ' <a class="badge warn" href="index.php?p=outfit&amp;id=' . h($o['slug']) . '#outfit-outdated">' . nm_t('古い名前 {n}か所', ['n' => $old]) . '</a>' : '') . '</h2>'
             . '<p class="note">' . h(implode(' · ', array_filter([$o['version'] !== '' ? 'v' . $o['version'] : '', $o['author'], nm_t(NL_THEMES[$o['theme']])]))) . '</p></div></div>'
             . ($o['description'] !== '' ? '<p class="log-outfit-desc">' . nl2br(h($o['description'])) . '</p>' : '')
             . '<div class="log-outfit-actions">'
@@ -883,6 +955,61 @@ function nl_outfit_list_view(): void
     nm_layout(nm_t('着せ替え'), $body, true, '<link rel="stylesheet" href="' . nm_asset('css-editor.css') . '">');
 }
 /** index.php?p=outfit&id=<slug>: the outfit's details, its CSS (the additional CSS's editor) and pictures; ?download=1 for its ZIP. */
+/** The colour variables a theme sets, read from viewer/log.css: theme => [--log-… => #rrggbb]. */
+const NL_OUTFIT_COLORS = ['--log-bg' => '背景', '--log-card' => 'カード', '--log-text' => '文字', '--log-muted' => '薄い文字', '--log-line' => '線', '--log-field' => '入力欄の枠', '--log-accent' => 'アクセント', '--log-cyan' => '2つ目のアクセント', '--log-on-accent' => 'アクセントの上の文字'];
+function nl_outfit_theme_colors(): array
+{
+    $css = (string)@file_get_contents(NM_ROOT . '/viewer/log.css');
+    $out = [];
+    foreach (array_keys(NL_THEMES) as $theme) {
+        if (!preg_match('/\[data-log-theme="' . preg_quote($theme, '/') . '"\]\s*\{([^}]*)\}/', $css, $m)) continue;
+        foreach (array_keys(NL_OUTFIT_COLORS) as $var) {
+            if (!preg_match('/' . preg_quote($var, '/') . ':\s*#([0-9a-f]{3}|[0-9a-f]{6})\b/i', $m[1], $c)) continue;
+            $hex = strtolower($c[1]);
+            $out[$theme][$var] = '#' . (strlen($hex) === 3 ? $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2] : $hex);
+        }
+    }
+    return $out;
+}
+/**
+ * Colour pickers for the theme's variables (admin/outfit-colors.js). They write one marked block into the CSS above,
+ * html[data-log-outfit] { … }, so hand-written CSS is never touched; saving is the CSS's own save.
+ */
+function nl_outfit_colors_card(array $o): string
+{
+    $rows = '';
+    foreach (NL_OUTFIT_COLORS as $var => $label) {
+        $rows .= '<div class="log-outfit-color" data-color-var="' . h($var) . '"><label><span>' . nm_t($label) . ' <code>' . h($var) . '</code></span>'
+            . '<input type="color" data-color-pick aria-label="' . h(nm_t($label)) . '"></label><input data-color-text maxlength="7" pattern="#[0-9a-fA-F]{6}" aria-label="' . h(nm_t('{name}の色の値', ['name' => nm_t($label)])) . '">'
+            . '<button type="button" class="btn" data-color-reset>' . nm_t('テーマの色に戻す') . '</button></div>';
+    }
+    return '<section class="card log-outfit-colors" data-outfit-colors data-theme="' . h($o['theme']) . '" data-defaults="' . h(json_encode(nl_outfit_theme_colors(), JSON_UNESCAPED_SLASHES)) . '"'
+        . ' data-label-ratio="' . h(nm_t('{a}と{b}：{ratio}')) . '" data-label-low="' . h(nm_t('読みにくい')) . '">'
+        . '<h2>' . nm_t('色') . '</h2><p class="note">' . nm_t('土台のテーマの色を、この着せ替えの色に置き換えます。選ぶと、下のCSSの「色」の区切りの中を書き換えます（手で書いたCSSには触りません）。CSSの「保存」で保存します。') . '</p>'
+        . '<p class="err" data-color-broken hidden>' . nm_t('CSSの「色」の区切りの印が書き換えられているため、色選びでは書き換えません。印を元に戻すか、区切りごと消してください。') . '</p>'
+        . '<div class="log-outfit-color-list">' . $rows . '</div><ul class="log-outfit-contrast" data-color-contrast aria-live="polite"></ul>'
+        . '<p class="note">' . nm_t('コントラスト比は、文字は4.5以上、アクセントとカードは3以上が目安です。下回ると「読みにくい」と出ますが、保存はできます。') . '</p></section>';
+}
+/** The public page wearing this outfit, in a frame on the edit page: a computer's width or a phone's, and which page. */
+function nl_outfit_preview_card(string $slug): string
+{
+    // As readers see it (&as=reader, log.php): no editing tools in the frame. Each page at its own address (clean or not),
+    // so no redirect drops the preview.
+    $query = 'outfit_preview=' . rawurlencode($slug) . '&as=reader';
+    $at = static fn(string $path) => '../' . $path . (str_contains($path, '?') ? '&' : '?') . $query;
+    $base = $at('');
+    $pages = [$base => nm_t('トップ')];
+    foreach (nl_post_summaries() as $p) { $pages[$at(nl_post_path($p['id']))] = nm_t('記事：{title}', ['title' => mb_strimwidth($p['title'], 0, 30, '…', 'UTF-8')]); break; }
+    foreach (nl_pages() as $p) { if ($p['status'] === 'published' && !nl_is_front($p)) { $pages[$at(nl_page_path($p))] = nm_t('固定ページ：{title}', ['title' => mb_strimwidth($p['title'], 0, 30, '…', 'UTF-8')]); break; } }
+    $options = '';
+    foreach ($pages as $url => $label) $options .= '<option value="' . h($url) . '">' . h($label) . '</option>';
+    return '<section class="card log-outfit-preview" data-outfit-preview><h2>' . nm_t('プレビュー') . '</h2>'
+        . '<div class="log-outfit-preview-bar"><div class="log-outfit-preview-widths" role="group" aria-label="' . nm_t('表示の幅') . '">'
+        . '<button type="button" class="btn" data-preview-width="pc" aria-pressed="true">' . nm_t('パソコン') . '</button><button type="button" class="btn" data-preview-width="phone" aria-pressed="false">' . nm_t('スマホ') . '</button></div>'
+        . '<label>' . nm_t('ページ') . '<select data-preview-page>' . $options . '</select></label><button type="button" class="btn" data-preview-reload>' . nm_t('読み直す') . '</button></div>'
+        . '<div class="log-outfit-preview-stage" data-preview-stage><iframe src="' . h($base) . '" title="' . nm_t('着せ替えのプレビュー') . '" data-preview-frame></iframe></div>'
+        . '<p class="note">' . nm_t('読む人に見える画面で表示します。CSSを保存すると読み直します。枠の中のリンクは開けないため、ほかのページは「ページ」で選んでください。表示が消えたときは「読み直す」を押します。') . '</p></section>';
+}
 function nl_outfit_edit_view(string $slug): void
 {
     $o = nl_outfit_load($slug);
@@ -914,6 +1041,9 @@ function nl_outfit_edit_view(string $slug): void
         . '<label>' . nm_t('土台のテーマ') . '<select name="theme">' . $themes . '</select></label>'
         . '<p class="note">' . nm_t('この着せ替えを使っている間は、公開ページをこのテーマで表示し、その上にCSSを重ねます。slug（ZIPの識別名）：{slug}', ['slug' => $slug]) . '</p>'
         . '<button class="btn">' . nm_t('情報を保存') . '</button></form></section>'
+        . nl_outfit_outdated_html(nl_outfit_outdated($css))
+        . nl_outfit_colors_card($o)
+        . nl_outfit_preview_card($slug)
         . '<section class="card css-page" data-css-editor data-save-do="log_outfit_save" data-revision="' . $o['css_revision'] . '" data-max="' . NL_CSS_MAX . '" data-saved-hash="' . ($css === '' ? '' : substr(hash('sha256', $css), 0, 16)) . '" data-conflict-text="' . h(nm_t('別の画面（ほかのタブや端末）で、この着せ替えのCSSが先に保存されました。どちらを残すか選んでください。')) . '">'
         . '<h2>CSS</h2><p class="note">' . nm_t('LOG本体のCSSのあと、追加CSSの前に読み込みます。画像は url(images/名前) で書きます。色はテーマの変数（--log-accent など）を html[data-log-theme] で上書きするのが基本です。') . '</p>'
         . '<form class="css-form" method="post" action="index.php" data-css-form>' . $csrf . '<input type="hidden" name="do" value="log_outfit_save">' . $slugField . '<input type="hidden" name="revision" value="' . $o['css_revision'] . '" data-css-revision>'
@@ -928,5 +1058,5 @@ function nl_outfit_edit_view(string $slug): void
         . '<form method="post" action="index.php" enctype="multipart/form-data" class="form">' . $csrf . '<input type="hidden" name="do" value="log_outfit_images">' . $slugField . '<input type="hidden" name="revision" value="' . $o['revision'] . '">'
         . '<label>' . nm_t('画像を足す（複数選べます）') . '<input type="file" name="images[]" multiple accept="image/png,image/jpeg,image/webp,image/gif"></label><button class="btn">' . nm_t('足す') . '</button></form>'
         . '<p class="note">' . nm_t('名前は半角の英小文字・数字・「-」「_」と拡張子（.png .jpg .webp .gif）にしてください。同じ名前の画像は置き換えます。1枚2MB・合計10MB・20枚までです。CSSで使っている画像は削除できません。') . '</p></section>';
-    nm_layout($o['name'] . nm_t('｜') . nm_t('着せ替え'), $body, true, '<link rel="stylesheet" href="' . nm_asset('css-editor.css') . '"><script src="' . nm_asset('css-editor.js') . '" defer></script>');
+    nm_layout($o['name'] . nm_t('｜') . nm_t('着せ替え'), $body, true, '<link rel="stylesheet" href="' . nm_asset('css-editor.css') . '"><script src="' . nm_asset('css-editor.js') . '" defer></script><script src="' . nm_asset('outfit-preview.js') . '" defer></script><script src="' . nm_asset('outfit-colors.js') . '" defer></script>');
 }

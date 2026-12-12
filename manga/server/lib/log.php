@@ -40,6 +40,8 @@ require_once __DIR__ . '/log-dates.php';
 require_once __DIR__ . '/log-slots.php';
 
 function nl_valid_post(string $id): bool { return (bool)preg_match(NL_POST_PATTERN, $id); }
+/** The owner is logged in (on a public page: even while it is drawn as readers see it, log.php NL_OWNER_SESSION). */
+function nl_owner_session(): bool { return defined('NL_OWNER_SESSION') ? (bool)NL_OWNER_SESSION : (defined('NL_OWNER') && NL_OWNER); }
 function nl_valid_media(string $id): bool { return (bool)preg_match(NL_MEDIA_PATTERN, $id); }
 function nl_root(): string { return NM_DATA . '/log'; }
 /** Reuse a value within one request until the request writes data (see nm_data_generation). */
@@ -600,7 +602,7 @@ function nl_media_is_og(array $m, bool $thumb, bool $cover): bool
 function nl_media_access(string $id): int
 {
     $s = nl_settings();
-    if (!$s['public'] && !(defined('NL_OWNER') && NL_OWNER)) return 0;
+    if (!$s['public'] && !nl_owner_session()) return 0;
     if (in_array($id, nl_settings_media($s), true)) return 1;
     if (in_array($id, nl_memo('sidebar-media', static fn() => nl_sidebar_media_ids(true)), true)) return 1;
     $access = 0;

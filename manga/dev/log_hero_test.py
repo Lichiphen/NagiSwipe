@@ -178,6 +178,26 @@ def run(site, c, csrf, other, other_csrf):
     check('小さな動くGIFは受け付ける', ok(r) and 'width="600" height="200"' in section(pub.get('/').text))
     check('8枚を超えるスライドは拒否', hero([{} for _ in range(10)]).status == 422)
 
+    # --- Slides from the pinned posts ---------------------------------------------------------------------------
+    def upload(name, seed): return json.loads(post({'do': 'log_upload'}, files={'image': (name, h.png(900, 500, seed=seed), 'image/png')}).text)['media']['id']
+    def save(body, **f): return json.loads(post(base.payload(body, **f)).text)['id']
+    p_ok = save(f'ピン1の記事\n[Image:{upload("p1.png", 31)}]\n本文')
+    p_text = save('画像のない記事\n本文')
+    p_rated = save(f'注意の記事\n[Image:{upload("p3.png", 32)}]', rating='sensitive')
+    p_locked = save(f'鍵の記事\n[Image:{upload("p4.png", 33)}]', lock_form='1', lock='1', lock_password='open-sesame')
+    p_two = save(f'ピン2の記事\n[Image:{upload("p5.png", 34)}]')
+    for pid in (p_ok, p_text, p_rated, p_locked, p_two): post({'do': 'log_pin', 'post_id': pid, 'pin': '1'})
+    r = hero([], hero_source='pins')
+    check('ピン留めから：画像を選ばなくても保存できる', ok(r))
+    top = section(pub.get('/').text)
+    check('ピン留めから：記事の最初の画像・タイトル・日付で、記事へのリンク', top.count('class="log-hero-slide"') == 2 and 'ピン1の記事' in top and 'ピン2の記事' in top and re.search(r'class="log-hero-link" href="\./[^"]*' + p_ok[:8], top) is not None)
+    check('ピン留めから：鍵・閲覧注意・画像なしの記事は出さない', '注意の記事' not in top and '鍵の記事' not in top and '画像のない記事' not in top)
+    check('ピン留めから：記事は下の一覧にも残る', 'ピン1の記事' in re.sub(r'<section class="log-hero.*?</section>', '', pub.get('/').text, flags=re.S))
+    hero([], hero_source='nothing')
+    check('知らないスライドの元は拒否', hero([], hero_source='nothing').status == 422)
+    r = hero([], hero_source='images')
+    check('選んだ画像に戻すと、画像がないので拒否（ピン留めから以外）', r.status == 422)
+
 
 def main():
     for port in (args.port, args.other_port):
