@@ -224,8 +224,10 @@ a.log-post-nav-link.is-newer:hover .log-post-nav-tab svg { transform:translateX(
    fades and arrows mark the hidden side, the row slides once to show it moves, and the arrow nudges until it is used. */
 .log-topmenu { max-width:1060px; margin:0 auto 22px; padding:0 24px; box-sizing:border-box; overflow-x:clip; }
 .log-topmenu-inner { position:relative; border-bottom:1px solid var(--log-line); }
-.log-topmenu-scroller { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding-inline:36px; -webkit-overflow-scrolling:touch; }
+.log-topmenu-scroller { overflow-x:auto; overflow-y:hidden; overscroll-behavior-x:contain; scroll-snap-type:x proximity; scroll-padding-inline:36px; -webkit-overflow-scrolling:touch; }
 .log-topmenu-scroller::-webkit-scrollbar { display:none; }
+/* Stronger than the page-wide scrollbar rule (html[data-log-theme] *), which would otherwise show a bar under the menu. */
+html[data-log-theme] .log-topmenu-scroller { scrollbar-width:none; }
 .log-topmenu-links { display:flex; gap:2px; width:max-content; min-width:100%; margin:0; padding:0; list-style:none; }
 .log-topmenu-links li { flex:none; scroll-snap-align:start; }
 :where(.log-site) .log-topmenu-links a { position:relative; display:flex; align-items:center; min-height:46px; padding:0 15px; border-radius:10px 10px 0 0; color:var(--log-muted); font-size:14.5px; font-weight:650; letter-spacing:.02em; text-decoration:none; white-space:nowrap; transition:color .15s ease,background-color .15s ease; }

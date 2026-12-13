@@ -484,6 +484,18 @@
     });
 
     // --- Confirm dangerous forms ------------------------------------------
+    // A form that may take a while (an outfit ZIP is unpacked and every file checked): a spinning circle until the next page.
+    $$('form[data-loading]').forEach(form => form.addEventListener('submit', e => {
+        if (e.defaultPrevented || $('.nm-loading')) return;
+        const box = document.createElement('div');
+        box.className = 'nm-loading';
+        box.setAttribute('role', 'status'); box.setAttribute('aria-live', 'polite');
+        box.innerHTML = '<div class="nm-loading-card"><span class="nm-loading-ring" aria-hidden="true"></span><p class="nm-loading-word" aria-hidden="true">NOW LOADING</p><p class="nm-loading-text"></p></div>';
+        box.querySelector('.nm-loading-text').textContent = form.dataset.loading;
+        document.body.append(box);
+    }));
+    // Back to this page from the browser's history: the page may still show the circle, so take it away.
+    addEventListener('pageshow', e => { if (e.persisted) $$('.nm-loading').forEach(el => el.remove()); });
     $$('form.js-confirm').forEach(form => {
         form.addEventListener('submit', e => {
             if (!window.confirm(form.dataset.confirm || t('よろしいですか？'))) e.preventDefault();

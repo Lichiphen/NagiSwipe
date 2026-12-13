@@ -98,7 +98,8 @@
 .log-compose-chips .log-chip-rating { border-color:transparent; background:var(--veil-color); color:#fff; font-weight:700; }
 .log-compose-chips button:focus-visible { outline:2px solid var(--log-accent); outline-offset:2px; }
 .log-compose-bar { display:flex; align-items:center; gap:4px; margin-top:10px; padding:5px; border:1px solid var(--log-line); border-radius:14px; background:var(--log-bg); }
-.log-compose-tools { display:flex; align-items:center; gap:2px; flex:1; min-width:0; overflow-x:auto; scrollbar-width:none; }
+.log-compose-tools { display:flex; align-items:center; gap:2px; flex:1; min-width:0; overflow-x:auto; }
+html[data-log-theme] .log-compose-tools { scrollbar-width:none; }
 .log-compose-tools::-webkit-scrollbar { display:none; }
 .log-tool { position:relative; display:grid; place-items:center; flex:0 0 auto; width:40px; height:40px; padding:0; border:0; border-radius:10px; background:transparent; color:var(--log-muted); cursor:pointer; transition:background-color .15s ease,color .15s ease; }
 .log-tool:hover { background:var(--log-card); color:var(--log-accent); }

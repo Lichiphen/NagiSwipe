@@ -4,8 +4,8 @@
 
 # NagiLog (personal log)
 
-[![NagiLog v0.16.0](https://img.shields.io/badge/NagiLog-v0.16.0-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
-[![NagiManga v0.16.0](https://img.shields.io/badge/NagiManga-v0.16.0-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
+[![NagiLog v0.16.1](https://img.shields.io/badge/NagiLog-v0.16.1-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
+[![NagiManga v0.16.1](https://img.shields.io/badge/NagiManga-v0.16.1-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -105,7 +105,7 @@ It is the same installation as the manga viewer demo ([demo.html](https://notebo
 
 | Item | Details |
 | --- | --- |
-| Version | 0.16.0 (included in NagiManga v0.16.0) |
+| Version | 0.16.1 (included in NagiManga v0.16.1) |
 | Requirements | PHP 8.1 or later (GD, fileinfo, mbstring). Backups and EPUB also use ZipArchive; HTML boxes and SVG also use the DOM extension. HTTPS and a server where `.htaccess` works (Apache, LiteSpeed) are recommended |
 | Storage | No database. Each post is stored as its own file; storage and login are shared with NagiManga |
 | Audience | Public to everyone, or a private Memo (readable only when you are logged in) |
@@ -245,7 +245,7 @@ Backup and restore and importing manga EPUB also use ZipArchive.
 HTML boxes in the sidebar and importing SVG also need PHP's DOM extension.
 Use HTTPS, and let PHP write to the storage.
 
-1. Download [the release ZIP (`nagimanga-v0.16.0.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
+1. Download [the release ZIP (`nagimanga-v0.16.1.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
 2. The first time, open `/nagimanga/admin/`, paste the "setup key" written in `data/setup-key.php` (read it with FTP), and choose the administrator password. Pick **NagiLog** under "What you will mostly use" so that logging in opens the LOG and posts screen.
 3. Bookmark the admin URL that is shown. The first login shows a dialog that suggests setting up a passkey or the two-step login; set one up there if you can.
 4. Under "Common and security" in the settings, enter where it is installed as the "Public URL", such as `https://example.com/nagimanga`. Do not add `log.php`.
@@ -1042,7 +1042,7 @@ You can keep up to 10 outfits. They are not applied to the admin pages, the 404 
 ```
 outfit.json   name, slug, base theme and so on
 style.css
-images/       png, jpg, webp or gif (2MB each, 10MB in all, up to 20)
+images/       png, jpg, webp, gif or svg (2MB each, 10MB in all, up to 20)
 ```
 
 ```json
@@ -1067,6 +1067,8 @@ images/       png, jpg, webp or gif (2MB each, 10MB in all, up to 20)
 - The order is LOG's own CSS, then the outfit, then the additional CSS. Write your own touches in the additional CSS and they stay when you change outfits.
 - The CSS gets the additional CSS's syntax check. On top of that, `url()` may only name the outfit's pictures (`url(images/name)`); `@import`, `image-set()`, `src()`, outside addresses, `data:` and backslashes outside strings are refused.
 - Picture names use lower-case letters, digits, `-` and `_` with an extension; pictures are redrawn with GD when taken in. Pictures used in the CSS cannot be deleted.
+- SVG works too (since v0.16.1). It goes through the same check as SVGs in posts (`lib/log-svg.php`): a script, an `on…` event attribute, embedded HTML, an outside reference or a DOCTYPE / ENTITY declaration refuses the whole ZIP (or, when adding pictures, that picture). An SVG that passes is written out again with drawing elements only (SMIL animation stays) and is served with a CSP that lets nothing run (`sandbox`).
+- While a ZIP or pictures are read in, a spinning circle (NOW LOADING) stays on the screen until every file is checked (since v0.16.1).
 - When served, `url(images/name)` becomes an address with the content's hash, so a replaced picture never lingers.
 - Pages wearing an outfit get `data-log-outfit="slug"` on `html`.
 - Every page gets a page-kind class on `body`: `log-view-top` (the top's first page), `log-view-list` (lists), `log-view-post` (posts) and `log-view-page` (fixed pages), for example to lay out the top alone differently.
@@ -2165,6 +2167,14 @@ On 13 December 2026, v0.16.0 (outfits, the header image on the top page, slots a
 | Plugins (`dev/log_plugins_test.py`) | 31 checks passed: stopping on an exception, a parse error or a fatal error, not caching a page made while a plugin failed, and `plugins/safe-mode.txt` |
 | Unchanged look | Before and after weakening the core CSS with `:where()`, computed styles for 7 pages × 6 themes × computer and phone, plus hover and focus styles of links, buttons and fields, were compared: 0 differences |
 | Existing tests | All 35 test files passed (including 5155 translation checks, LOG 226 and security 206) |
+
+On 13 December 2026, v0.16.1 (SVG in outfits, the loading circle and the top menu's scrollbar) checked the following.
+
+| Check | Result |
+| --- | --- |
+| Outfits (`dev/log_outfit_test.py`) | 108 checks passed: importing a safe SVG (with SMIL animation) and writing it out again without editor data, serving it as `image/svg+xml` with a `sandbox` CSP, and refusing a script, `onload`, an outside picture, embedded HTML, an ENTITY declaration, an animation that rewrites a link to `javascript:` and a file that is not SVG (in a ZIP and when adding pictures), plus the forms that show the waiting circle |
+| Look (`dev/log_css_browser_test.py`, `dev/log_front_test.py`) | 119 and 70 checks passed |
+| Existing tests | All 35 test files passed (including 5161 translation checks, LOG 226 and security 206) |
 
 ## Sources and writing
 

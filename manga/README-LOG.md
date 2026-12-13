@@ -4,8 +4,8 @@
 
 # NagiLog（個人用LOG）
 
-[![NagiLog v0.16.0](https://img.shields.io/badge/NagiLog-v0.16.0-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
-[![NagiManga v0.16.0](https://img.shields.io/badge/NagiManga-v0.16.0-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
+[![NagiLog v0.16.1](https://img.shields.io/badge/NagiLog-v0.16.1-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
+[![NagiManga v0.16.1](https://img.shields.io/badge/NagiManga-v0.16.1-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -103,7 +103,7 @@ NagiLogは、NagiManga v0.4.0から配布ZIPに含めています。
 
 | 項目 | 内容 |
 | --- | --- |
-| 版 | 0.16.0（NagiManga v0.16.0に同梱） |
+| 版 | 0.16.1（NagiManga v0.16.1に同梱） |
 | 動作環境 | PHP 8.1以上（GD・fileinfo・mbstring）。バックアップとEPUBにはZipArchive、HTML枠とSVGにはDOM拡張も使います。HTTPSと、`.htaccess` が効くサーバー（Apache・LiteSpeed）をおすすめします |
 | 保存 | データベースを使いません。投稿は1件ずつファイルで保存し、NagiMangaと保存先・ログインを共用します |
 | 公開範囲 | 全体公開か、自分専用のMemo（ログインしたときだけ読める）を選べます |
@@ -242,7 +242,7 @@ SVGも使えますが、内容を検査し、描画に使う要素と属性だ�
 サイドバーのHTML枠とSVGの取り込みには、PHPのDOM拡張も必要です。
 HTTPSで使い、保存先にPHPから書き込める権限を付けてください。
 
-1. [配布ZIP（`nagimanga-v0.16.0.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
+1. [配布ZIP（`nagimanga-v0.16.1.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
 2. 初回は `/nagimanga/admin/` を開き、FTP で `data/setup-key.php` に書いてある「セットアップの鍵」を貼り付けて、管理者パスワードを決めます。「おもに使うもの」は **NagiLog** を選ぶと、ログインしたときに LOG・投稿の画面が開きます。
 3. 表示された管理用URLをブックマークします。初めてログインすると、パスキーか二段階認証の設定をすすめるダイアログが出ます。できるだけ、ここで設定してください。
 4. 設定の「共通・安全」にある「公開URL」に、`https://example.com/nagimanga` のように設置先を入力します。`log.php` は付けません。
@@ -1039,7 +1039,7 @@ FTPでプログラムを上書きした場合も、プログラムのファイ�
 ```
 outfit.json   名前・slug・土台のテーマなど
 style.css
-images/       png・jpg・webp・gif（1枚2MB・合計10MB・20枚まで）
+images/       png・jpg・webp・gif・svg（1枚2MB・合計10MB・20枚まで）
 ```
 
 ```json
@@ -1064,6 +1064,8 @@ images/       png・jpg・webp・gif（1枚2MB・合計10MB・20枚まで）
 - 読み込む順は「LOG本体のCSS → 着せ替え → 追加CSS」です。自分の微調整は、追加CSSに書けば着せ替えを替えても残ります。
 - CSSは追加CSSと同じ構文チェックをします。加えて、`url()` に書けるのはその着せ替えの画像（`url(images/名前)`）だけです。`@import`・`image-set()`・`src()`・外部のURL・`data:`・文字列の外のバックスラッシュは使えません。
 - 画像は名前を半角の英小文字・数字・`-`・`_` と拡張子にし、取り込むときにGDで描き直します。CSSで使っている画像は削除できません。
+- SVGも使えます（v0.16.1 以降）。投稿のSVGと同じ確認（`lib/log-svg.php`）を通し、スクリプト・`on…` のイベント属性・HTMLの埋め込み・外部への参照・DOCTYPE／ENTITY 宣言のどれかが入っていれば、ZIPごと（画像を足すときはその画像を）断ります。通ったSVGは描画の要素だけで書き直し（SMILのアニメーションは残ります）、何も動かせないCSP（`sandbox`）付きで配ります。
+- ZIPや画像を読み込むあいだは、中身を確かめ終わるまで、画面にくるくる回る円（NOW LOADING）を出します（v0.16.1 以降）。
 - 配信のときに `url(images/名前)` を内容のハッシュ付きのURLに書き換えるので、画像を差し替えると古い画像は残りません。
 - 着せ替えを使っているページでは、`html` に `data-log-outfit="slug"` が付きます。
 - どのページでも `body` にページの種類のクラスが付きます：`log-view-top`（トップの1ページ目）・`log-view-list`（一覧）・`log-view-post`（記事）・`log-view-page`（固定ページ）。トップだけ並びを変える、などに使えます。
@@ -2162,6 +2164,14 @@ python manga/dev/contrast_audit.py
 | プラグイン（`dev/log_plugins_test.py`） | 31項目通過。例外・文法の誤り・致命的なエラーで止めること、止めたページをキャッシュしないこと、`plugins/safe-mode.txt` |
 | 見た目の変わらなさ | 本体のCSSを`:where()`で弱める前と後で、7ページ × 6テーマ × パソコン・スマホの計算済みスタイルと、リンク・ボタン・入力欄に乗せたとき・フォーカスしたときのスタイルを比べ、差が0 |
 | 既存の試験 | 35本すべて通過（翻訳 5155 項目、LOG 226、セキュリティ 206 を含む） |
+
+2026年12月13日の v0.16.1（着せ替えのSVG・読み込み中の表示・トップメニューのスクロールバー）で、次を確認しました。
+
+| 検証 | 結果 |
+| --- | --- |
+| 着せ替え（`dev/log_outfit_test.py`） | 108項目通過。安全なSVG（SMILのアニメーション付き）の読み込みと、編集ソフトの情報を落とした書き直し、`image/svg+xml` と `sandbox` のCSPでの配信、スクリプト・`onload`・外部の画像・HTMLの埋め込み・ENTITY宣言・`javascript:` に書き換えるアニメーション・SVGでないファイルの拒否（ZIPでも、画像を足すときも）、待つあいだの円を出すフォーム |
+| 見た目（`dev/log_css_browser_test.py`・`dev/log_front_test.py`） | 119項目と70項目通過 |
+| 既存の試験 | 35本すべて通過（翻訳 5161 項目、LOG 226、セキュリティ 206 を含む） |
 
 ## 参照元と文章
 

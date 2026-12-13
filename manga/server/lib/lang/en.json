@@ -2399,7 +2399,7 @@
   "別の画面（ほかのタブや端末）で、この着せ替えのCSSが先に保存されました。どちらを残すか選んでください。": "This outfit’s CSS was saved first on another screen (another tab or device). Choose which to keep.",
   "同じslugの着せ替え（{name}）があります。置き換えるときは「同じ着せ替えを置き換える」にチェックしてください": "An outfit with the same slug ({name}) exists. To replace it, tick the replace box",
   "同じ着せ替え（同じslug）があれば置き換える": "Replace an outfit with the same slug",
-  "名前は半角の英小文字・数字・「-」「_」と拡張子（.png .jpg .webp .gif）にしてください。同じ名前の画像は置き換えます。1枚2MB・合計10MB・20枚までです。CSSで使っている画像は削除できません。": "Names are lower-case letters, digits, hyphens and underscores with an extension (.png .jpg .webp .gif). A picture with the same name is replaced. 2MB each, 10MB in all, up to 20. Pictures used in the CSS cannot be deleted.",
+  "名前は半角の英小文字・数字・「-」「_」と拡張子（.png .jpg .webp .gif .svg）にしてください。SVGは、スクリプトや外部への参照が入っていないものだけ使えます。同じ名前の画像は置き換えます。1枚2MB・合計10MB・20枚までです。CSSで使っている画像は削除できません。": "Names are lower-case letters, digits, hyphens and underscores with an extension (.png .jpg .webp .gif .svg). An SVG is accepted only without scripts or outside references. A picture with the same name is replaced. 2MB each, 10MB in all, up to 20. Pictures used in the CSS cannot be deleted.",
   "土台のテーマ": "Base theme",
   "土台のテーマを6種類から選んでください": "Choose one of the six base themes",
   "情報を保存": "Save details",
@@ -2410,7 +2410,7 @@
   "画像「{name}」を削除しますか？": "Delete the picture {name}?",
   "画像として読めないか、拡張子と中身が違います（{name}）": "This cannot be read as a picture, or its extension does not match ({name})",
   "画像として読めません（{name}）": "This cannot be read as a picture ({name})",
-  "画像の名前は半角の英小文字・数字・「-」「_」と、拡張子（.png .jpg .webp .gif）にしてください": "Name pictures with lower-case letters, digits, hyphens and underscores plus an extension (.png .jpg .webp .gif)",
+  "画像の名前は半角の英小文字・数字・「-」「_」と、拡張子（.png .jpg .webp .gif .svg）にしてください": "Name pictures with lower-case letters, digits, hyphens and underscores plus an extension (.png .jpg .webp .gif .svg)",
   "画像の縦横は{n}pxまでにしてください（{name}）": "Keep pictures within {n}px on each side ({name})",
   "画像は1枚{n}MBまでにしてください（{name}）": "Keep each picture within {n}MB ({name})",
   "画像は{n}枚までです": "Up to {n} pictures",
@@ -2576,5 +2576,8 @@
   "選んだ画像": "Chosen pictures",
   "非推奨：今後なくなる予定です": "Deprecated: to be removed later",
   "読む人に見える画面で表示します。CSSを保存すると読み直します。枠の中のリンクは開けないため、ほかのページは「ページ」で選んでください。表示が消えたときは「読み直す」を押します。": "Shown as readers see it. Saving the CSS reloads it. Links inside the frame do not open, so choose other pages under Page. If the frame goes blank, press Reload.",
-  "CSSの「色」の区切りの印が書き換えられているため、色選びでは書き換えません。印を元に戻すか、区切りごと消してください。": "The marks of the colour block in the CSS were changed, so the colour pickers leave it alone. Put the marks back, or delete the whole block."
+  "CSSの「色」の区切りの印が書き換えられているため、色選びでは書き換えません。印を元に戻すか、区切りごと消してください。": "The marks of the colour block in the CSS were changed, so the colour pickers leave it alone. Put the marks back, or delete the whole block.",
+  "（{name}）": " ({name})",
+  "ZIPを読み込んで、中身を確かめています…": "Reading the ZIP and checking what is inside…",
+  "画像を読み込んで、中身を確かめています…": "Reading the pictures and checking them…"
 }

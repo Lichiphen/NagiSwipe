@@ -11,13 +11,15 @@ if (!defined('NAGIMANGA')) { http_response_code(404); exit; }
  *
  * Safety: the CSS passes the additional CSS's syntax check, and url() may only name a picture of the outfit
  * (images/<name>); @import, image-set(), data: and outside addresses are refused, and so is any backslash outside a
- * string (an escape could spell url( or @import). Pictures are drawn again with GD under names we check.
+ * string (an escape could spell url( or @import). Pictures are drawn again with GD under names we check; an SVG goes
+ * through the LOG's SVG check (log-svg.php: scripts, event handlers and outside references are refused) and is written
+ * out again from its allowlist, and it is served with a sandboxing CSP.
  * A ZIP (WordPress-style upload) gives only outfit.json, style.css and images/<name>; anything else is left out.
  */
 const NL_OUTFIT_MAX = 10;
 const NL_OUTFIT_FORMAT = 1;
 const NL_OUTFIT_SLUG = '/\A[a-z0-9][a-z0-9-]{0,39}\z/';
-const NL_OUTFIT_IMAGE_NAME = '/\A[a-z0-9][a-z0-9_-]{0,59}\.(png|jpg|jpeg|webp|gif)\z/';
+const NL_OUTFIT_IMAGE_NAME = '/\A[a-z0-9][a-z0-9_-]{0,59}\.(png|jpg|jpeg|webp|gif|svg)\z/';
 const NL_OUTFIT_IMAGES_MAX = 20;
 const NL_OUTFIT_IMAGE_BYTES = 2 * 1024 * 1024;
 const NL_OUTFIT_IMAGES_TOTAL = 10 * 1024 * 1024;
@@ -103,7 +105,7 @@ function nl_outfit_images(string $slug): array
     foreach (glob(nl_outfit_dir($slug) . '/images/*') ?: [] as $file) {
         $name = basename($file);
         if (!preg_match(NL_OUTFIT_IMAGE_NAME, $name) || is_link($file) || !is_file($file)) continue;
-        $size = @getimagesize($file);
+        $size = str_ends_with($name, '.svg') ? nl_outfit_svg_size($file) : @getimagesize($file);
         $out[$name] = ['bytes' => (int)filesize($file), 'hash' => substr((string)hash_file('sha256', $file), 0, 12), 'w' => (int)($size[0] ?? 0), 'h' => (int)($size[1] ?? 0)];
     }
     ksort($out);
@@ -197,11 +199,26 @@ function nl_outfit_image_name(string $name): string
     $name = strtolower(basename(str_replace('\\', '/', $name)));
     return preg_match(NL_OUTFIT_IMAGE_NAME, $name) ? $name : '';
 }
-/** Draw a picture again with GD in its own format; the bytes to store, or an error message. */
+/** An SVG's width and height (as getimagesize gives them: [w, h]); [0, 0] when it cannot be read. */
+function nl_outfit_svg_size(string $file): array
+{
+    require_once __DIR__ . '/log-svg.php';
+    $doc = new DOMDocument();
+    $before = libxml_use_internal_errors(true);
+    try { $ok = $doc->loadXML((string)file_get_contents($file, false, null, 0, NL_OUTFIT_IMAGE_BYTES + 1), LIBXML_NONET | LIBXML_COMPACT); }
+    finally { libxml_clear_errors(); libxml_use_internal_errors($before); }
+    return $ok && $doc->documentElement ? nl_svg_size($doc->documentElement) : [0, 0];
+}
+/** Draw a picture again with GD in its own format (an SVG: check it and write it out again); the bytes to store, or an error message. */
 function nl_outfit_image_redraw(string $bytes, string $name): string|array
 {
     require_once __DIR__ . '/image.php';
     if (strlen($bytes) > NL_OUTFIT_IMAGE_BYTES) return nm_t('画像は1枚{n}MBまでにしてください（{name}）', ['n' => NL_OUTFIT_IMAGE_BYTES / 1048576, 'name' => $name]);
+    if (pathinfo($name, PATHINFO_EXTENSION) === 'svg') {
+        require_once __DIR__ . '/log-svg.php';
+        $svg = nl_svg_clean($bytes);
+        return is_string($svg) ? $svg . nm_t('（{name}）', ['name' => $name]) : ['bytes' => $svg['svg']];
+    }
     $info = @getimagesizefromstring($bytes);
     $ext = pathinfo($name, PATHINFO_EXTENSION);
     $want = match ($ext) { 'png' => IMAGETYPE_PNG, 'jpg', 'jpeg' => IMAGETYPE_JPEG, 'webp' => IMAGETYPE_WEBP, 'gif' => IMAGETYPE_GIF, default => 0 };
@@ -296,9 +313,11 @@ function nl_outfit_serve_asset(string $slug, string $name, string $version, bool
     if (!nl_outfit_reachable($slug, $owner) || !preg_match(NL_OUTFIT_IMAGE_NAME, $name)) nm_not_found();
     $file = nl_outfit_dir($slug) . '/images/' . $name;
     if (!is_file($file) || is_link($file)) nm_not_found();
-    $type = match (pathinfo($name, PATHINFO_EXTENSION)) { 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', default => 'image/jpeg' };
+    $type = match (pathinfo($name, PATHINFO_EXTENSION)) { 'png' => 'image/png', 'webp' => 'image/webp', 'gif' => 'image/gif', 'svg' => 'image/svg+xml', default => 'image/jpeg' };
     header('Content-Type: ' . $type);
     header('X-Content-Type-Options: nosniff');
+    // An SVG opened on its own is a document: nothing in it may run or load (the same as the LOG's own SVG pictures).
+    if ($type === 'image/svg+xml') header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; img-src data:; sandbox");
     header('Content-Length: ' . filesize($file));
     // Kept for a year only at the address that names this content; a picture replaced under the same name gets a new one.
     $current = $version === substr((string)hash_file('sha256', $file), 0, 12);
@@ -467,7 +486,7 @@ function nl_outfit_images_add(string $slug, int $revision, array $files): int
         $tmp = $files['tmp_name'][$i] ?? '';
         if (($files['error'][$i] ?? 1) !== UPLOAD_ERR_OK || !is_string($tmp) || !is_uploaded_file($tmp)) throw new UnexpectedValueException(nm_t('画像を受け取れませんでした。アップロード上限も確認してください'));
         $name = nl_outfit_image_name((string)($files['name'][$i] ?? ''));
-        if ($name === '') throw new UnexpectedValueException(nm_t('画像の名前は半角の英小文字・数字・「-」「_」と、拡張子（.png .jpg .webp .gif）にしてください'));
+        if ($name === '') throw new UnexpectedValueException(nm_t('画像の名前は半角の英小文字・数字・「-」「_」と、拡張子（.png .jpg .webp .gif .svg）にしてください'));
         $redrawn = nl_outfit_image_redraw((string)file_get_contents($tmp, false, null, 0, NL_OUTFIT_IMAGE_BYTES + 1), $name);
         if (is_string($redrawn)) throw new UnexpectedValueException($redrawn);
         $list[$name] = $redrawn['bytes'];
@@ -943,7 +962,7 @@ function nl_outfit_list_view(): void
         . '<h2>' . nm_t('着せ替え') . '</h2>'
         . ($cards !== '' ? '<div class="log-outfit-list">' . $cards . '</div>' : '<p class="note">' . nm_t('まだ着せ替えはありません。下で作るか、ZIPを読み込んでください。') . '</p>')
         . '</section>'
-        . '<section class="card"><h2>' . nm_t('ZIPを読み込む') . '</h2><form method="post" action="index.php" enctype="multipart/form-data" class="form">' . $csrf . '<input type="hidden" name="do" value="log_outfit_import">'
+        . '<section class="card"><h2>' . nm_t('ZIPを読み込む') . '</h2><form method="post" action="index.php" enctype="multipart/form-data" class="form" data-loading="' . h(nm_t('ZIPを読み込んで、中身を確かめています…')) . '">' . $csrf . '<input type="hidden" name="do" value="log_outfit_import">'
         . '<label>' . nm_t('着せ替えのZIP') . '<input type="file" name="zip" accept=".zip,application/zip" required></label>'
         . '<label class="check"><input type="checkbox" name="use" value="1">' . nm_t('読み込んだらすぐに使う') . '</label>'
         . '<label class="check"><input type="checkbox" name="replace" value="1">' . nm_t('同じ着せ替え（同じslug）があれば置き換える') . '</label>'
@@ -1055,8 +1074,8 @@ function nl_outfit_edit_view(string $slug): void
         . '<div class="css-diagnostics" data-css-diagnostics hidden><h2 data-css-diagnostics-title></h2><ol data-css-diagnostics-list></ol></div></form></section>'
         . '<section class="card"><h2>' . nm_t('画像') . '</h2>'
         . ($rows !== '' ? '<ul class="log-outfit-images">' . $rows . '</ul>' : '<p class="note">' . nm_t('まだ画像はありません。') . '</p>')
-        . '<form method="post" action="index.php" enctype="multipart/form-data" class="form">' . $csrf . '<input type="hidden" name="do" value="log_outfit_images">' . $slugField . '<input type="hidden" name="revision" value="' . $o['revision'] . '">'
-        . '<label>' . nm_t('画像を足す（複数選べます）') . '<input type="file" name="images[]" multiple accept="image/png,image/jpeg,image/webp,image/gif"></label><button class="btn">' . nm_t('足す') . '</button></form>'
-        . '<p class="note">' . nm_t('名前は半角の英小文字・数字・「-」「_」と拡張子（.png .jpg .webp .gif）にしてください。同じ名前の画像は置き換えます。1枚2MB・合計10MB・20枚までです。CSSで使っている画像は削除できません。') . '</p></section>';
+        . '<form method="post" action="index.php" enctype="multipart/form-data" class="form" data-loading="' . h(nm_t('画像を読み込んで、中身を確かめています…')) . '">' . $csrf . '<input type="hidden" name="do" value="log_outfit_images">' . $slugField . '<input type="hidden" name="revision" value="' . $o['revision'] . '">'
+        . '<label>' . nm_t('画像を足す（複数選べます）') . '<input type="file" name="images[]" multiple accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,.svg"></label><button class="btn">' . nm_t('足す') . '</button></form>'
+        . '<p class="note">' . nm_t('名前は半角の英小文字・数字・「-」「_」と拡張子（.png .jpg .webp .gif .svg）にしてください。SVGは、スクリプトや外部への参照が入っていないものだけ使えます。同じ名前の画像は置き換えます。1枚2MB・合計10MB・20枚までです。CSSで使っている画像は削除できません。') . '</p></section>';
     nm_layout($o['name'] . nm_t('｜') . nm_t('着せ替え'), $body, true, '<link rel="stylesheet" href="' . nm_asset('css-editor.css') . '"><script src="' . nm_asset('css-editor.js') . '" defer></script><script src="' . nm_asset('outfit-preview.js') . '" defer></script><script src="' . nm_asset('outfit-colors.js') . '" defer></script>');
 }

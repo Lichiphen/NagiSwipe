@@ -197,6 +197,13 @@ def run(site, c, csrf):
         'ZIPでないもの': b'not a zip',
         'style.css が大文字小文字違いで2つ': make_zip({'outfit.json': manifest('evil-10'), 'style.css': good_css, 'STYLE.CSS': b'.b{}'}),
         '大きすぎる画像': make_zip({'outfit.json': manifest('evil-9'), 'images/big.png': b'\x89PNG' + b'0' * (3 * 1024 * 1024)}),
+        'スクリプト入りのSVG': make_zip({'outfit.json': manifest('evil-11'), 'images/x.svg': b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><script>alert(1)</script></svg>'}),
+        'onload 入りのSVG': make_zip({'outfit.json': manifest('evil-12'), 'images/x.svg': b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" onload="alert(1)"><rect width="8" height="8"/></svg>'}),
+        '外を読むSVG': make_zip({'outfit.json': manifest('evil-13'), 'images/x.svg': b'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 8 8"><image xlink:href="https://example.com/t.png" width="8" height="8"/></svg>'}),
+        'HTMLを埋め込んだSVG': make_zip({'outfit.json': manifest('evil-14'), 'images/x.svg': b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><foreignObject width="8" height="8"><div xmlns="http://www.w3.org/1999/xhtml">x</div></foreignObject></svg>'}),
+        'ENTITY 宣言のSVG': make_zip({'outfit.json': manifest('evil-15'), 'images/x.svg': b'<?xml version="1.0"?><!DOCTYPE svg [<!ENTITY x SYSTEM "file:///etc/passwd">]><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><text>&x;</text></svg>'}),
+        'javascript: に飛ぶアニメーションのSVG': make_zip({'outfit.json': manifest('evil-16'), 'images/x.svg': b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><a><animate attributeName="href" to="javascript:alert(1)"/><rect width="8" height="8"/></a></svg>'}),
+        'SVGでないSVG': make_zip({'outfit.json': manifest('evil-17'), 'images/x.svg': b'<?php echo 1;'}),
     }
     before = sorted(slugs())
     for label, data in hostile.items():
@@ -204,6 +211,29 @@ def run(site, c, csrf):
         check(f'拒否：{label}', sorted(slugs()) == before)
     check('外にファイルを書いていない', not (site / 'data/log/evil.php').exists() and not list((site / 'data').rglob('evil.php')))
     check('作業用のフォルダを残さない', not [p for p in (site / 'data/log/outfits').iterdir() if p.name.startswith('.')])
+
+    # --- SVG pictures: only drawing (and SMIL animation) passes; served with a sandboxing CSP --------------
+    flower = (b'<svg xmlns="http://www.w3.org/2000/svg" xmlns:inkscape="http://www.inkscape.org/namespaces/inkscape" viewBox="0 0 20 20" width="20" height="20">'
+              b'<metadata>editor data</metadata><g inkscape:label="petal"><path d="M10 2 C14 6 14 14 10 18 C6 14 6 6 10 2Z" fill="#f6aac2">'
+              b'<animateTransform attributeName="transform" type="rotate" values="0 10 10;20 10 10;0 10 10" dur="3s" repeatCount="indefinite"/></path></g></svg>')
+    r = import_zip(make_zip({'outfit.json': manifest('svg-outfit'), 'style.css': b'.log-site-title::before { content: ""; background: url(images/flower.svg); }', 'images/flower.svg': flower}), use='1')
+    check('ZIPの読み込みと画像の追加では、待つあいだの円を出す', 'data-loading="' in c.get('/admin/index.php?p=outfits').text and outfit_page(slug).count('data-loading="') == 1)
+    check('安全なSVGの入った着せ替えを読み込む', 'svg-outfit' in slugs() and 'data-log-outfit="svg-outfit"' in pub.get('/').text)
+    stored = (site / 'data/log/outfits/svg-outfit/images/flower.svg').read_bytes() if (site / 'data/log/outfits/svg-outfit/images/flower.svg').exists() else b''
+    check('SVGは書き直して、編集ソフトの情報を落とす', b'<path' in stored and b'animateTransform' in stored and b'metadata' not in stored and b'inkscape' not in stored)
+    link = re.search(r'href="(\./\?outfit_css=[a-f0-9]{16}&amp;o=svg-outfit)"', pub.get('/').text)
+    body = pub.get(link.group(1).replace('&amp;', '&')[1:]).body.decode() if link else ''
+    asset = re.search(r'url\("\./\?outfit_asset=svg-outfit&f=flower\.svg&v=([a-f0-9]{12})"\)', body)
+    svg = pub.get(f'/?outfit_asset=svg-outfit&f=flower.svg&v={asset.group(1)}') if asset else None
+    check('SVGを画像のURLにして配る', svg is not None and svg.status == 200 and svg.getheader('Content-Type') == 'image/svg+xml')
+    check('SVGは何も動かせないCSPで配る', svg is not None and 'sandbox' in (svg.getheader('Content-Security-Policy') or '') and "default-src 'none'" in (svg.getheader('Content-Security-Policy') or '') and svg.getheader('X-Content-Type-Options') == 'nosniff')
+    page = outfit_page('svg-outfit')
+    check('編集画面でSVGを選べる', 'image/svg+xml' in page and 'flower.svg' in page)
+    r = post({'do': 'log_outfit_images', 'outfit': 'svg-outfit', 'revision': str(revision_of('svg-outfit'))}, files={'images[]': ('bad.svg', b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><script>alert(1)</script></svg>', 'image/svg+xml')})
+    check('画像を足すときもスクリプト入りのSVGは拒否', not (site / 'data/log/outfits/svg-outfit/images/bad.svg').exists() and 'script' in flash())
+    post({'do': 'log_outfit_stop'})
+    post({'do': 'log_outfit_delete', 'outfit': 'svg-outfit', 'revision': str(revision_of('svg-outfit'))})
+    check('SVGの着せ替えも削除できる', 'svg-outfit' not in slugs())
 
     # --- Limits ------------------------------------------------------------------------------------------------
     for i in range(12): post({'do': 'log_outfit_create', 'name': f'数合わせ{i}'})
