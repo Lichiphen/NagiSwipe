@@ -1,7 +1,7 @@
 /* Effects for outfits (viewer/log-fx.js): tap, fall, trail, reveal and type. MIT License (c) 2026 Lichiphen. */
 .log-fx-layer,.log-fx-fall { position:fixed; inset:0; overflow:hidden; pointer-events:none; contain:strict; }
 .log-fx-layer { z-index:2147483000; }
-.log-fx-fall { z-index:2147482000; }
+.log-fx-fall { z-index:-1; } /* behind the posts and the side column, so the pieces never cross the text */
 .log-fx-ripple,.log-fx-splash,.log-fx-bit { position:absolute; display:block; pointer-events:none; }
 
 /* shapes */

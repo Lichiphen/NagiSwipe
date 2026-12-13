@@ -14,7 +14,7 @@
  *   --log-tap-rings: 3;                   how many rings (1–3); 0 leaves only the drop
  *   --log-tap-shape / --log-tap-count (1–24, 10) / --log-tap-size (4px–24px, 8px)   the particles
  *
- * Fall: pieces drifting down over the page, swaying as they go.
+ * Fall: pieces drifting down behind the posts, swaying as they go (seen in the margins and gaps, never over the text).
  *   --log-fall: petal;                    the shapes (none turns it off)
  *   --log-fall-colors / --log-fall-count (1–40, 16; at most 10 on a phone) / --log-fall-size (4px–28px, 10px)
  *   --log-fall-speed: 14s;                the time one piece takes to cross the screen (6s–40s)

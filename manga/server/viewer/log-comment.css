@@ -76,7 +76,7 @@
 .log-comment-trap { position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
 .log-comment-foot { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px 12px; }
 .log-comment-who { color:var(--log-muted); font-size:.78rem; }
-.log-comment-send { min-width:96px; height:40px; padding:0 20px; border:0; border-radius:999px; background:var(--log-accent); color:#fff; font:inherit; font-weight:700; cursor:pointer; }
+.log-comment-send { min-width:96px; height:40px; padding:0 20px; border:0; border-radius:999px; background:var(--log-accent); color:var(--log-on-accent); font:inherit; font-weight:700; cursor:pointer; }
 .log-comment-send:disabled { opacity:.45; cursor:not-allowed; }
 .log-comment-status { min-height:1.2em; margin:0; color:var(--log-muted); font-size:.82rem; }
 .log-comment-status:empty { display:none; }

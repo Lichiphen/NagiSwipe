@@ -4,8 +4,8 @@
 
 # NagiLog（個人用LOG）
 
-[![NagiLog v0.16.2](https://img.shields.io/badge/NagiLog-v0.16.2-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
-[![NagiManga v0.16.2](https://img.shields.io/badge/NagiManga-v0.16.2-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
+[![NagiLog v0.16.3](https://img.shields.io/badge/NagiLog-v0.16.3-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
+[![NagiManga v0.16.3](https://img.shields.io/badge/NagiManga-v0.16.3-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -103,7 +103,7 @@ NagiLogは、NagiManga v0.4.0から配布ZIPに含めています。
 
 | 項目 | 内容 |
 | --- | --- |
-| 版 | 0.16.2（NagiManga v0.16.2に同梱） |
+| 版 | 0.16.3（NagiManga v0.16.3に同梱） |
 | 動作環境 | PHP 8.1以上（GD・fileinfo・mbstring）。バックアップとEPUBにはZipArchive、HTML枠とSVGにはDOM拡張も使います。HTTPSと、`.htaccess` が効くサーバー（Apache・LiteSpeed）をおすすめします |
 | 保存 | データベースを使いません。投稿は1件ずつファイルで保存し、NagiMangaと保存先・ログインを共用します |
 | 公開範囲 | 全体公開か、自分専用のMemo（ログインしたときだけ読める）を選べます |
@@ -242,7 +242,7 @@ SVGも使えますが、内容を検査し、描画に使う要素と属性だ�
 サイドバーのHTML枠とSVGの取り込みには、PHPのDOM拡張も必要です。
 HTTPSで使い、保存先にPHPから書き込める権限を付けてください。
 
-1. [配布ZIP（`nagimanga-v0.16.2.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
+1. [配布ZIP（`nagimanga-v0.16.3.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
 2. 初回は `/nagimanga/admin/` を開き、FTP で `data/setup-key.php` に書いてある「セットアップの鍵」を貼り付けて、管理者パスワードを決めます。「おもに使うもの」は **NagiLog** を選ぶと、ログインしたときに LOG・投稿の画面が開きます。
 3. 表示された管理用URLをブックマークします。初めてログインすると、パスキーか二段階認証の設定をすすめるダイアログが出ます。できるだけ、ここで設定してください。
 4. 設定の「共通・安全」にある「公開URL」に、`https://example.com/nagimanga` のように設置先を入力します。`log.php` は付けません。
@@ -597,7 +597,7 @@ URLの後ろの引用符の中に、次の名前を空白で区切って、好�
 | --- | --- |
 | 色 | `blue`（青）・`green`（緑）・`orange`（橙）・`red`（赤）・`purple`（紫）・`pink`（ピンク）・`gray`（灰）。書かなければテーマの色 |
 | アイコン | `download`（ダウンロード）・`link`（外部）・`arrow`（矢印）・`play`（再生）・`book`（本）・`mail`（メール）・`cart`（購入）・`heart`（ハート）・`star`（星）・`home`（ホーム）・`none`（なし） |
-| 塗り | `solid`（塗り）。書かなければ淡い色のボタン |
+| 塗り | `solid`（塗り）。書かなければ淡い色のボタン。文字の色は、着せ替えが本文のリンクに付けた色より優先されます（v0.16.3 以降） |
 
 - アイコンを書かなくても、`.zip` `.exe` `.pdf` `.epub` `.clip` などのファイルへのボタンにはダウンロードのアイコン、`mailto:` のボタンにはメールのアイコンを付けます。付けたくないときは `none` と書きます。
 - ダウンロードのアイコンのボタンは、開かずに保存するリンクになり、「読み込んでいます」も出ません。別のサイトのファイルは、そのサイトが `Content-Disposition: attachment` を返すときだけ保存になり、それ以外の画像はタブで開きます（v0.15.3 以降）。
@@ -1095,7 +1095,7 @@ images/       png・jpg・webp・gif・svg（1枚2MB・合計10MB・20枚まで�
 | 部品 | 変数 | 決められること |
 |---|---|---|
 | タップ | `--log-tap` | `ripple`（水滴の波紋。書かないときはこれ）・`particles`（粒）・両方。`--log-tap-colors`（1色目が輪、2色目が水滴の光）・`--log-tap-ripple`（輪の広がり。24px〜160px、既定72px）・`--log-tap-rings`（輪の数。0〜3、既定3。0なら水滴だけ）・`--log-tap-shape`・`--log-tap-count`（1〜24、既定10）・`--log-tap-size`（4px〜24px、既定8px） |
-| 舞い落ちる | `--log-fall` | 形を書きます。`--log-fall-colors`・`--log-fall-count`（1〜40、既定16。スマホでは10まで）・`--log-fall-size`（4px〜28px、既定10px）・`--log-fall-speed`（1つが画面を落ちきる時間。6s〜40s、既定14s） |
+| 舞い落ちる | `--log-fall` | 形を書きます。`--log-fall-colors`・`--log-fall-count`（1〜40、既定16。スマホでは10まで）・`--log-fall-size`（4px〜28px、既定10px）・`--log-fall-speed`（1つが画面を落ちきる時間。6s〜40s、既定14s）。記事やサイドの枠の後ろを通るので、文字の上には重なりません（v0.16.3 以降） |
 | 軌跡 | `--log-trail` | 形を書きます。`--log-trail-colors`・`--log-trail-size`（3px〜16px、既定6px）。マウスとペンだけで、タッチでは出ません |
 | ふわっと出る | `--log-reveal` | `rise`（下から）・`fade`（薄く）・`zoom`（少し大きく）。記事・タイル・サイドバーの枠のうち、開いたときに画面の下にあるものだけに付けます。中でスクロールするサイドバーの枠には付けず、ページの終わりまで来たら残りをすべて出します |
 | タイピング | `--log-type: title` | サイト名を1文字ずつ出します。`--log-type-speed`（1文字の時間。20ms〜200ms、既定70ms）。ロゴ画像のサイト名には効きません。読み上げには、はじめから全文を渡します |

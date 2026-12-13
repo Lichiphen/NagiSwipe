@@ -4,8 +4,8 @@
 
 # NagiLog (personal log)
 
-[![NagiLog v0.16.2](https://img.shields.io/badge/NagiLog-v0.16.2-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
-[![NagiManga v0.16.2](https://img.shields.io/badge/NagiManga-v0.16.2-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
+[![NagiLog v0.16.3](https://img.shields.io/badge/NagiLog-v0.16.3-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
+[![NagiManga v0.16.3](https://img.shields.io/badge/NagiManga-v0.16.3-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -105,7 +105,7 @@ It is the same installation as the manga viewer demo ([demo.html](https://notebo
 
 | Item | Details |
 | --- | --- |
-| Version | 0.16.2 (included in NagiManga v0.16.2) |
+| Version | 0.16.3 (included in NagiManga v0.16.3) |
 | Requirements | PHP 8.1 or later (GD, fileinfo, mbstring). Backups and EPUB also use ZipArchive; HTML boxes and SVG also use the DOM extension. HTTPS and a server where `.htaccess` works (Apache, LiteSpeed) are recommended |
 | Storage | No database. Each post is stored as its own file; storage and login are shared with NagiManga |
 | Audience | Public to everyone, or a private Memo (readable only when you are logged in) |
@@ -245,7 +245,7 @@ Backup and restore and importing manga EPUB also use ZipArchive.
 HTML boxes in the sidebar and importing SVG also need PHP's DOM extension.
 Use HTTPS, and let PHP write to the storage.
 
-1. Download [the release ZIP (`nagimanga-v0.16.2.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
+1. Download [the release ZIP (`nagimanga-v0.16.3.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
 2. The first time, open `/nagimanga/admin/`, paste the "setup key" written in `data/setup-key.php` (read it with FTP), and choose the administrator password. Pick **NagiLog** under "What you will mostly use" so that logging in opens the LOG and posts screen.
 3. Bookmark the admin URL that is shown. The first login shows a dialog that suggests setting up a passkey or the two-step login; set one up there if you can.
 4. Under "Common and security" in the settings, enter where it is installed as the "Public URL", such as `https://example.com/nagimanga`. Do not add `log.php`.
@@ -600,7 +600,7 @@ In the quotes after the URL, write these names apart by spaces, in any order. Ea
 | --- | --- |
 | Color | `blue`, `green`, `orange`, `red`, `purple`, `pink`, `gray`. Without one, the theme's color |
 | Icon | `download`, `link`, `arrow`, `play`, `book`, `mail`, `cart`, `heart`, `star`, `home`, `none` |
-| Filled | `solid`. Without it, a pale button |
+| Filled | `solid`. Without it, a pale button. The words keep their color even when an outfit colors the links in the text (since v0.16.3) |
 
 - Without an icon name, a button to a file such as `.zip`, `.exe`, `.pdf`, `.epub` or `.clip` shows the download icon, and a `mailto:` button the mail icon. Write `none` to leave it out.
 - A button with the download icon asks the browser to save the file instead of opening it, and the loading sign does not show. A file on another site is saved only when that site sends `Content-Disposition: attachment`; otherwise a picture from there opens in the tab (v0.15.3 and later).
@@ -1098,7 +1098,7 @@ The tap ripple is on from the start, for the six themes and every outfit: a smal
 | Effect | Variable | What you can set |
 |---|---|---|
 | Tap | `--log-tap` | `ripple` (the water-drop rings; the default), `particles` or both. `--log-tap-colors` (the first draws the rings, the second the drop's glint), `--log-tap-ripple` (how wide the rings spread; 24px-160px, default 72px), `--log-tap-rings` (how many rings; 0-3, default 3; 0 leaves the drop alone), `--log-tap-shape`, `--log-tap-count` (1-24, default 10), `--log-tap-size` (4px-24px, default 8px) |
-| Fall | `--log-fall` | The shapes. `--log-fall-colors`, `--log-fall-count` (1-40, default 16; at most 10 on phones), `--log-fall-size` (4px-28px, default 10px), `--log-fall-speed` (the time one piece takes to fall the screen; 6s-40s, default 14s) |
+| Fall | `--log-fall` | The shapes. `--log-fall-colors`, `--log-fall-count` (1-40, default 16; at most 10 on phones), `--log-fall-size` (4px-28px, default 10px), `--log-fall-speed` (the time one piece takes to fall the screen; 6s-40s, default 14s). The pieces pass behind the posts and the side column, never over the text (since v0.16.3) |
 | Trail | `--log-trail` | The shapes. `--log-trail-colors`, `--log-trail-size` (3px-16px, default 6px). Mice and pens only, never touch |
 | Reveal | `--log-reveal` | `rise` (from below), `fade` or `zoom` (from a little smaller). Only posts, tiles and sidebar blocks that are below the screen when the page opens. Blocks in a sidebar that scrolls by itself are left alone, and at the end of the page everything left is shown |
 | Type | `--log-type: title` | Types the site name letter by letter. `--log-type-speed` (one letter; 20ms-200ms, default 70ms). A logo picture is left as it is. Screen readers get the whole name from the start |
