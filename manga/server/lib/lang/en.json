@@ -2579,5 +2579,20 @@
   "CSSの「色」の区切りの印が書き換えられているため、色選びでは書き換えません。印を元に戻すか、区切りごと消してください。": "The marks of the colour block in the CSS were changed, so the colour pickers leave it alone. Put the marks back, or delete the whole block.",
   "（{name}）": " ({name})",
   "ZIPを読み込んで、中身を確かめています…": "Reading the ZIP and checking what is inside…",
-  "画像を読み込んで、中身を確かめています…": "Reading the pictures and checking them…"
+  "画像を読み込んで、中身を確かめています…": "Reading the pictures and checking them…",
+  "テーマの色": "Theme color",
+  "青": "Blue",
+  "緑": "Green",
+  "橙": "Orange",
+  "赤": "Red",
+  "紫": "Purple",
+  "ピンク": "Pink",
+  "灰": "Gray",
+  "ボタンを作る": "Make a button",
+  "自動": "Auto",
+  "塗りつぶす": "Fill",
+  "「自動」は、メールのリンクやファイルのリンクに合ったアイコンを付けます。": "Auto picks an icon that suits mail links and file links.",
+  "入れる": "Insert",
+  "リンク先（URL）": "Link (URL)",
+  "ボタンを作る（色・アイコン・塗り）": "Make a button (color, icon, fill)"
 }

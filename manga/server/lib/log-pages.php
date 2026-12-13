@@ -522,6 +522,11 @@ const NL_MD_BUTTON_WORDS = [
 ];
 /** Addresses of files to save: such a button shows the download icon when its title names none. */
 const NL_MD_BUTTON_FILE = '/\.(?:zip|7z|rar|lzh|tar|gz|tgz|bz2|xz|exe|msi|dmg|pkg|appimage|deb|rpm|apk|ipa|pdf|epub|cbz|clip|psd)(?:[?#]|\z)/i';
+/** The button icons' drawings for the editors' button dialog (admin/log-editor.js reads #nl-button-icons). */
+function nl_md_button_icons_script(): string
+{
+    return '<script type="application/json" id="nl-button-icons">' . json_encode(NL_MD_BUTTON_ICONS, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) . '</script>';
+}
 function nl_md_button(string $words, string $url, string $title, bool $admin, bool $links): string
 {
     $label = nl_md_inline($words, $admin, false);
@@ -723,7 +728,7 @@ function nl_view_page_edit(string $id): void
         . '<div class="log-compose-toolzone" data-toolzone><div class="log-compose-bar" role="toolbar" aria-label="' . nm_t('Markdownの入力') . '"><div class="log-compose-scroll" data-tools-scroll>'
         . '<button type="button" class="log-tools-hint is-start" data-tools-step="-1" tabindex="-1" aria-hidden="true">' . nm_icon('prev') . '</button><div class="log-compose-tools">'
         . $tool('upload', nm_t('画像・動画・音声を追加'), 'data-md-upload') . $tool('media', nm_t('メディア一覧から選ぶ'), 'data-md-pick aria-haspopup="dialog"')
-        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('bold', nm_t('太字'), 'data-md="bold"') . $tool('italic', nm_t('斜体'), 'data-md="italic"') . $tool('link', nm_t('リンク'), 'data-md="link"')
+        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('bold', nm_t('太字'), 'data-md="bold"') . $tool('italic', nm_t('斜体'), 'data-md="italic"') . $tool('strike', nm_t('取り消し線'), 'data-md="strike"') . nl_md_button_icons_script() . $tool('link', nm_t('リンク'), 'data-md="link"')
         . $tool('format', nm_t('装飾（見出し・箇条書き・引用など）'), 'data-md-menu aria-haspopup="dialog"')
         . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('help', nm_t('Markdownの書き方'), 'data-md-help aria-expanded="false" aria-controls="log-page-help"')
         . '</div><button type="button" class="log-tools-hint is-end" data-tools-step="1" tabindex="-1" aria-hidden="true">' . nm_icon('next') . '</button></div>' . $tool('preview', nm_t('プレビュー'), 'data-md-preview aria-pressed="false"') . '</div></div>'

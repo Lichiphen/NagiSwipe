@@ -2023,7 +2023,17 @@
     "is-waiting",
     "is-slider",
     "is-paused",
-    "is-dragging"
+    "is-dragging",
+    "is-dot",
+    "is-heart",
+    "is-petal",
+    "is-rise",
+    "is-snow",
+    "is-spark",
+    "is-square",
+    "is-star",
+    "is-typed",
+    "is-zoom"
   ],
   "internal": [
     "btn",
@@ -2315,7 +2325,20 @@
     "log-slot-ad-link",
     "log-slot-text-body",
     "log-author-body",
-    "log-author-icon"
+    "log-author-icon",
+    "log-fx-bit",
+    "log-fx-burst",
+    "log-fx-char",
+    "log-fx-drop",
+    "log-fx-fall",
+    "log-fx-layer",
+    "log-fx-reveal",
+    "log-fx-ripple",
+    "log-fx-splash",
+    "log-fx-said",
+    "log-fx-spin",
+    "log-fx-trail",
+    "log-fx-typing"
   ],
   "dynamic": [
     "is-box",
@@ -2370,7 +2393,17 @@
     "log-sidebar-block--hashtags",
     "log-sidebar-block--updated",
     "log-sidebar-block--all",
-    "log-sidebar-block--custom"
+    "log-sidebar-block--custom",
+    "is-dot",
+    "is-heart",
+    "is-petal",
+    "is-rise",
+    "is-snow",
+    "is-spark",
+    "is-square",
+    "is-star",
+    "is-typed",
+    "is-zoom"
   ],
   "history": [
     {

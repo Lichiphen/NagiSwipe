@@ -70,6 +70,123 @@ window.NagiLogFormat = (() => {
         const text = '[[' + label + ']](https://' + title + ')';
         put(body, start, end, text, label.length + 5, label.length + 13);
     }
+    // The button dialog: words, address, color, icon and fill in one place, with the button as readers will see it.
+    // The icons' drawings come from the page (#nl-button-icons, lib/log-pages.php NL_MD_BUTTON_ICONS).
+    const COLORS = { '': t('テーマの色'), blue: t('青'), green: t('緑'), orange: t('橙'), red: t('赤'), purple: t('紫'), pink: t('ピンク'), gray: t('灰') };
+    const BUTTON_MARK = /^\[\[([^\[\]\n]+)\]\]\(\s*<?([^\s)>]+)>?(?:\s+"([^"]*)")?\s*\)$/;
+    let maker = null, makerTarget = null;
+    function buttonIcons() { try { return JSON.parse(document.getElementById('nl-button-icons')?.textContent || '{}'); } catch { return {}; } }
+    function makerSvg(paths) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('viewBox', '0 0 24 24'); svg.setAttribute('aria-hidden', 'true'); svg.setAttribute('class', 'log-button-icon');
+        // The drawings are the server's own constant paths, never text from the post.
+        svg.innerHTML = paths;
+        return svg;
+    }
+    function buildMaker() {
+        const icons = buttonIcons();
+        maker = document.createElement('dialog');
+        maker.className = 'log-format-dialog log-button-maker';
+        maker.setAttribute('aria-labelledby', 'log-button-maker-title');
+        const radios = (name, entries, draw) => entries.map(([value, label]) => {
+            const item = document.createElement('label'); item.className = 'log-button-maker-option';
+            const input = document.createElement('input'); input.type = 'radio'; input.name = name; input.value = value;
+            const face = document.createElement('span'); face.className = 'log-button-maker-face';
+            draw(face, value);
+            const text = document.createElement('span'); text.className = 'log-button-maker-name'; text.textContent = label;
+            item.append(input, face, text);
+            return item;
+        });
+        const fieldset = (legend, items, cls) => {
+            const box = document.createElement('fieldset'); box.className = 'log-button-maker-set ' + cls;
+            const name = document.createElement('legend'); name.textContent = legend;
+            const grid = document.createElement('div'); grid.className = 'log-button-maker-grid';
+            grid.append(...items); box.append(name, grid);
+            return box;
+        };
+        const field = (label, name, type, extra = {}) => {
+            const box = document.createElement('label'); box.className = 'log-button-maker-field';
+            const input = document.createElement('input'); input.name = name; input.type = type; input.autocomplete = 'off';
+            Object.assign(input, extra);
+            box.append(label, input);
+            return box;
+        };
+        const head = document.createElement('div'); head.className = 'log-format-head';
+        const title = document.createElement('h2'); title.id = 'log-button-maker-title'; title.textContent = t('ボタンを作る');
+        const close = document.createElement('button'); close.type = 'button'; close.className = 'btn'; close.textContent = t('閉じる');
+        close.addEventListener('click', () => maker.close());
+        head.append(title, close);
+        const form = document.createElement('form'); form.method = 'dialog'; form.className = 'log-button-maker-form';
+        const sample = document.createElement('div'); sample.className = 'log-button-maker-sample';
+        sample.setAttribute('aria-live', 'polite');
+        const code = document.createElement('code'); code.className = 'log-button-maker-code';
+        const colors = fieldset(t('色'), radios('color', Object.entries(COLORS), (face, value) => { face.classList.add('is-swatch'); if (value) face.classList.add('log-button-' + value); }), 'is-colors');
+        const iconChoices = [['', t('自動')], ['none', t('なし')], ...Object.keys(icons).map(name => [name, BUTTONS[name] || name])];
+        const iconSet = fieldset(t('アイコン'), radios('icon', iconChoices, (face, value) => { if (icons[value]) face.append(makerSvg(icons[value])); else face.textContent = value === 'none' ? '×' : '✦'; }), 'is-icons');
+        const solid = document.createElement('label'); solid.className = 'log-button-maker-check';
+        const solidInput = document.createElement('input'); solidInput.type = 'checkbox'; solidInput.name = 'solid';
+        solid.append(solidInput, t('塗りつぶす'));
+        const note = document.createElement('p'); note.className = 'note'; note.textContent = t('「自動」は、メールのリンクやファイルのリンクに合ったアイコンを付けます。');
+        const foot = document.createElement('div'); foot.className = 'log-button-maker-foot';
+        const cancel = document.createElement('button'); cancel.type = 'button'; cancel.className = 'btn'; cancel.textContent = t('やめる');
+        cancel.addEventListener('click', () => maker.close());
+        const ok = document.createElement('button'); ok.type = 'submit'; ok.className = 'btn primary'; ok.textContent = t('入れる');
+        foot.append(cancel, ok);
+        form.append(field(t('ボタンの文字'), 'label', 'text', { maxLength: 80, required: true }), field(t('リンク先（URL）'), 'url', 'text', { inputMode: 'url', spellcheck: false, required: true }),
+            colors, iconSet, solid, note, sample, code, foot);
+        maker.append(head, form);
+        const markdown = () => {
+            const data = new FormData(form);
+            const label = String(data.get('label') || '').replace(/[\[\]\n]/g, ' ').trim() || t('ボタンの文字');
+            const url = String(data.get('url') || '').trim().replace(/\s+/g, '') || 'https://';
+            const words = [data.get('color'), data.get('icon'), data.get('solid') ? 'solid' : ''].filter(Boolean).join(' ');
+            return { label, url, color: data.get('color') || '', icon: data.get('icon') || '', solid: !!data.get('solid'), text: '[[' + label + ']](' + url + (words ? ' "' + words + '"' : '') + ')' };
+        };
+        const draw = () => {
+            const b = markdown();
+            code.textContent = b.text;
+            const a = document.createElement('span');
+            a.className = 'log-button' + (b.color ? ' log-button-' + b.color : '') + (b.solid ? ' log-button-solid' : '');
+            const shown = icons[b.icon] ? b.icon : (b.icon === '' ? (/^mailto:/i.test(b.url) ? 'mail' : (/\.(?:zip|7z|rar|pdf|epub|exe|dmg|apk|clip|psd)(?:[?#]|$)/i.test(b.url) ? 'download' : '')) : '');
+            if (shown && icons[shown]) { a.dataset.icon = shown; a.append(makerSvg(icons[shown])); }
+            const words = document.createElement('span'); words.className = 'log-button-label'; words.textContent = b.label;
+            a.append(words);
+            sample.replaceChildren(a);
+        };
+        form.addEventListener('input', draw);
+        form.addEventListener('change', draw);
+        form.addEventListener('submit', event => {
+            event.preventDefault();
+            if (!makerTarget) return;
+            const { body, range, done } = makerTarget;
+            const b = markdown();
+            maker.close();
+            put(body, range[0], range[1], b.text, 2, 2 + b.label.length);
+            done?.();
+        });
+        maker.draw = draw;
+        document.body.append(maker);
+    }
+    // Open the dialog for the selection: an existing button is read back in, a URL becomes the address, words the text.
+    function makeButton(body, range, done = null) {
+        if (!maker) buildMaker();
+        const [start, end] = clamp(body, range);
+        const picked = body.value.slice(start, end).trim();
+        makerTarget = { body, range: [start, end], done };
+        const form = maker.querySelector('form');
+        form.reset();
+        const old = BUTTON_MARK.exec(picked);
+        const words = (old?.[3] || '').toLowerCase().split(/[\s,、]+/);
+        form.elements.label.value = old ? old[1] : (/^https?:\/\/\S+$/.test(picked) || picked.includes('\n') ? '' : picked);
+        form.elements.url.value = old ? old[2] : (/^https?:\/\/\S+$/.test(picked) ? picked : 'https://');
+        const pickRadio = (name, value) => { const r = [...form.elements[name]].find(x => x.value === value) || form.elements[name][0]; r.checked = true; };
+        pickRadio('color', words.find(w => w in COLORS && w) || '');
+        pickRadio('icon', words.find(w => w === 'none' || (w && w in buttonIcons())) || '');
+        form.elements.solid.checked = words.includes('solid');
+        maker.draw();
+        maker.showModal();
+        (form.elements.label.value ? form.elements.url : form.elements.label).focus();
+    }
     // The icons a button can show (lib/log-pages.php NL_MD_BUTTON_ICONS), with their names in the dialog.
     const BUTTONS = { '': t('ボタン'), download: t('ダウンロード'), link: t('外部リンク'), arrow: t('矢印'), play: t('再生'), book: t('本'), mail: t('メール'), cart: t('購入'), heart: t('ハート'), star: t('星'), home: t('ホーム') };
     // Ruby: the selected words get |…《》 with the caret in the brackets for the reading; |words《reading》 again comes off.
@@ -186,11 +303,12 @@ window.NagiLogFormat = (() => {
         frame: (body, range) => block(body, range, 'frame'),
         ...Object.fromEntries(Object.keys(ALERTS).map(kind => [kind, (body, range) => block(body, range, kind)])),
         ...Object.fromEntries(Object.keys(BUTTONS).map(icon => ['button' + (icon && '-' + icon), (body, range) => button(body, range, icon)])),
+        'button-maker': (body, range, options) => makeButton(body, range, options?.done),
     };
     function apply(name, body, range = [body.selectionStart, body.selectionEnd], options = {}) {
         const h = /^h([234])$/.exec(name);
         if (h) heading(body, range, +h[1], !!options.post);
-        else ACTIONS[name]?.(body, range);
+        else ACTIONS[name]?.(body, range, options);
     }
     // The dialog: the headings the settings allow, then marks for words and for blocks.
     let dialog = null, target = null;
@@ -211,6 +329,7 @@ window.NagiLogFormat = (() => {
             if (!choice || !target) return;
             const { body, range, post, done } = target;
             dialog.close();
+            if (choice.dataset.format === 'button-maker') { apply('button-maker', body, range, { post, done }); return; }
             apply(choice.dataset.format, body, range, { post });
             done?.();
         });
@@ -239,11 +358,11 @@ window.NagiLogFormat = (() => {
         dialog.append(group(t('文字'), [['strike', t('取り消し線'), '~~ ~~'], ['code', t('コード'), '` `'], ['ruby', t('ルビ（読み仮名）'), '|漢字《かんじ》']]));
         dialog.append(group(t('まとまり'), [['list', t('箇条書き'), '- '], ['ordered', t('番号付きリスト'), '1. '], ['quote', t('引用'), '> '], ['table', t('表'), '| |'], ['rule', t('区切り線'), '---'], ['codeblock', t('コードブロック'), '```'], ['mermaid', t('図（Mermaid）'), '```mermaid'], ['frame', t('ページ埋込'), '[' + frameTag() + ']URL']]));
         dialog.append(group(t('注意書き'), Object.keys(ALERTS).map(kind => [kind, alertTitle(kind), '> [!' + kind.toUpperCase() + ']'])));
-        dialog.append(group(t('ボタン'), Object.entries(BUTTONS).map(([icon, name]) => ['button' + (icon && '-' + icon), name, icon ? '"' + icon + '"' : '[[ ]]( )'])));
+        dialog.append(group(t('ボタン'), [['button-maker', t('ボタンを作る（色・アイコン・塗り）'), '[[ ]]( )']]));
         dialog.showModal();
         dialog.querySelector('.log-format-choice')?.focus();
     }
-    return { apply, open };
+    return { apply, open, makeButton };
 })();
 /* Shared editor tabs (書く / プレビュー / メディア[スマホ] / 設定[固定ページ]) for both post and fixed-page editors. */
 window.NagiLogTabs = (() => {
@@ -1370,9 +1489,12 @@ window.NagiLogTabs = (() => {
     dock.addEventListener('animationend', () => dock.classList.remove('is-called'));
     async function openPreview() {
         const preview = previewBox;
+        // The server draws the preview, which can take a second or two: say so, as the fixed page editor does.
+        say(t('プレビューを作っています…'));
         try {
             const data = new FormData(form); data.set('do', 'log_preview'); data.set('body', compose());
             const result = await request(data);
+            say('');
             // HTML comes only from the server's escaping/token renderer.
             preview.innerHTML = result.html;
             $$('[src],[href],[data-endpoint]', preview).forEach(el => ['src', 'href', 'data-endpoint'].forEach(attr => {

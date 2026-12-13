@@ -245,6 +245,7 @@ ob_start(static function (string $html) use ($owner, $more, $inlineCss, $swipe):
 <?php if (($favicon = nl_favicon_links()) !== ''): ?><?= $favicon ?><?php else: ?><link rel="icon" href="<?= ($icon = nl_load_media($s['icon'])) ? h(nl_media_url($icon, true)) : nl_public_asset('viewer/favicon.svg') ?>"><?php endif; ?><link rel="stylesheet" href="<?= nl_public_asset('viewer/log.css') ?>"><!--nl-feature-css--><?php if ($owner): ?><link rel="stylesheet" href="<?= nl_public_asset('viewer/log-owner.css') ?>"><link rel="stylesheet" href="<?= nl_public_asset('viewer/admin-menu.css') ?>"><script src="<?= nl_public_asset('viewer/admin-menu.js') ?>" defer></script><?php endif; ?>
 <?php if ($swipe): ?><?php if (!$inlineCss): ?><link rel="stylesheet" href="<?= nl_public_asset('viewer/NagiSwipe-main.css') ?>"><?php endif; ?>
 <script src="<?= nl_public_asset('viewer/NagiSwipe-main.js') ?>" defer></script><?php endif; ?>
+<link rel="stylesheet" href="<?= nl_public_asset('viewer/log-fx.css') ?>"><script src="<?= nl_public_asset('viewer/log-fx.js') ?>" defer></script>
 <?= nl_outfit_link($outfit) ?><?= nl_css_link() ?>
 <?php if ($manga): ?><script src="<?= nl_public_asset('viewer/NagiManga.js') ?>" defer></script><?php endif; ?>
 <script src="<?= nl_public_asset('viewer/log-menu.js') ?>" defer></script>

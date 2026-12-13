@@ -4,8 +4,8 @@
 
 # NagiLog (personal log)
 
-[![NagiLog v0.16.1](https://img.shields.io/badge/NagiLog-v0.16.1-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
-[![NagiManga v0.16.1](https://img.shields.io/badge/NagiManga-v0.16.1-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
+[![NagiLog v0.16.2](https://img.shields.io/badge/NagiLog-v0.16.2-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
+[![NagiManga v0.16.2](https://img.shields.io/badge/NagiManga-v0.16.2-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -105,7 +105,7 @@ It is the same installation as the manga viewer demo ([demo.html](https://notebo
 
 | Item | Details |
 | --- | --- |
-| Version | 0.16.1 (included in NagiManga v0.16.1) |
+| Version | 0.16.2 (included in NagiManga v0.16.2) |
 | Requirements | PHP 8.1 or later (GD, fileinfo, mbstring). Backups and EPUB also use ZipArchive; HTML boxes and SVG also use the DOM extension. HTTPS and a server where `.htaccess` works (Apache, LiteSpeed) are recommended |
 | Storage | No database. Each post is stored as its own file; storage and login are shared with NagiManga |
 | Audience | Public to everyone, or a private Memo (readable only when you are logged in) |
@@ -245,7 +245,7 @@ Backup and restore and importing manga EPUB also use ZipArchive.
 HTML boxes in the sidebar and importing SVG also need PHP's DOM extension.
 Use HTTPS, and let PHP write to the storage.
 
-1. Download [the release ZIP (`nagimanga-v0.16.1.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
+1. Download [the release ZIP (`nagimanga-v0.16.2.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
 2. The first time, open `/nagimanga/admin/`, paste the "setup key" written in `data/setup-key.php` (read it with FTP), and choose the administrator password. Pick **NagiLog** under "What you will mostly use" so that logging in opens the LOG and posts screen.
 3. Bookmark the admin URL that is shown. The first login shows a dialog that suggests setting up a passkey or the two-step login; set one up there if you can.
 4. Under "Common and security" in the settings, enter where it is installed as the "Public URL", such as `https://example.com/nagimanga`. Do not add `log.php`.
@@ -447,10 +447,10 @@ The posting box has the text, the media of the text, chips for set items and one
 | --- | --- |
 | Add pictures, video or audio / Choose from the media list | Places them at the cursor in the text (see below). Video and audio go into the same rows. |
 | Choose manga | Puts a manga tag at the cursor in the text. |
-| B, I, link | Makes the selected text bold or italic, or a link. Pressing B or I again takes the mark off. |
+| B, I, S, link | Makes the selected text bold, italic, struck through (S, since v0.16.2) or a link. Pressing B, I or S again takes the mark off. |
 | Format (A and three lines) | Opens a choice of headings, strikethrough, code, ruby, bulleted and numbered lists, quotes, tables, dividing lines, code blocks and buttons (see "Headings" and "Markdown in posts" below). They are gathered here so the tool row stays short on phones. |
 | #, folder, warning triangle, ? | Opens recent hashtags, categories, content warnings or help below the tool row, one at a time. |
-| Eye | Opens and closes the preview. |
+| Eye | Opens and closes the preview. While it is being made, "プレビューを作っています…" (Making the preview…) shows (since v0.16.2). |
 
 On a PC or a device turned sideways, the tool row sits above the text box, and what #, the folder and the others open appears under it (above the text). The preview is switched with the "書く" (write) and "プレビュー" (preview) tabs above the text box and shows in the text box's place at about the same height (a long post scrolls inside the frame). The eye switches it too.
 "本文へ" (back to the text) next to the heading closes the preview, an open panel and the media list tab, scrolls the text box into view and puts the caret back where it was. It is filled in while the preview or a panel is open, or the text box is out of sight.
@@ -606,7 +606,7 @@ In the quotes after the URL, write these names apart by spaces, in any order. Ea
 - A button with the download icon asks the browser to save the file instead of opening it, and the loading sign does not show. A file on another site is saved only when that site sends `Content-Disposition: attachment`; otherwise a picture from there opens in the tab (v0.15.3 and later).
 - Buttons on one line sit side by side and wrap on a narrow screen. A button can also sit in a sentence.
 - Unknown names are ignored. The URLs that work are those of an ordinary link (including addresses in the site, `mailto:` and `tel:`).
-- "装飾 › ボタン" (Format › Button) in the posting box and the fixed page editor makes a button from the selected words or URL. Add the color in the quotes by hand.
+- "装飾 › ボタンを作る（色・アイコン・塗り）" (Format › Make a button) in the posting box and the fixed page editor opens a window for buttons (since v0.16.2). Pick the words, the address, the color, the icon and the fill; a sample changes as you go, and "入れる" (Insert) puts it in the text. Selected words or a URL start in the fields, and opening it on an existing button reads its settings back.
 - Additional CSS can restyle them with `.log-button` (the whole), `.log-button-icon`, `.log-button-green` and so on; `--button` sets the color.
 
 ### Ages and anniversaries (numbers that go up by themselves)
@@ -1075,6 +1075,40 @@ images/       png, jpg, webp, gif or svg (2MB each, 10MB in all, up to 20)
 - Sidebar blocks get a class for their kind: `log-sidebar-block--profile`, `--search`, `--login`, `--calendar`, `--latest`, `--categories`, `--hashtags`, `--updated`, `--all` and `--custom` (HTML blocks).
 - LOG's own rules wrap `.log-site` in `:where()` to keep them weak: writing just `.log-search input` or `.log-link-button` overrides them.
 - Draw background decoration on `.log-bg` (an empty layer behind the page). The layers are: `.log-bg` -1, the page, MENU 30, its backdrop 40, the drawer 50, enlarged diagrams and embeds 220-230, the loading cover 1000. `body::before` belongs to LOG's loading cover; leave it alone.
+
+### Effects (since v0.16.2)
+
+Outfits cannot carry JavaScript. Instead, they can pick effects that LOG itself carries (`viewer/log-fx.js` and `log-fx.css`) with CSS variables on `html` (`:root`). They work the same way in the additional CSS.
+
+The tap ripple is on from the start, for the six themes and every outfit: a small drop lands where the reader taps and three rings spread in the theme's accent. To stop it, put `:root { --log-tap: none; }` in the additional CSS.
+
+```css
+:root {
+  --log-tap: ripple particles;            /* a ripple and particles where the reader taps */
+  --log-tap-colors: #f6aac2, #fbd3e0;
+  --log-tap-shape: petal;
+  --log-fall: petal;                      /* pieces drifting down the screen */
+  --log-fall-colors: #f6aac2, #e9799e;
+  --log-trail: dot star;                  /* a trail behind the mouse */
+  --log-reveal: rise;                     /* posts ease in as they scroll into view */
+  --log-type: title;                      /* the site name is typed out */
+}
+```
+
+| Effect | Variable | What you can set |
+|---|---|---|
+| Tap | `--log-tap` | `ripple` (the water-drop rings; the default), `particles` or both. `--log-tap-colors` (the first draws the rings, the second the drop's glint), `--log-tap-ripple` (how wide the rings spread; 24px-160px, default 72px), `--log-tap-rings` (how many rings; 0-3, default 3; 0 leaves the drop alone), `--log-tap-shape`, `--log-tap-count` (1-24, default 10), `--log-tap-size` (4px-24px, default 8px) |
+| Fall | `--log-fall` | The shapes. `--log-fall-colors`, `--log-fall-count` (1-40, default 16; at most 10 on phones), `--log-fall-size` (4px-28px, default 10px), `--log-fall-speed` (the time one piece takes to fall the screen; 6s-40s, default 14s) |
+| Trail | `--log-trail` | The shapes. `--log-trail-colors`, `--log-trail-size` (3px-16px, default 6px). Mice and pens only, never touch |
+| Reveal | `--log-reveal` | `rise` (from below), `fade` or `zoom` (from a little smaller). Only posts, tiles and sidebar blocks that are below the screen when the page opens. Blocks in a sidebar that scrolls by itself are left alone, and at the end of the page everything left is shown |
+| Type | `--log-type: title` | Types the site name letter by letter. `--log-type-speed` (one letter; 20ms-200ms, default 70ms). A logo picture is left as it is. Screen readers get the whole name from the start |
+
+- Shapes: `dot`, `square`, `star`, `petal`, `spark` (a streak of light), `heart` and `snow` (a soft glowing speck). Several, separated by spaces, are picked one by one.
+- Colours: up to 12, separated by commas. Without them, the theme accent (`--log-accent`) is used.
+- `none` stops an effect: the additional CSS can stop just one of an outfit's effects.
+- When the device asks for less motion, nothing moves.
+- At most 96 pieces are on screen at once, each removed when its animation ends. Falling pieces are made once and reused, and stop while the tab is in the background.
+- The mouse cursor can be changed with CSS alone, as before (`cursor: url(images/cursor.svg) 4 3, auto;`). Inside `@media (hover: hover) and (pointer: fine)` it leaves phones alone.
 
 ### Storage and updates
 
@@ -2175,6 +2209,16 @@ On 13 December 2026, v0.16.1 (SVG in outfits, the loading circle and the top men
 | Outfits (`dev/log_outfit_test.py`) | 108 checks passed: importing a safe SVG (with SMIL animation) and writing it out again without editor data, serving it as `image/svg+xml` with a `sandbox` CSP, and refusing a script, `onload`, an outside picture, embedded HTML, an ENTITY declaration, an animation that rewrites a link to `javascript:` and a file that is not SVG (in a ZIP and when adding pictures), plus the forms that show the waiting circle |
 | Look (`dev/log_css_browser_test.py`, `dev/log_front_test.py`) | 119 and 70 checks passed |
 | Existing tests | All 35 test files passed (including 5161 translation checks, LOG 226 and security 206) |
+
+On 13 December 2026, v0.16.2 (the tap ripple, effects, the window for buttons and strikethrough) checked the following.
+
+| Check | Result |
+| --- | --- |
+| Outfits (`dev/log_outfit_test.py`) | 111 checks passed: every page loads LOG's own `log-fx.js` and `log-fx.css` with a version, outfits that set effect variables load, and outfits carry no script |
+| Effects (Chromium, WebKit) | For the six themes and five outfits: the tap drop and rings, falling pieces, the trail, reveal and typing; blocks in a sidebar that scrolls by itself are never hidden, everything left shows at the end of the page, and no errors |
+| The window for buttons (Chromium, WebKit) | The strikethrough button, the colour, icon and fill sample, the text it inserts, and reading an existing button back |
+| Looks (`dev/log_css_browser_test.py`, `dev/log_front_test.py`) | 119 and 70 checks passed |
+| Existing tests | All 35 passed (5191 translation checks, LOG 226 and security 206 among them) |
 
 ## Sources and writing
 

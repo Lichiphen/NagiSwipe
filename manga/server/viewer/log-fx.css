@@ -1,0 +1,63 @@
+/* Effects for outfits (viewer/log-fx.js): tap, fall, trail, reveal and type. MIT License (c) 2026 Lichiphen. */
+.log-fx-layer,.log-fx-fall { position:fixed; inset:0; overflow:hidden; pointer-events:none; contain:strict; }
+.log-fx-layer { z-index:2147483000; }
+.log-fx-fall { z-index:2147482000; }
+.log-fx-ripple,.log-fx-splash,.log-fx-bit { position:absolute; display:block; pointer-events:none; }
+
+/* shapes */
+.log-fx-bit { width:var(--fx-size); height:var(--fx-size); margin:calc(var(--fx-size) / -2) 0 0 calc(var(--fx-size) / -2); background:var(--fx-color); }
+.log-fx-bit.is-dot { border-radius:50%; }
+.log-fx-bit.is-square { border-radius:2px; }
+.log-fx-bit.is-star { clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%); }
+.log-fx-bit.is-petal { border-radius:80% 0 80% 0; height:calc(var(--fx-size) * 1.3); }
+.log-fx-bit.is-spark { width:2px; height:calc(var(--fx-size) * 1.6); margin-left:-1px; border-radius:2px; }
+.log-fx-bit.is-heart { clip-path:polygon(50% 92%,12% 56%,2% 34%,8% 14%,26% 4%,42% 10%,50% 22%,58% 10%,74% 4%,92% 14%,98% 34%,88% 56%); }
+.log-fx-bit.is-snow { border-radius:50%; background:radial-gradient(circle,var(--fx-color) 0 35%,color-mix(in srgb,var(--fx-color) 40%,transparent) 60%,transparent 72%); }
+
+/* tap */
+.log-fx-ripple { width:var(--fx-wide); height:var(--fx-wide); margin:calc(var(--fx-wide) / -2) 0 0 calc(var(--fx-wide) / -2); border-radius:50%; border:1.5px solid color-mix(in srgb,var(--fx-color) 80%,transparent); background:radial-gradient(circle,transparent 58%,color-mix(in srgb,var(--fx-glint) 16%,transparent) 70%,transparent 72%); box-shadow:0 0 10px color-mix(in srgb,var(--fx-color) 30%,transparent),inset 0 0 8px color-mix(in srgb,var(--fx-glint) 25%,transparent); opacity:0; animation:log-fx-ripple .9s cubic-bezier(.15,.6,.3,1) var(--fx-delay) both; }
+.log-fx-splash { width:10px; height:10px; margin:-5px 0 0 -5px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#fff 0 18%,var(--fx-glint) 40%,var(--fx-color) 100%); box-shadow:0 0 8px color-mix(in srgb,var(--fx-color) 55%,transparent); animation:log-fx-splash .42s cubic-bezier(.3,.7,.4,1) both; }
+.log-fx-burst { animation:log-fx-burst var(--fx-time) cubic-bezier(.15,.7,.35,1) both; }
+@keyframes log-fx-ripple {
+    0% { transform:scale(.08); opacity:0; border-width:3px; }
+    12% { opacity:var(--fx-fade); }
+    100% { transform:scale(1); opacity:0; border-width:.5px; }
+}
+@keyframes log-fx-splash { 0% { transform:scale(1.5); opacity:1; } 60% { transform:scale(.6); opacity:.9; } 100% { transform:scale(.1); opacity:0; } }
+@keyframes log-fx-burst {
+    0% { transform:translate(0,0) rotate(0) scale(.4); opacity:1; }
+    55% { transform:translate(var(--fx-x),var(--fx-y)) rotate(calc(var(--fx-turn) * .6)) scale(1); opacity:1; }
+    100% { transform:translate(var(--fx-x),calc(var(--fx-y) + var(--fx-fall))) rotate(var(--fx-turn)) scale(.7); opacity:0; }
+}
+
+/* trail */
+.log-fx-trail { animation:log-fx-trail .7s ease-out both; }
+@keyframes log-fx-trail { from { transform:translate(0,0) rotate(0) scale(1); opacity:.9; } to { transform:translate(0,var(--fx-y)) rotate(var(--fx-turn)) scale(.2); opacity:0; } }
+
+/* fall: the drop falls (transform) and sways (translate); the piece inside turns over as it goes */
+.log-fx-drop { position:absolute; top:-40px; display:block; animation:log-fx-fall var(--fx-time) linear var(--fx-delay) infinite,log-fx-sway var(--fx-sway-time) ease-in-out var(--fx-delay) infinite alternate; }
+.log-fx-spin { position:relative; animation:log-fx-spin var(--fx-spin-time) linear infinite; }
+.log-fx-fall.is-paused .log-fx-drop,.log-fx-fall.is-paused .log-fx-spin { animation-play-state:paused; }
+@keyframes log-fx-fall { from { transform:translateY(0); } to { transform:translateY(calc(100vh + 80px)); } }
+@keyframes log-fx-sway { from { translate:calc(var(--fx-sway) * -1) 0; } to { translate:var(--fx-sway) 0; } }
+@keyframes log-fx-spin { from { transform:rotate3d(1,.6,.2,0deg); } to { transform:rotate3d(1,.6,.2,360deg); } }
+
+/* reveal */
+.log-fx-reveal { transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.3,1); }
+.log-fx-reveal:not(.is-shown) { opacity:0; }
+.log-fx-reveal.is-rise:not(.is-shown) { transform:translateY(28px); }
+.log-fx-reveal.is-zoom:not(.is-shown) { transform:scale(.96); }
+
+/* type: the words stay for screen readers in .log-fx-said; the letters on show are hidden from them */
+.log-fx-said { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+.log-fx-char { opacity:0; animation:log-fx-char .01s linear both; }
+@keyframes log-fx-char { to { opacity:1; } }
+.log-fx-typing::after { content:""; display:inline-block; width:.08em; height:1em; margin-left:.08em; vertical-align:-.12em; background:currentColor; animation:log-fx-caret 1s steps(1) infinite; }
+.log-fx-typing.is-typed::after { content:none; }
+@keyframes log-fx-caret { 50% { opacity:0; } }
+
+@media(prefers-reduced-motion:reduce) {
+    .log-fx-layer,.log-fx-fall { display:none; }
+    .log-fx-reveal,.log-fx-char { opacity:1 !important; transform:none !important; animation:none !important; }
+    .log-fx-typing::after { content:none; }
+}

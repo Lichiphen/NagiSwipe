@@ -554,7 +554,7 @@ function nl_editor(?array $p = null, bool $public = false): string
         // On a narrow screen the row scrolls sideways: a fade and an arrow at the hidden end say there is more.
         . '<button type="button" class="log-tools-hint is-start" data-tools-step="-1" tabindex="-1" aria-hidden="true">' . nm_icon('prev') . '</button><div class="log-compose-tools">'
         . $tool('upload', nm_t('画像・動画・音声を追加'), 'data-upload') . $tool('media', nm_t('メディア一覧から選ぶ'), 'data-picker="media"') . $tool('manga', nm_t('漫画を選ぶ'), 'data-picker="manga"')
-        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('bold', nm_t('太字'), 'data-format="bold"') . $tool('italic', nm_t('斜体'), 'data-format="italic"') . $tool('link', nm_t('リンク'), 'data-format="link"')
+        . '<span class="log-tool-sep" aria-hidden="true"></span>' . $tool('bold', nm_t('太字'), 'data-format="bold"') . $tool('italic', nm_t('斜体'), 'data-format="italic"') . $tool('strike', nm_t('取り消し線'), 'data-format="strike"') . nl_md_button_icons_script() . $tool('link', nm_t('リンク'), 'data-format="link"')
         . $tool('format', nm_t('装飾（見出し・箇条書き・引用など）'), 'data-format-menu data-heading-levels="' . implode(',', $headings) . '" aria-haspopup="dialog"')
         . '<span class="log-tool-sep" aria-hidden="true"></span>' . $panel('tags', nm_t('ハッシュタグ')) . $panel('categories', nm_t('カテゴリ')) . $panel('rating', nm_t('閲覧注意')) . $panel('lock', nm_t('パスワード')) . (nl_settings()['comments'] ? $panel('comments', nm_t('コメント欄')) : '') . $panel('help', nm_t('使い方'))
         . '</div><button type="button" class="log-tools-hint is-end" data-tools-step="1" tabindex="-1" aria-hidden="true">' . nm_icon('next') . '</button></div>' . $tool('preview', nm_t('プレビュー'), 'data-preview aria-pressed="false"') . '</div>'

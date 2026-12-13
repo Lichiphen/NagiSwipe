@@ -504,10 +504,10 @@ label.nm-home-card { position: relative; display: flex; flex-direction: column; 
 .main .log-list-pin .btn:not(.is-on):hover { color:var(--accent); background:color-mix(in srgb,var(--accent) 9%,transparent); }
 /* Waiting for a slow form (data-loading in admin.js): a spinning circle over the page. */
 .nm-loading { position:fixed; inset:0; z-index:1200; display:grid; place-items:center; padding:24px; background:color-mix(in srgb,var(--bg) 72%,transparent); -webkit-backdrop-filter:blur(3px); backdrop-filter:blur(3px); animation:nm-loading-in .2s ease both; }
-.nm-loading-card { display:grid; justify-items:center; gap:10px; max-width:340px; padding:28px 32px 24px; border:1px solid var(--line); border-radius:20px; background:var(--card); box-shadow:0 18px 50px #0000002a; text-align:center; }
+.nm-loading-card { display:grid; justify-items:center; gap:10px; max-width:400px; padding:28px 32px 24px; border:1px solid var(--line); border-radius:20px; background:var(--card); box-shadow:0 18px 50px #0000002a; text-align:center; }
 .nm-loading-ring { width:56px; height:56px; border-radius:50%; background:conic-gradient(from 0deg,transparent 0 12%,var(--accent)); -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)); mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 5px)); animation:nm-loading-spin .9s linear infinite; }
 .nm-loading-word { margin:4px 0 0; font-size:12px; font-weight:700; letter-spacing:.32em; color:var(--accent); }
-.nm-loading-text { margin:0; font-size:14px; color:var(--muted); line-height:1.6; text-wrap:balance; }
+.nm-loading-text { margin:0; font-size:14px; color:var(--muted); line-height:1.6; text-wrap:balance; word-break:auto-phrase; }
 @keyframes nm-loading-spin { to { transform:rotate(360deg); } }
 @keyframes nm-loading-in { from { opacity:0; } }
 @media(prefers-reduced-motion:reduce) { .nm-loading { animation:none; } .nm-loading-ring { animation-duration:2.4s; } }

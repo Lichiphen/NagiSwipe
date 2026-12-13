@@ -4,8 +4,8 @@
 
 # NagiLog（個人用LOG）
 
-[![NagiLog v0.16.1](https://img.shields.io/badge/NagiLog-v0.16.1-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
-[![NagiManga v0.16.1](https://img.shields.io/badge/NagiManga-v0.16.1-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
+[![NagiLog v0.16.2](https://img.shields.io/badge/NagiLog-v0.16.2-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
+[![NagiManga v0.16.2](https://img.shields.io/badge/NagiManga-v0.16.2-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -103,7 +103,7 @@ NagiLogは、NagiManga v0.4.0から配布ZIPに含めています。
 
 | 項目 | 内容 |
 | --- | --- |
-| 版 | 0.16.1（NagiManga v0.16.1に同梱） |
+| 版 | 0.16.2（NagiManga v0.16.2に同梱） |
 | 動作環境 | PHP 8.1以上（GD・fileinfo・mbstring）。バックアップとEPUBにはZipArchive、HTML枠とSVGにはDOM拡張も使います。HTTPSと、`.htaccess` が効くサーバー（Apache・LiteSpeed）をおすすめします |
 | 保存 | データベースを使いません。投稿は1件ずつファイルで保存し、NagiMangaと保存先・ログインを共用します |
 | 公開範囲 | 全体公開か、自分専用のMemo（ログインしたときだけ読める）を選べます |
@@ -242,7 +242,7 @@ SVGも使えますが、内容を検査し、描画に使う要素と属性だ�
 サイドバーのHTML枠とSVGの取り込みには、PHPのDOM拡張も必要です。
 HTTPSで使い、保存先にPHPから書き込める権限を付けてください。
 
-1. [配布ZIP（`nagimanga-v0.16.1.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
+1. [配布ZIP（`nagimanga-v0.16.2.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
 2. 初回は `/nagimanga/admin/` を開き、FTP で `data/setup-key.php` に書いてある「セットアップの鍵」を貼り付けて、管理者パスワードを決めます。「おもに使うもの」は **NagiLog** を選ぶと、ログインしたときに LOG・投稿の画面が開きます。
 3. 表示された管理用URLをブックマークします。初めてログインすると、パスキーか二段階認証の設定をすすめるダイアログが出ます。できるだけ、ここで設定してください。
 4. 設定の「共通・安全」にある「公開URL」に、`https://example.com/nagimanga` のように設置先を入力します。`log.php` は付けません。
@@ -444,10 +444,10 @@ PHPのファイル名をURLから外すだけで、安全性が高まるわけ�
 | --- | --- |
 | 画像・動画・音声を追加・メディア一覧から選ぶ | 本文のカーソル位置に置きます（下の説明）。動画・音声も同じ列に並びます。 |
 | 漫画を選ぶ | 本文のカーソル位置に漫画のタグを入れます。 |
-| B・I・リンク | 選んだ文字を太字・斜体・リンクにします。同じボタンをもう一度押すと太字・斜体は外れます。 |
+| B・I・S・リンク | 選んだ文字を太字・斜体・取り消し線（S、v0.16.2 以降）・リンクにします。同じボタンをもう一度押すと太字・斜体・取り消し線は外れます。 |
 | 装飾（Aと3本線） | 見出し・取り消し線・コード・ルビ・箇条書き・番号付きリスト・引用・表・区切り線・コードブロック・ボタンを選ぶ画面を開きます（下の「見出し」「投稿のMarkdown」）。スマホでも道具の列が長くならないよう、ここにまとめています。 |
 | #・フォルダー・注意の三角・? | 最近のハッシュタグ、カテゴリ、閲覧注意、使い方を、道具の列の下に1つずつ開きます。 |
-| 目 | プレビューを開く・閉じる。 |
+| 目 | プレビューを開く・閉じる。作っているあいだは「プレビューを作っています…」と出ます（v0.16.2 以降）。 |
 
 PCや横向きにした端末では、道具の列を本文欄の上に出し、#などで開く設定もその下（本文欄の上）に開きます。プレビューは本文欄の上の「書く」「プレビュー」のタブで切り替え、本文欄と同じ場所に、同じくらいの高さで表示します（長い記事は枠の中でスクロールします）。目のアイコンでも切り替わります。
 見出し（「いま、何を残す？」）の横の「本文へ」を押すと、プレビュー・開いている設定・メディア一覧のタブを閉じ、本文欄が見える位置までスクロールして、カーソルを元の位置に戻します。プレビューや設定を開いているときや、本文欄が画面の外にあるときは、ボタンを色付きにして知らせます。
@@ -603,7 +603,7 @@ URLの後ろの引用符の中に、次の名前を空白で区切って、好�
 - ダウンロードのアイコンのボタンは、開かずに保存するリンクになり、「読み込んでいます」も出ません。別のサイトのファイルは、そのサイトが `Content-Disposition: attachment` を返すときだけ保存になり、それ以外の画像はタブで開きます（v0.15.3 以降）。
 - 1行に並べたボタンは横に並び、狭い画面では折り返します。文の途中にも置けます。
 - 知らない名前は無視します。URLに使えるもの（サイト内のURL・`mailto:`・`tel:` を含む）は普通のリンクと同じです。
-- 投稿欄・固定ページの「装飾 › ボタン」で、選んだ文字やURLからボタンを作れます。色は引用符の中に書き足します。
+- 投稿欄・固定ページの「装飾 › ボタンを作る（色・アイコン・塗り）」で、ボタンを作る画面が開きます（v0.16.2 以降）。文字・リンク先・色・アイコン・塗りを選ぶと、その場で見本が変わり、「入れる」で本文に入ります。選んだ文字やURLは最初から入り、すでにあるボタンを選んで開くと、その設定を読み戻します。
 - 追加CSSでは `.log-button`（全体）、`.log-button-icon`、`.log-button-green` などで見た目を変えられます。`--button` で色を変えられます。
 
 ### 年齢と記念日（自動で増える数）
@@ -1072,6 +1072,40 @@ images/       png・jpg・webp・gif・svg（1枚2MB・合計10MB・20枚まで�
 - サイドバーの枠には種類のクラスが付きます：`log-sidebar-block--profile`・`--search`・`--login`・`--calendar`・`--latest`・`--categories`・`--hashtags`・`--updated`・`--all`・`--custom`（HTML枠）。
 - 本体の指定は、`.log-site` を `:where()` で包んで弱くしてあります。たとえば `.log-search input` や `.log-link-button` と書くだけで、本体の見た目を上書きできます。
 - 背景の飾りは `.log-bg`（本文より奥にある空の層）に描きます。重なり順は、`.log-bg` が -1・ページ・MENU 30・その背景 40・引き出し 50・図や埋め込みの拡大 220〜230・読み込み中の表示 1000 です。`body::before` は本体の読み込み中の表示が使うので、使わないでください。
+
+### 動きの部品（v0.16.2 以降）
+
+着せ替えにはJavaScriptを入れられません。代わりに、LOG本体が持っている動き（`viewer/log-fx.js` と `log-fx.css`）を、CSSの変数で選んで使えます。`html`（`:root`）に下の変数を書きます。追加CSSに書いても同じように動きます。
+
+タップの波紋は、6色のテーマにも、どの着せ替えにも最初から付いています。押した所に小さな水滴が落ち、テーマの強調色の輪が3重に広がります。止めたいときは、追加CSSに `:root { --log-tap: none; }` と書きます。
+
+```css
+:root {
+  --log-tap: ripple particles;            /* 押した所に波紋と粒 */
+  --log-tap-colors: #f6aac2, #fbd3e0;
+  --log-tap-shape: petal;
+  --log-fall: petal;                      /* 画面に舞い落ちる */
+  --log-fall-colors: #f6aac2, #e9799e;
+  --log-trail: dot star;                  /* マウスの軌跡 */
+  --log-reveal: rise;                     /* スクロールで記事がふわっと出る */
+  --log-type: title;                      /* サイト名をタイピング風に出す */
+}
+```
+
+| 部品 | 変数 | 決められること |
+|---|---|---|
+| タップ | `--log-tap` | `ripple`（水滴の波紋。書かないときはこれ）・`particles`（粒）・両方。`--log-tap-colors`（1色目が輪、2色目が水滴の光）・`--log-tap-ripple`（輪の広がり。24px〜160px、既定72px）・`--log-tap-rings`（輪の数。0〜3、既定3。0なら水滴だけ）・`--log-tap-shape`・`--log-tap-count`（1〜24、既定10）・`--log-tap-size`（4px〜24px、既定8px） |
+| 舞い落ちる | `--log-fall` | 形を書きます。`--log-fall-colors`・`--log-fall-count`（1〜40、既定16。スマホでは10まで）・`--log-fall-size`（4px〜28px、既定10px）・`--log-fall-speed`（1つが画面を落ちきる時間。6s〜40s、既定14s） |
+| 軌跡 | `--log-trail` | 形を書きます。`--log-trail-colors`・`--log-trail-size`（3px〜16px、既定6px）。マウスとペンだけで、タッチでは出ません |
+| ふわっと出る | `--log-reveal` | `rise`（下から）・`fade`（薄く）・`zoom`（少し大きく）。記事・タイル・サイドバーの枠のうち、開いたときに画面の下にあるものだけに付けます。中でスクロールするサイドバーの枠には付けず、ページの終わりまで来たら残りをすべて出します |
+| タイピング | `--log-type: title` | サイト名を1文字ずつ出します。`--log-type-speed`（1文字の時間。20ms〜200ms、既定70ms）。ロゴ画像のサイト名には効きません。読み上げには、はじめから全文を渡します |
+
+- 形は `dot`（丸）・`square`（四角）・`star`（星）・`petal`（花びら）・`spark`（光の線）・`heart`（ハート）・`snow`（ぼんやり光る粒）です。空白で区切って複数書くと、1つずつ選びます。
+- 色はカンマで区切って12色まで書けます。書かなければテーマの強調色（`--log-accent`）を使います。
+- `none` と書くと、その部品を止めます。追加CSSで着せ替えの部品だけ止める、という使い方ができます。
+- 端末の「視差効果を減らす（動きを減らす）」がオンなら、どの部品も動きません。
+- 画面に出る粒は一度に96個までで、動き終わると消します。舞い落ちる部品は最初に作った数だけをくり返し使い、タブが裏にあるあいだは止まります。
+- マウスカーソルは今までどおりCSSだけで替えられます（`cursor: url(images/cursor.svg) 4 3, auto;`）。`@media (hover: hover) and (pointer: fine)` の中に書くと、スマホには影響しません。
 
 ### 保存先と更新
 
@@ -2172,6 +2206,16 @@ python manga/dev/contrast_audit.py
 | 着せ替え（`dev/log_outfit_test.py`） | 108項目通過。安全なSVG（SMILのアニメーション付き）の読み込みと、編集ソフトの情報を落とした書き直し、`image/svg+xml` と `sandbox` のCSPでの配信、スクリプト・`onload`・外部の画像・HTMLの埋め込み・ENTITY宣言・`javascript:` に書き換えるアニメーション・SVGでないファイルの拒否（ZIPでも、画像を足すときも）、待つあいだの円を出すフォーム |
 | 見た目（`dev/log_css_browser_test.py`・`dev/log_front_test.py`） | 119項目と70項目通過 |
 | 既存の試験 | 35本すべて通過（翻訳 5161 項目、LOG 226、セキュリティ 206 を含む） |
+
+2026年12月13日の v0.16.2（タップの波紋・動きの部品・ボタンを作る画面・取り消し線）で、次を確認しました。
+
+| 検証 | 結果 |
+| --- | --- |
+| 着せ替え（`dev/log_outfit_test.py`） | 111項目通過。どのページも本体の `log-fx.js` と `log-fx.css` を版付きで読むこと、動きの変数を書いた着せ替えの読み込み、着せ替えにスクリプトが入らないこと |
+| 動きの部品（Chromium・WebKit） | 6色のテーマと5つの着せ替えで、タップの水滴と輪が出ること、舞い落ちる・軌跡・ふわっと出る・タイピングの動き、中でスクロールするサイドバーの枠を隠さないこと、ページの終わりで残りを出すこと、エラーがないこと |
+| ボタンを作る画面（Chromium・WebKit） | 取り消し線のボタン、色・アイコン・塗りの見本、本文に入る書き方、すでにあるボタンの読み戻し |
+| 見た目（`dev/log_css_browser_test.py`・`dev/log_front_test.py`） | 119項目と70項目通過 |
+| 既存の試験 | 35本すべて通過（翻訳 5191 項目、LOG 226、セキュリティ 206 を含む） |
 
 ## 参照元と文章
 

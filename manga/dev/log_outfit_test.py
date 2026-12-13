@@ -227,6 +227,13 @@ def run(site, c, csrf):
     svg = pub.get(f'/?outfit_asset=svg-outfit&f=flower.svg&v={asset.group(1)}') if asset else None
     check('SVGを画像のURLにして配る', svg is not None and svg.status == 200 and svg.getheader('Content-Type') == 'image/svg+xml')
     check('SVGは何も動かせないCSPで配る', svg is not None and 'sandbox' in (svg.getheader('Content-Security-Policy') or '') and "default-src 'none'" in (svg.getheader('Content-Security-Policy') or '') and svg.getheader('X-Content-Type-Options') == 'nosniff')
+    # --- effects: every page loads LOG's own log-fx (the tap ripple is on for every theme); outfits only set variables ----
+    top = pub.get('/').text
+    check('どのページも本体の log-fx.js と log-fx.css を版付きで読む', re.search(r'<script src="[^"]*viewer/log-fx\.js\?v=[^"]+" defer>', top) is not None and re.search(r'href="[^"]*viewer/log-fx\.css\?v=[^"]+"', top) is not None)
+    import_zip(make_zip({'outfit.json': manifest('fx-outfit'), 'style.css': b':root { --log-fall: petal; --log-fall-colors: #f6aac2, rgb(233, 121, 158); --log-reveal: rise; }'}), use='1')
+    check('動きの変数を書いた着せ替えを読み込める', 'data-log-outfit="fx-outfit"' in pub.get('/').text)
+    check('着せ替えのZIPにはスクリプトを入れないまま', not any((site / 'data/log/outfits/fx-outfit').rglob('*.js')))
+    post({'do': 'log_outfit_use', 'outfit': 'svg-outfit'})
     page = outfit_page('svg-outfit')
     check('編集画面でSVGを選べる', 'image/svg+xml' in page and 'flower.svg' in page)
     r = post({'do': 'log_outfit_images', 'outfit': 'svg-outfit', 'revision': str(revision_of('svg-outfit'))}, files={'images[]': ('bad.svg', b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8"><script>alert(1)</script></svg>', 'image/svg+xml')})
