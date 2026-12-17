@@ -57,7 +57,7 @@
 .log-toc-fab:focus-visible { outline:2px solid var(--log-accent); outline-offset:3px; }
 .log-toc-fab-ring { position:absolute; inset:-1px; width:calc(100% + 2px); height:calc(100% + 2px); transform:rotate(-90deg); pointer-events:none; }
 .log-toc-fab-ring circle { fill:none; stroke:color-mix(in srgb,var(--log-line) 80%,transparent); stroke-width:3; }
-.log-toc-fab-ring .log-toc-fab-done { stroke:var(--log-accent); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:calc(100 - var(--toc-progress,0) * 100); transition:stroke-dashoffset .25s ease-out; }
+.log-toc-fab-ring .log-toc-fab-done { stroke:var(--log-accent); stroke-linecap:round; stroke-dasharray:100; stroke-dashoffset:calc(100px - var(--toc-progress,0) * 100px); transition:stroke-dashoffset .25s ease-out; }
 .log-toc-fab-icon { width:20px; height:20px; }
 .log-toc-fab-label { margin-top:1px; font-size:10px; font-weight:800; letter-spacing:.08em; line-height:1; }
 /* The sheet the button opens: it rises from the bottom. */
