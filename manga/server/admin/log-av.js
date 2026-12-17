@@ -823,7 +823,7 @@
                 if (response.status !== 200) throw new Error(t('ファイルを読み込めませんでした。'));
                 const blob = await response.blob();
                 const cl = Number(response.headers.get('Content-Length'));
-                if (Number.isFinite(cl) && cl > 0 && blob.size !== cl) throw new Error(t('ファイルを読み込めませんでした。'));
+                if (!response.headers.get('Content-Encoding') && Number.isFinite(cl) && cl > 0 && blob.size !== cl) throw new Error(t('ファイルを読み込めませんでした。'));
                 file = new File([blob], (media.alt || 'audio').replace(/[\\/:*?"<>|]+/g, '_') + '.' + ext, { type: blob.type || 'audio/' + ext });
                 rate = (await readTags(file)).rate;
                 const Ctx = window.AudioContext || window.webkitAudioContext;

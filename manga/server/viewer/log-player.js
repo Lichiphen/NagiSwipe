@@ -163,17 +163,22 @@
         let loading = null;
         function load() {
             loading ??= (async () => {
-                const expected = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.duration) || 0;
+                const savedDuration = Number(box.dataset.duration) || 0;
+                const expected = savedDuration > 0 ? savedDuration : (Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : 0);
                 if (expected > LONGEST) return null;
                 // Separate URL (?full=1) avoids colliding with the <audio> element's 206 Partial Content cache.
-                const response = await fetch(fullUrl(audio.currentSrc || audio.src), { credentials: 'same-origin' });
+                const rawSrc = audio.currentSrc || audio.src;
+                let response = await fetch(fullUrl(rawSrc), { credentials: 'same-origin' });
+                if (response.status !== 200) {
+                    response = await fetch(rawSrc, { credentials: 'same-origin', cache: 'reload' });
+                }
                 if (response.status !== 200) throw new Error('fetch');
                 const data = await response.arrayBuffer();
                 const cl = Number(response.headers.get('Content-Length'));
-                if (Number.isFinite(cl) && cl > 0 && data.byteLength !== cl) throw new Error('truncated');
+                if (!response.headers.get('Content-Encoding') && Number.isFinite(cl) && cl > 0 && data.byteLength !== cl) throw new Error('truncated');
                 const decoded = await new Promise((resolve, reject) => { const p = context.decodeAudioData(data, resolve, reject); if (p?.then) p.then(resolve, reject); });
-                const want = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : expected;
-                if (want > 2 && decoded.duration < want - Math.max(1.0, want * 0.02)) throw new Error('short');
+                // Only reject clearly truncated streams (e.g. a cached 512 KB chunk), never minor browser duration rounding.
+                if (savedDuration > 5 && decoded.duration < savedDuration * 0.85 && decoded.duration < savedDuration - 3) throw new Error('short');
                 return decoded;
             })().catch(() => { loading = null; return null; });
             return loading;
