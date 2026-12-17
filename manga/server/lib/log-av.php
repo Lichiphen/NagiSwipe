@@ -252,13 +252,13 @@ function nl_av_html(array $m, bool $admin = false): string
  * Send a video or audio file, or the part a player asks for (Range): seeking, and iPhone, need it.
  * $etag lets an unchanged file answer 304 to a plain request.
  */
-function nl_av_send(string $file, string $mime, string $etag = ''): never
+function nl_av_send(string $file, string $mime, string $etag = '', bool $allowRange = true): never
 {
     $size = (int)filesize($file);
     $start = 0; $end = $size - 1;
-    header('Accept-Ranges: bytes');
+    header('Accept-Ranges: ' . ($allowRange ? 'bytes' : 'none'));
     header('Content-Type: ' . $mime);
-    $range = trim((string)($_SERVER['HTTP_RANGE'] ?? ''));
+    $range = $allowRange ? trim((string)($_SERVER['HTTP_RANGE'] ?? '')) : '';
     $ifRange = trim((string)($_SERVER['HTTP_IF_RANGE'] ?? ''));
     if ($range !== '' && ($ifRange === '' || $ifRange === $etag) && preg_match('/\Abytes=(\d*)-(\d*)\z/', $range, $r) && ($r[1] !== '' || $r[2] !== '')) {
         if ($r[1] === '') $start = max(0, $size - (int)$r[2]);

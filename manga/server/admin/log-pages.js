@@ -824,7 +824,7 @@
             fill(html); showTab('preview');
             window.NagiSwipe?.init();
             window.NagiLogEmbeds?.load?.(preview);
-            window.NagiLogPlayers?.init?.(preview);
+            window.NagiLogPlayers?.load?.(preview);
             window.NagiLogCode?.init?.(preview);
             window.NagiLogMermaid?.init?.(preview);
             say(t('プレビューです。公開ページでは、ページの幅の設定に合わせて表示します。'));

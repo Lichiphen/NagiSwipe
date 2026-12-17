@@ -662,12 +662,12 @@ function nl_serve_media(string $id, bool $thumb, bool $admin = false, bool $cove
     else $large = false;
     if ($av && !$thumb && !$cover) {
         header('X-Content-Type-Options: nosniff');
-        header('Vary: Cookie');
+        header('Vary: Cookie, Range');
         header('Content-Disposition: inline');
         $etag = '"' . $id . '-' . $m['revision'] . '-' . (int)filemtime($file) . '"';
         header('ETag: ' . $etag);
         header('Cache-Control: ' . ($admin ? 'private, no-store' : $cache));
-        nl_av_send($file, nl_av_mime($m), $etag);
+        nl_av_send($file, nl_av_mime($m), $etag, !isset($_GET['full']));
     }
     $m['f'] = $name;
     header('Content-Type: ' . nm_image_mime($m['f']));

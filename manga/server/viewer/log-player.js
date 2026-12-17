@@ -86,13 +86,14 @@
      * or a browser that cannot decode them, repeat with the element instead.
      */
     const LONGEST = 8 * 60;
+    const fullUrl = src => !src || /^(blob|data):/i.test(src) ? src : src + (src.includes('?') ? '&' : '?') + 'full=1';
     let context = null;
     function track(audio, box) {
         const events = new EventTarget();
         const emit = type => events.dispatchEvent(new Event(type));
         const [markStart, markEnd] = (box.dataset.loop || '').split(',').map(Number);
         const marked = Number.isFinite(markStart) && Number.isFinite(markEnd);
-        let web = false, buffer = null, source = null, playing = false, startedAt = 0, offset = 0, ticker = 0, quiet = false, frame = 0, on = false;
+        let web = false, buffer = null, source = null, playing = false, startedAt = 0, offset = 0, ticker = 0, quiet = false, frame = 0, on = false, gen = 0;
         // Element events reach the controls only while the element plays (not while handing over to Web Audio).
         ['play', 'pause', 'ended', 'timeupdate', 'seeked', 'durationchange', 'loadedmetadata'].forEach(type => audio.addEventListener(type, () => { if (!web && !quiet) emit(type); }));
         const span = () => {
@@ -118,6 +119,7 @@
         };
         function start(at) {
             stop();
+            if (context.state === 'suspended') context.resume?.();
             const [a, b] = span();
             if (at >= buffer.duration - 0.01 || at < 0) at = a;
             tail = at >= b;
@@ -131,36 +133,56 @@
             ticker = setInterval(() => emit('timeupdate'), 100);
         }
         // Repeat with the element (a long song, or one that cannot be decoded): a marked loop is watched every frame.
+        let elTail = false;
         const watch = () => {
             frame = 0;
             if (!on || web || audio.paused) return;
-            if (marked && markEnd > 0 && audio.currentTime >= markEnd) audio.currentTime = markStart + (audio.currentTime - markEnd);
+            if (marked && markEnd > 0 && !audio.seeking) {
+                const cur = audio.currentTime;
+                if (!elTail && cur >= markEnd) {
+                    const overshoot = Math.min(cur - markEnd, Math.max(0, markEnd - markStart - 0.05));
+                    audio.currentTime = markStart + Math.max(0, overshoot);
+                }
+            }
             frame = requestAnimationFrame(watch);
         };
-        audio.addEventListener('play', () => { if (on && !web && marked && !frame) watch(); });
+        audio.addEventListener('seeked', () => { if (!web) elTail = marked && markEnd > 0 && audio.currentTime >= markEnd; });
+        audio.addEventListener('play', () => {
+            if (on && !web && marked) {
+                elTail = markEnd > 0 && audio.currentTime >= markEnd;
+                if (!frame) watch();
+            }
+        });
         // While Web Audio plays, the element stays silent: a play from outside (the OS media keys) goes to Web Audio.
         audio.addEventListener('play', () => {
             if (!web) return;
             quiet = true; audio.pause(); quiet = false;
             if (!playing) { context.resume?.(); start(offset); emit('play'); }
         });
-        audio.addEventListener('ended', () => { if (on && !web && marked) { audio.currentTime = markStart; audio.play().catch(() => {}); } });
+        audio.addEventListener('ended', () => { if (on && !web && marked) { elTail = false; audio.currentTime = markStart; audio.play().catch(() => {}); } });
         let loading = null;
         function load() {
             loading ??= (async () => {
-                const length = Number.isFinite(audio.duration) ? audio.duration : Number(box.dataset.duration) || 0;
-                if (length > LONGEST) return null;
-                const response = await fetch(audio.currentSrc || audio.src, { credentials: 'same-origin' });
-                if (!response.ok) throw new Error('fetch');
+                const expected = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : Number(box.dataset.duration) || 0;
+                if (expected > LONGEST) return null;
+                // Separate URL (?full=1) avoids colliding with the <audio> element's 206 Partial Content cache.
+                const response = await fetch(fullUrl(audio.currentSrc || audio.src), { credentials: 'same-origin' });
+                if (response.status !== 200) throw new Error('fetch');
                 const data = await response.arrayBuffer();
-                return await new Promise((resolve, reject) => { const p = context.decodeAudioData(data, resolve, reject); if (p?.then) p.then(resolve, reject); });
-            })().catch(() => null);
+                const cl = Number(response.headers.get('Content-Length'));
+                if (Number.isFinite(cl) && cl > 0 && data.byteLength !== cl) throw new Error('truncated');
+                const decoded = await new Promise((resolve, reject) => { const p = context.decodeAudioData(data, resolve, reject); if (p?.then) p.then(resolve, reject); });
+                const want = Number.isFinite(audio.duration) && audio.duration > 0 ? audio.duration : expected;
+                if (want > 2 && decoded.duration < want - Math.max(1.0, want * 0.02)) throw new Error('short');
+                return decoded;
+            })().catch(() => { loading = null; return null; });
             return loading;
         }
         const button = el('button', 'log-player-loop', ICON.loop);
         const label = marked ? t('ループ再生（曲の中のループ位置で）') : t('ループ再生');
         button.type = 'button'; button.title = label; button.setAttribute('aria-label', label); button.setAttribute('aria-pressed', 'false');
         async function set(value) {
+            const my = ++gen;
             on = value;
             button.setAttribute('aria-pressed', String(on)); box.classList.toggle('is-looping', on);
             if (on) {
@@ -173,19 +195,27 @@
                 context?.resume?.();
                 box.classList.add('is-preparing');
                 buffer = context ? await load() : null;
+                if (my !== gen) return;
                 box.classList.remove('is-preparing');
                 if (!on) return;
-                if (!buffer) { audio.loop = !marked; if (marked && !audio.paused && !frame) watch(); return; }
+                if (!buffer) {
+                    audio.loop = !marked;
+                    elTail = marked && markEnd > 0 && audio.currentTime >= markEnd;
+                    if (marked && !audio.paused && !frame) watch();
+                    return;
+                }
                 const was = !audio.paused, at = audio.currentTime;
                 quiet = true; audio.pause(); quiet = false;
                 web = true; offset = at;
                 if (was) start(at);
                 emit('timeupdate');
             } else {
+                box.classList.remove('is-preparing');
                 audio.loop = false;
                 if (!web) return;
                 const was = playing, at = position();
                 stop(); playing = false; web = false;
+                elTail = false;
                 audio.currentTime = at;
                 if (was) audio.play().catch(() => {});
                 else emit('timeupdate');

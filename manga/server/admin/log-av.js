@@ -100,12 +100,20 @@
     /** Vorbis comments (Ogg Vorbis / Opus, FLAC): NAME=value, names in capitals. */
     function vorbisComments(bytes, p) {
         const tags = {};
+        if (p + 4 > bytes.length) return tags;
         p += 4 + le32(bytes, p);
+        if (p + 4 > bytes.length) return tags;
         const count = le32(bytes, p); p += 4;
         for (let i = 0; i < count && p + 4 <= bytes.length; i++) {
-            const len = le32(bytes, p), entry = utf8(bytes.subarray(p + 4, p + 4 + len)); p += 4 + len;
+            const len = le32(bytes, p);
+            if (p + 4 + len > bytes.length) break;
+            const entry = utf8(bytes.subarray(p + 4, p + 4 + len)); p += 4 + len;
             const eq = entry.indexOf('=');
-            if (eq > 0) { const name = entry.slice(0, eq).toUpperCase(); if (!(name in tags)) tags[name] = entry.slice(eq + 1); }
+            if (eq > 0) {
+                const name = entry.slice(0, eq).toUpperCase();
+                const val = entry.slice(eq + 1);
+                if (!(name in tags) || !String(tags[name]).trim()) tags[name] = val;
+            }
         }
         return tags;
     }
@@ -149,16 +157,47 @@
         }
         return out;
     }
-    /** The first packets of an Ogg file (its first stream): the header, then the comments. */
+    /** The first packets of an Ogg file's audio stream (Vorbis or Opus, or its first stream): the header, then the comments. */
     function oggPackets(bytes, max) {
+        let targetSerial = null, fallbackSerial = null;
+        for (let p = 0; p + 27 <= bytes.length;) {
+            if (text(bytes, p, p + 4) !== 'OggS') break;
+            const flags = bytes[p + 5], count = bytes[p + 26];
+            if (p + 27 + count > bytes.length) break;
+            let size = 0;
+            for (let k = 0; k < count; k++) size += bytes[p + 27 + k];
+            const bodyStart = p + 27 + count, bodyEnd = bodyStart + size;
+            if (bodyEnd > bytes.length) break;
+            if (flags & 2) {
+                const serial = le32(bytes, p + 14);
+                if (fallbackSerial === null) fallbackSerial = serial;
+                if ((size >= 7 && text(bytes, bodyStart + 1, bodyStart + 7) === 'vorbis')
+                    || (size >= 8 && text(bytes, bodyStart, bodyStart + 8) === 'OpusHead')) {
+                    targetSerial = serial;
+                    break;
+                }
+            } else if (fallbackSerial !== null) {
+                break;
+            }
+            p = bodyEnd;
+        }
+        const wantedSerial = targetSerial ?? fallbackSerial;
+        if (wantedSerial === null) return [];
         const packets = [];
         let parts = [];
         for (let p = 0; p + 27 <= bytes.length && packets.length < max;) {
             if (text(bytes, p, p + 4) !== 'OggS') break;
             const count = bytes[p + 26];
+            if (p + 27 + count > bytes.length) break;
             let q = p + 27 + count;
+            if (le32(bytes, p + 14) !== wantedSerial) {
+                for (let k = 0; k < count; k++) q += bytes[p + 27 + k];
+                p = q;
+                continue;
+            }
             for (let k = 0; k < count && packets.length < max; k++) {
                 const len = bytes[p + 27 + k];
+                if (q + len > bytes.length) return packets;
                 parts.push(bytes.subarray(q, q + len)); q += len;
                 if (len < 255) {
                     const packet = new Uint8Array(parts.reduce((n, part) => n + part.length, 0));
@@ -181,15 +220,30 @@
         return 0;
     }
     /**
-     * The loop marked inside a song as games do: LOOPSTART with LOOPLENGTH or LOOPEND, in samples.
+     * The loop marked inside a song as games do: LOOPSTART with LOOPLENGTH or LOOPEND, in samples
+     * (or time strings such as 0:12.345 / 12.345 when written that way).
      * In seconds as [start, end]; end 0 means the end of the file.
      */
     function loopOf(tags, rate) {
-        const num = name => { const m = String(tags[name] ?? '').match(/^\s*(\d+)/); return m ? +m[1] : null; };
-        const start = num('LOOPSTART'), length = num('LOOPLENGTH'), end = num('LOOPEND');
-        if (start === null || !rate) return null;
-        const stop = length ? start + length : end !== null && end > start ? end : 0;
-        return [start / rate, stop / rate];
+        const parse = (...names) => {
+            for (const name of names) {
+                const raw = String(tags[name] ?? '').trim();
+                if (!raw) continue;
+                const hms = raw.match(/^(\d+):(\d+(?:\.\d+)?)(?::(\d+(?:\.\d+)?))?$/);
+                if (hms) return hms[3] !== undefined ? +hms[1] * 3600 + +hms[2] * 60 + +hms[3] : +hms[1] * 60 + +hms[2];
+                const dec = raw.match(/^(\d+\.\d+)$/);
+                if (dec) return +dec[1];
+                const int = raw.match(/^(\d[\d,]*)/);
+                if (int && rate) return +int[1].replace(/,/g, '') / rate;
+            }
+            return null;
+        };
+        const start = parse('LOOPSTART', 'LOOP_START');
+        const length = parse('LOOPLENGTH', 'LOOP_LENGTH');
+        const end = parse('LOOPEND', 'LOOP_END');
+        if (start === null) return null;
+        const stop = length !== null && length > 0 ? start + length : end !== null && end > start ? end : 0;
+        return [start, stop];
     }
 
     /**
@@ -299,7 +353,7 @@
         list.reduce((at, p) => { out.set(p, at); return at + p.length; }, 0);
         return out;
     }
-    const LOOP_NAME = /^LOOP(START|LENGTH|END)$/i;
+    const LOOP_NAME = /^LOOP_?(START|LENGTH|END)$/i;
     const refuse = message => { throw new Error(message); };
 
     /** The cover as a JPEG (or the PNG as it is) at most 1200 px: a cover inside a song stays small. */
@@ -475,15 +529,17 @@
         const lace = n => [...Array(Math.floor(n / 255)).fill(255), n % 255];
         const out = [];
         let sequence = 0;
-        const zero = new Uint8Array(8);
+        const zero = new Uint8Array(8), noGranule = new Uint8Array(8).fill(0xff);
         out.push(oggPage(2, zero, pages[0].serial, sequence++, Uint8Array.from(lace(packets[0].length)), packets[0]));
-        // The rest of the headers on pages of at most 255 segments; a page that starts mid-packet says so.
+        // The rest of the headers on pages of at most 255 segments; a page that starts mid-packet says so,
+        // and a page that finishes no packet carries granule -1 (RFC 3533).
         const segments = [];
         for (const packet of packets.slice(1)) { let at = 0; for (const len of lace(packet.length)) { segments.push(packet.subarray(at, at + len)); at += len; } }
         let continued = false;
         for (let k = 0; k < segments.length; k += 255) {
             const run = segments.slice(k, k + 255);
-            out.push(oggPage(continued ? 1 : 0, zero, pages[0].serial, sequence++, Uint8Array.from(run.map(s => s.length)), concat(run)));
+            const finished = run.some(s => s.length < 255);
+            out.push(oggPage(continued ? 1 : 0, finished ? zero : noGranule, pages[0].serial, sequence++, Uint8Array.from(run.map(s => s.length)), concat(run)));
             continued = run[run.length - 1].length === 255;
         }
         for (const pg of pages.slice(next)) out.push(oggPage(pg.flags, pg.granule, pg.serial, sequence++, pg.lacing, pg.body));
@@ -739,9 +795,12 @@
             let file = null, rate = 0, audio = null, ctx = null, source = null, startedAt = 0, from = 0, frame = 0;
             const ready = (async () => {
                 shell.say(t('ファイルを読み込んでいます…'));
-                const response = await fetch(media.url, { credentials: 'same-origin' });
-                if (!response.ok) throw new Error(t('ファイルを読み込めませんでした。'));
+                const url = media.url + (media.url.includes('?') ? '&' : '?') + 'full=1';
+                const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+                if (response.status !== 200) throw new Error(t('ファイルを読み込めませんでした。'));
                 const blob = await response.blob();
+                const cl = Number(response.headers.get('Content-Length'));
+                if (Number.isFinite(cl) && cl > 0 && blob.size !== cl) throw new Error(t('ファイルを読み込めませんでした。'));
                 file = new File([blob], (media.alt || 'audio').replace(/[\\/:*?"<>|]+/g, '_') + '.' + ext, { type: blob.type || 'audio/' + ext });
                 rate = (await readTags(file)).rate;
                 const Ctx = window.AudioContext || window.webkitAudioContext;
