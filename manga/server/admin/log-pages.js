@@ -402,9 +402,9 @@
             const row = document.createElement('div'); row.className = 'log-att-row';
             g.items.forEach((it, i) => {
                 const info = mediaInfo[it.id] || {};
-                const item = document.createElement('div'); item.className = 'log-att'; item.dataset.mediaId = it.id; item.dataset.mediaRaw = it.raw;
+                const item = document.createElement('div'); item.className = 'log-att'; item.dataset.mediaId = it.id; item.dataset.mediaRaw = it.raw; item.dataset.mediaKind = info.kind || 'image';
                 const thumb = document.createElement('button'); thumb.type = 'button'; thumb.className = 'log-att-thumb';
-                thumb.title = t('ドラッグで並べ替え・別のまとまりへ移動'); thumb.setAttribute('aria-label', t('メディア{n}の{i}つ目（矢印キーで移動）', { n: g.n, i: i + 1 }));
+                thumb.title = info.kind === 'audio' ? t('ドラッグで並べ替え・画像をドロップでジャケット設定') : t('ドラッグで並べ替え・別のまとまりへ移動'); thumb.setAttribute('aria-label', t('メディア{n}の{i}つ目（矢印キーで移動）', { n: g.n, i: i + 1 }));
                 if (info.thumb) { const img = document.createElement('img'); img.src = adminUrl(info.thumb); img.alt = ''; img.draggable = false; thumb.append(img); }
                 else thumb.append(kindMark(info.kind));
                 const remove = button('log-att-remove', icon('close'), t('このページから外す（メディア一覧には残ります）'), () => {
@@ -419,6 +419,20 @@
                     const avBtn = button('log-att-av', video ? icon('sliders') : icon('loop'), avLabel, () => openAV(it.id, video));
                     avBtn.setAttribute('aria-label', avLabel + ' ' + t('メディア{n}の{i}つ目', { n: g.n, i: i + 1 }));
                     item.append(avBtn);
+                    if (!video) {
+                        const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files');
+                        let over = 0;
+                        item.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); card.classList.remove('dragover'); over++; item.classList.add('is-cover-drop'); });
+                        item.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; card.classList.remove('dragover'); });
+                        item.addEventListener('dragleave', e => { if (!hasFiles(e)) return; e.stopPropagation(); if (--over <= 0) { over = 0; item.classList.remove('is-cover-drop'); } });
+                        item.addEventListener('drop', e => {
+                            if (!hasFiles(e)) return;
+                            e.preventDefault(); e.stopPropagation(); over = 0; item.classList.remove('is-cover-drop'); card.classList.remove('dragover');
+                            const file = e.dataTransfer.files[0];
+                            if (e.dataTransfer.files.length !== 1 || !window.NagiLogAV.isCoverImage?.(file)) { say(t('ジャケットにする画像（JPEG・PNG・WebP）を1枚だけドロップしてください。'), true); return; }
+                            openAV(it.id, false, file);
+                        });
+                    }
                 }
                 row.append(item);
             });
@@ -437,13 +451,13 @@
         attachments.hidden = !rows.length;
         dockCount();
     }
-    async function openAV(id, video) {
+    async function openAV(id, video, initialCover = null) {
         try {
             const response = await fetch(adminUrl('index.php?p=log_media_json&ids=' + id), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
             const m = (await response.json()).items?.[0];
             if (!m) throw new Error(t('メディアが見つかりません。'));
             const media = { ...m, url: adminUrl(m.url), thumb: m.thumb ? adminUrl(m.thumb) : '' };
-            const saved = await (video ? window.NagiLogAV.playDialog : window.NagiLogAV.tagDialog)(media, { endpoint: endpoint.href, csrf });
+            const saved = await (video ? window.NagiLogAV.playDialog : window.NagiLogAV.tagDialog)(media, { endpoint: endpoint.href, csrf, initialCover });
             if (!saved) return;
             mediaInfo[id] = { thumb: saved.thumb, alt: saved.alt, kind: saved.kind || 'image' };
             attachments.dataset.key = ''; renderAttachments(); drawMark();

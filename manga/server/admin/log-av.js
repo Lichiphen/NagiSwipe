@@ -17,6 +17,7 @@
     const accept = 'video/mp4,video/quicktime,video/webm,audio/mpeg,audio/mp4,audio/x-m4a,audio/aac,audio/ogg,audio/wav,audio/x-wav,audio/flac,audio/webm,.mp4,.m4v,.mov,.webm,.mp3,.m4a,.ogg,.oga,.opus,.wav,.flac';
     const isAV = file => /^(video|audio)\//.test(file.type || '') || AV_NAME.test(file.name || '');
     const isVideo = file => /^video\//.test(file.type || '') || /\.(mp4|m4v|mov|webm)$/i.test(file.name || '');
+    const isCoverImage = file => !!file && (/^image\/(jpeg|png|webp)$/i.test(file.type || '') || /\.(jpe?g|png|webp)$/i.test(file.name || ''));
     const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 
     /** Resolve on the event, or give up after a while (some files never report it). */
@@ -730,7 +731,7 @@
      * The cover and the loop of a song, written into the file, which then replaces the one on the server.
      * The loop can be heard at its seam (the end running into the start) before saving.
      */
-    function tagDialog(media, { endpoint, csrf }) {
+    function tagDialog(media, { endpoint, csrf, initialCover = null }) {
         return new Promise(resolve => {
             const ext = String(media.f || '').split('.').pop().toLowerCase();
             const shell = dialogShell(t('ジャケットとループ位置'), t('「{name}」のファイルの中に書き込みます。書き込んだファイルに差し替えるので、この曲を使うすべての記事に効きます。', { name: media.alt || t('音声') }));
@@ -749,15 +750,37 @@
             const drop = make('button', 'btn small', t('ジャケットを外す')); drop.type = 'button'; drop.hidden = !media.thumb;
             const coverButtons = make('div', 'log-av-cover-buttons'); coverButtons.append(pick, drop);
             coverRow.append(img, none, coverButtons);
-            coverBox.append(coverRow, make('p', 'log-av-note', t('1200px より大きい画像は、縮めてJPEGで入れます。')));
+            coverBox.append(coverRow, make('p', 'log-av-note', t('1200px より大きい画像は、縮めてJPEGで入れます。ここに画像をドラッグ＆ドロップしても設定できます。')));
             let cover; // undefined: as it is, Blob: a new one, false: none
             let preview = null;
-            input.addEventListener('change', () => {
-                const file = input.files[0]; if (!file) return;
+            const applyCover = file => {
+                if (!file) return false;
+                if (!isCoverImage(file)) { shell.say(t('ジャケットの画像を読めませんでした。JPEG・PNG・WebPの画像を選んでください。'), true); return false; }
                 cover = file; if (preview) URL.revokeObjectURL(preview); preview = URL.createObjectURL(file);
                 img.src = preview; img.hidden = false; none.hidden = true; drop.hidden = false;
-            });
+                return true;
+            };
+            input.addEventListener('change', () => { applyCover(input.files[0]); });
             drop.addEventListener('click', () => { cover = false; img.hidden = true; none.hidden = false; drop.hidden = true; input.value = ''; });
+            // Drag-and-drop onto the cover section (or paste an image while the dialog is open).
+            const hasFiles = e => Array.from(e.dataTransfer?.types || []).includes('Files');
+            let coverDepth = 0;
+            coverBox.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); coverDepth++; coverBox.classList.add('is-drop'); });
+            coverBox.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; });
+            coverBox.addEventListener('dragleave', e => { if (!hasFiles(e)) return; e.stopPropagation(); if (--coverDepth <= 0) { coverDepth = 0; coverBox.classList.remove('is-drop'); } });
+            coverBox.addEventListener('drop', e => {
+                if (!hasFiles(e)) return;
+                e.preventDefault(); e.stopPropagation(); coverDepth = 0; coverBox.classList.remove('is-drop');
+                const file = e.dataTransfer.files[0];
+                if (applyCover(file)) shell.say(t('ジャケット画像を取り込みました。「書き込んで差し替える」で反映します。'));
+            });
+            shell.dialog.addEventListener('paste', e => {
+                const file = Array.from(e.clipboardData?.files || []).find(isCoverImage);
+                if (!file) return;
+                e.preventDefault();
+                if (applyCover(file)) shell.say(t('ジャケット画像を取り込みました。「書き込んで差し替える」で反映します。'));
+            });
+            if (initialCover) applyCover(initialCover);
             // Loop
             const loopBox = make('fieldset', 'log-av-section');
             loopBox.append(make('legend', '', t('ループ位置')));
@@ -949,5 +972,5 @@
         }
     }
 
-    window.NagiLogAV = { isAV, accept, upload, findCover, readTags, writeTags, canWrite, playDialog, tagDialog };
+    window.NagiLogAV = { isAV, isCoverImage, accept, upload, findCover, readTags, writeTags, canWrite, playDialog, tagDialog };
 })();

@@ -515,10 +515,19 @@ window.NagiLogTabs = (() => {
         card.addEventListener('dragenter', e => { if (!files(e)) return; e.preventDefault(); depth++; card.classList.add('log-drop-over'); });
         card.addEventListener('dragover', e => { if (!files(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
         card.addEventListener('dragleave', () => { if (--depth <= 0) { depth = 0; card.classList.remove('log-drop-over'); } });
-        card.addEventListener('drop', e => {
+        card.addEventListener('drop', async e => {
             if (!files(e)) return;
             e.preventDefault(); depth = 0; card.classList.remove('log-drop-over');
             if (e.dataTransfer.files.length !== 1) { $('[data-replace-status]', card).textContent = t('差し替える画像を1枚だけドロップしてください。'); return; }
+            const avEdit = $('[data-av-edit="audio"]', card);
+            if (avEdit && window.NagiLogAV?.tagDialog) {
+                const file = e.dataTransfer.files[0];
+                if (!window.NagiLogAV.isCoverImage?.(file)) { $('[data-replace-status]', card).textContent = t('ジャケットの画像を読めませんでした。JPEG・PNG・WebPの画像を選んでください。'); return; }
+                const m = JSON.parse(avEdit.dataset.av);
+                const media = { ...m, url: adminUrl(m.url), thumb: m.thumb ? adminUrl(m.thumb) : '' };
+                if (await window.NagiLogAV.tagDialog(media, { endpoint: endpoint.href, csrf, initialCover: file })) location.reload();
+                return;
+            }
             replaceImage(card, e.dataTransfer.files[0]);
         });
     });
@@ -934,9 +943,9 @@ window.NagiLogTabs = (() => {
             const row = document.createElement('div'); row.className = 'log-att-row';
             g.ids.forEach((id, i) => {
                 const info = mediaInfo[id] || {}, r = mediaRating(id);
-                const item = document.createElement('div'); item.className = 'log-att'; item.dataset.mediaId = id;
+                const item = document.createElement('div'); item.className = 'log-att'; item.dataset.mediaId = id; item.dataset.mediaKind = info.kind || 'image';
                 const thumb = document.createElement('button'); thumb.type = 'button'; thumb.className = 'log-att-thumb';
-                thumb.title = t('ドラッグで並べ替え・別のまとまりへ移動'); thumb.setAttribute('aria-label', t('メディア{n}の{i}つ目（矢印キーで移動）', { n: g.n, i: i + 1 }));
+                thumb.title = info.kind === 'audio' ? t('ドラッグで並べ替え・画像をドロップでジャケット設定') : t('ドラッグで並べ替え・別のまとまりへ移動'); thumb.setAttribute('aria-label', t('メディア{n}の{i}つ目（矢印キーで移動）', { n: g.n, i: i + 1 }));
                 // Never dragged by the browser itself: a dropped copy would be uploaded again.
                 if (info.thumb) { const img = document.createElement('img'); img.src = adminUrl(info.thumb); img.alt = ''; img.draggable = false; thumb.append(img); }
                 else thumb.append(kindMark(info.kind));
@@ -958,6 +967,20 @@ window.NagiLogTabs = (() => {
                     const av = button('log-att-av', video ? icon('sliders') : icon('loop'), label, () => openAV(id, video));
                     av.setAttribute('aria-label', label + ' ' + t('メディア{n}の{i}つ目', { n: g.n, i: i + 1 }));
                     item.append(av);
+                    if (!video) {
+                        const hasFiles = e => !pageDrag && Array.from(e.dataTransfer?.types || []).includes('Files');
+                        let over = 0;
+                        item.addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); panel.classList.remove('dragover'); over++; item.classList.add('is-cover-drop'); });
+                        item.addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); e.dataTransfer.dropEffect = 'copy'; panel.classList.remove('dragover'); });
+                        item.addEventListener('dragleave', e => { if (!hasFiles(e)) return; e.stopPropagation(); if (--over <= 0) { over = 0; item.classList.remove('is-cover-drop'); } });
+                        item.addEventListener('drop', e => {
+                            if (!hasFiles(e)) return;
+                            e.preventDefault(); e.stopPropagation(); over = 0; item.classList.remove('is-cover-drop'); panel.classList.remove('dragover');
+                            const file = e.dataTransfer.files[0];
+                            if (e.dataTransfer.files.length !== 1 || !window.NagiLogAV.isCoverImage?.(file)) { say(t('ジャケットにする画像（JPEG・PNG・WebP）を1枚だけドロップしてください。'), true); return; }
+                            openAV(id, false, file);
+                        });
+                    }
                 }
                 row.append(item);
             });
@@ -977,13 +1000,13 @@ window.NagiLogTabs = (() => {
         dockCount();
     }
     // The dialog for one video or audio file, with its full record read fresh (its revision may have moved on).
-    async function openAV(id, video) {
+    async function openAV(id, video, initialCover = null) {
         try {
             const response = await fetch(adminUrl('index.php?p=log_media_json&ids=' + id), { credentials: 'same-origin', cache: 'no-store', headers: { Accept: 'application/json' } });
             const m = (await response.json()).items?.[0];
             if (!m) throw new Error(t('メディアが見つかりません。'));
             const media = { ...m, url: adminUrl(m.url), thumb: m.thumb ? adminUrl(m.thumb) : '' };
-            const saved = await (video ? window.NagiLogAV.playDialog : window.NagiLogAV.tagDialog)(media, { endpoint: endpoint.href, csrf });
+            const saved = await (video ? window.NagiLogAV.playDialog : window.NagiLogAV.tagDialog)(media, { endpoint: endpoint.href, csrf, initialCover });
             if (!saved) return;
             mediaInfo[id] = { thumb: saved.thumb, alt: saved.alt, rating: saved.rating || '', kind: saved.kind || 'image' };
             attachments.dataset.key = ''; renderAttachments(); drawMark();
