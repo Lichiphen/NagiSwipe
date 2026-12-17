@@ -4,8 +4,8 @@
 
 # NagiLog (personal log)
 
-[![NagiLog v0.16.3](https://img.shields.io/badge/NagiLog-v0.16.3-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
-[![NagiManga v0.16.3](https://img.shields.io/badge/NagiManga-v0.16.3-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
+[![NagiLog v0.16.4](https://img.shields.io/badge/NagiLog-v0.16.4-2563eb?style=flat-square&logo=rss&logoColor=white)](#demo)
+[![NagiManga v0.16.4](https://img.shields.io/badge/NagiManga-v0.16.4-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.en.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -105,7 +105,7 @@ It is the same installation as the manga viewer demo ([demo.html](https://notebo
 
 | Item | Details |
 | --- | --- |
-| Version | 0.16.3 (included in NagiManga v0.16.3) |
+| Version | 0.16.4 (included in NagiManga v0.16.4) |
 | Requirements | PHP 8.1 or later (GD, fileinfo, mbstring). Backups and EPUB also use ZipArchive; HTML boxes and SVG also use the DOM extension. HTTPS and a server where `.htaccess` works (Apache, LiteSpeed) are recommended |
 | Storage | No database. Each post is stored as its own file; storage and login are shared with NagiManga |
 | Audience | Public to everyone, or a private Memo (readable only when you are logged in) |
@@ -245,7 +245,7 @@ Backup and restore and importing manga EPUB also use ZipArchive.
 HTML boxes in the sidebar and importing SVG also need PHP's DOM extension.
 Use HTTPS, and let PHP write to the storage.
 
-1. Download [the release ZIP (`nagimanga-v0.16.3.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
+1. Download [the release ZIP (`nagimanga-v0.16.4.zip`)](https://lichiphen.com/tool/link/r/NagiManga) and upload the `nagimanga/` inside it. Send the hidden `.htaccess` files too.
 2. The first time, open `/nagimanga/admin/`, paste the "setup key" written in `data/setup-key.php` (read it with FTP), and choose the administrator password. Pick **NagiLog** under "What you will mostly use" so that logging in opens the LOG and posts screen.
 3. Bookmark the admin URL that is shown. The first login shows a dialog that suggests setting up a passkey or the two-step login; set one up there if you can.
 4. Under "Common and security" in the settings, enter where it is installed as the "Public URL", such as `https://example.com/nagimanga`. Do not add `log.php`.
@@ -849,7 +849,7 @@ Video and audio can be added too, with "Add pictures, video or audio" in the pos
 - Large files are split by the browser into pieces smaller than the server's upload limit and joined on the server. A piece that did not arrive is sent again on its own. Up to 1GB per file.
 - The length, video size and audio waveform are measured once by the browser of the admin panel at upload and stored. Readers' browsers do not analyze the audio each time they open a post, so it shows lightly. Audio over 150MB is not measured for a waveform and is shown with a thin bar.
 - If the audio file holds a cover picture (MP3, M4A, FLAC, OGG, WAV), it is taken out and shown left of the player. OGG reads `METADATA_BLOCK_PICTURE` (or `COVERART`), WAV the picture in the `id3 ` chunk. Without one, it is a clean form with just the title and waveform. Works in progress can be posted as they are.
-- If loop points are written in the song, they are read at upload and stored. Supported are the `LOOPSTART` and `LOOPLENGTH` (or `LOOPEND`) tags used for game music (OGG, FLAC, MP3 TXXX, M4A), and the first loop of a WAV `smpl` chunk. The values are in samples and turned into seconds with the file's sample rate.
+- If loop points are written in the song, they are read at upload and stored. Supported are the `LOOPSTART` and `LOOPLENGTH` (or `LOOPEND`) tags used for game music (OGG, FLAC, MP3 TXXX, M4A; since v0.16.4 also aliases such as `LOOP_START` and time strings such as `0:12.345`), and the first loop of a WAV `smpl` chunk. Sample counts are turned into seconds with the file's sample rate.
 - Writing the cover and loop points: the button at the bottom right of a thumbnail in the post editor, or "ジャケットとループ位置" (cover and loop) in the media list, writes a cover picture and loop points into the song file itself (MP3, M4A, FLAC, OGG, WAV). Other tags and the sound stay as they are, and the written file replaces the one on the server. "書き込んだファイルを保存" (save the written file) also saves it to your computer.
   - Covers over 1200px are reduced and put in as JPEG. "ジャケットを外す" (remove the cover) takes it out.
   - Loop points are written as "minutes:seconds.milliseconds" or in seconds, and "今の位置" (here) puts in the playback position below. "つなぎ目を聞く" (hear the seam) plays from 3 seconds before the loop's end, so you can check where it goes back to the start. The playback bar sounds from where you let go, and when moved past the loop's end it plays to the end of the song before entering the loop. The file gets `LOOPSTART` and `LOOPLENGTH` (in samples), and WAV also gets a `smpl` chunk.

@@ -4,8 +4,8 @@
 
 # NagiLog（個人用LOG）
 
-[![NagiLog v0.16.3](https://img.shields.io/badge/NagiLog-v0.16.3-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
-[![NagiManga v0.16.3](https://img.shields.io/badge/NagiManga-v0.16.3-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
+[![NagiLog v0.16.4](https://img.shields.io/badge/NagiLog-v0.16.4-2563eb?style=flat-square&logo=rss&logoColor=white)](#デモ)
+[![NagiManga v0.16.4](https://img.shields.io/badge/NagiManga-v0.16.4-c2410c?style=flat-square&logo=bookstack&logoColor=white)](README.md)
 [![Latest release](https://img.shields.io/github/v/release/Lichiphen/NagiSwipe?style=flat-square&logo=github&label=release)](https://github.com/Lichiphen/NagiSwipe/releases/latest)
 [![GitHub](https://img.shields.io/badge/GitHub-Lichiphen%2FNagiSwipe-181717?style=flat-square&logo=github)](https://github.com/Lichiphen/NagiSwipe)
 [![GitLab](https://img.shields.io/badge/GitLab-lichiphen%2Fnagiswipe-FC6D26?style=flat-square&logo=gitlab&logoColor=white)](https://gitlab.com/lichiphen/nagiswipe)
@@ -103,7 +103,7 @@ NagiLogは、NagiManga v0.4.0から配布ZIPに含めています。
 
 | 項目 | 内容 |
 | --- | --- |
-| 版 | 0.16.3（NagiManga v0.16.3に同梱） |
+| 版 | 0.16.4（NagiManga v0.16.4に同梱） |
 | 動作環境 | PHP 8.1以上（GD・fileinfo・mbstring）。バックアップとEPUBにはZipArchive、HTML枠とSVGにはDOM拡張も使います。HTTPSと、`.htaccess` が効くサーバー（Apache・LiteSpeed）をおすすめします |
 | 保存 | データベースを使いません。投稿は1件ずつファイルで保存し、NagiMangaと保存先・ログインを共用します |
 | 公開範囲 | 全体公開か、自分専用のMemo（ログインしたときだけ読める）を選べます |
@@ -242,7 +242,7 @@ SVGも使えますが、内容を検査し、描画に使う要素と属性だ�
 サイドバーのHTML枠とSVGの取り込みには、PHPのDOM拡張も必要です。
 HTTPSで使い、保存先にPHPから書き込める権限を付けてください。
 
-1. [配布ZIP（`nagimanga-v0.16.3.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
+1. [配布ZIP（`nagimanga-v0.16.4.zip`）](https://lichiphen.com/tool/link/r/NagiManga)をダウンロードし、中の `nagimanga/` をアップロードします。隠しファイルの `.htaccess` も送ってください。
 2. 初回は `/nagimanga/admin/` を開き、FTP で `data/setup-key.php` に書いてある「セットアップの鍵」を貼り付けて、管理者パスワードを決めます。「おもに使うもの」は **NagiLog** を選ぶと、ログインしたときに LOG・投稿の画面が開きます。
 3. 表示された管理用URLをブックマークします。初めてログインすると、パスキーか二段階認証の設定をすすめるダイアログが出ます。できるだけ、ここで設定してください。
 4. 設定の「共通・安全」にある「公開URL」に、`https://example.com/nagimanga` のように設置先を入力します。`log.php` は付けません。
@@ -846,7 +846,7 @@ SVGもアップロードできます（投稿、画像一覧、アイコン、�
 - 大きなファイルは、ブラウザがサーバーのアップロード上限より小さく分けて送り、サーバーでつなぎます。途中で一部が届かなかったときは、その部分だけ送り直します。1ファイル1GBまでです。
 - 長さ、動画の縦横、音声の波形は、アップロードのときに管理画面のブラウザで一度だけ測って保存します。読者が記事を開くたびに音声を解析しないので、軽く表示できます。150MBを超える音声は波形を測らず、細いバーで表示します。
 - 音声のファイルにジャケット画像が入っていれば（MP3・M4A・FLAC・OGG・WAV）、取り出してプレーヤーの左に出します。OGGは `METADATA_BLOCK_PICTURE`（または `COVERART`）、WAVは `id3 ` チャンクの画像を読みます。なければ曲名と波形だけのすっきりした形です。制作途中の音源も、そのまま載せられます。
-- 曲の中にループ位置が書かれていれば、アップロードのときに読み取って保存します。ゲームの曲で使う `LOOPSTART` と `LOOPLENGTH`（または `LOOPEND`）のタグ（OGG・FLAC・MP3のTXXX・M4A）と、WAVの `smpl` チャンクの最初のループに対応しています。値はサンプル数で、ファイルのサンプリング周波数から秒に直します。
+- 曲の中にループ位置が書かれていれば、アップロードのときに読み取って保存します。ゲームの曲で使う `LOOPSTART` と `LOOPLENGTH`（または `LOOPEND`）のタグ（OGG・FLAC・MP3のTXXX・M4A。v0.16.4以降は `LOOP_START` などの別名や `0:12.345` のような時間表記にも対応）と、WAVの `smpl` チャンクの最初のループに対応しています。サンプル数の値は、ファイルのサンプリング周波数から秒に直します。
 - ジャケットとループ位置の書き込み: 投稿画面のサムネイル右下のボタンか、メディア一覧の「ジャケットとループ位置」で、曲のファイルそのものにジャケット画像とループ位置を書き込めます（MP3・M4A・FLAC・OGG・WAV）。ほかのタグや音はそのまま残し、書き込んだファイルでサーバーのファイルを差し替えます。「書き込んだファイルを保存」で、手元に保存することもできます。
   - ジャケットは、1200pxを超える画像を縮めてJPEGで入れます。「ジャケットを外す」で取り除けます。
   - ループ位置は「分:秒.ミリ秒」か秒で書き、下の再生位置を「今の位置」で入れられます。「つなぎ目を聞く」で、ループの終わりの3秒前から再生し、始まりへ戻るところを確かめられます。再生バーは指を離した位置から鳴らし、ループの終わりより後に動かしたときは、曲の最後まで流してからループへ入ります。ファイルには `LOOPSTART` と `LOOPLENGTH`（サンプル数）で入れ、WAVには `smpl` チャンクも入れます。
